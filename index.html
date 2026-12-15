@@ -178,7 +178,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  <h1 class="logo">ЛЕСНАЯ<br><b>БРАТВА</b></h1>
  <p class="sub">Запад против всех районов: похищение Децла, свои бизнесы, днюха Малька и стрела на Иссык-Куле. Младшие Утька и Коля — свой сюжет.</p>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 8</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 9</p>
  <div class="picks" id="picks"></div>
  <p class="note" style="margin-top:16px">Джойстик слева — ходить в любую сторону. Води пальцем по экрану, чтобы крутить камеру. УДАР: три удара подряд — мощный, удар в прыжке — с ноги. Жёлтая кнопка — действие рядом. Звук включится после первого нажатия; на айфоне проверь, что беззвучный режим выключен.</p>
  <div id="err">Не загрузился 3D-движок. Проверь интернет и перезапусти страницу.</div>
@@ -473,6 +473,7 @@ function buildBeach(){
  for(const [bx,bz,bc2] of [[-46,-84,0xd8202a],[-33,-90,0xf2f2f2],[10,-110,0x1f6fd1]]){const b=new T.Group();const h=new T.Mesh(new T.BoxGeometry(1.6,.6,4.4),M(bc2));h.position.y=.3;b.add(h);const k=new T.Mesh(new T.BoxGeometry(1.2,.5,1.2),MAT.white);k.position.set(0,.8,-.4);b.add(k);b.position.set(bx,.1,bz);ADD(b)}
  // флаги и фонари на набережной
  for(let i=0;i<8;i++){const x=-90+i*26;const p=new T.Mesh(new T.CylinderGeometry(.08,.08,6,6),MAT.lamp);p.position.set(x,3,-55);ADD(p);const f=new T.Mesh(new T.PlaneGeometry(1.6,1),new T.MeshLambertMaterial({color:[0xe8112d,0xffd400][i%2],side:T.DoubleSide}));f.position.set(x+.8,5.4,-55);ADD(f)}
+ HOSP=buildHosp(108,10);
 }
 const PCG=(()=>{const ex=(pts,depth,bev)=>{const sh=new T.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const g=new T.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:2});g.rotateY(-Math.PI/2);g.translate(depth/2,0,0);return g};
  return{body:ex([[2.15,.32],[2.2,.62],[2.0,.8],[1.1,.92],[-1.35,.95],[-2.1,.9],[-2.18,.6],[-2.12,.32]],1.62,.07),
