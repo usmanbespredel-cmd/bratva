@@ -178,7 +178,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  <h1 class="logo">ЛЕСНАЯ<br><b>БРАТВА</b></h1>
  <p class="sub">Бишкек, Запад, тачки и своя братва. Четверо пацанов и двое младших — выбирай, за кого катать.</p>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 15</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 16</p>
  <div class="picks" id="picks"></div>
 
  <div id="err">Не загрузился 3D-движок. Проверь интернет и перезапусти страницу.</div>
@@ -353,8 +353,8 @@ function cityLife(){if(!AC)return;if(mode==='walk'&&!mute){Math.random()<.45?snd
 const K={j:0,p:0,a:0,dl:0,dr:0,gas:0,brk:0},E={},J={x:0,y:0,id:null};let kb={u:0,d:0,l:0,r:0};
 document.querySelectorAll('#btns [data-k],#dpad [data-k],#gpad [data-k]').forEach(b=>{
  const k=b.dataset.k;
- b.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();if(!K[k])E[k]=1;K[k]=1;b.classList.add('on')});
- const up=()=>{K[k]=0;b.classList.remove('on')};
+ b.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch')return;ev.preventDefault();ev.stopPropagation();if(!K[k])E[k]=1;K[k]=1;b.classList.add('on')});
+ const up=ev=>{if(ev&&ev.pointerType==='touch')return;K[k]=0;b.classList.remove('on')};
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);
 });
 const joy=$('#joy'),knob=$('#knob');
@@ -373,13 +373,16 @@ const dragUp=ev=>{if(ev.pointerType==='mouse'&&drag&&ev.pointerId===drag.id)drag
 cv.addEventListener('pointerup',dragUp);cv.addEventListener('pointercancel',dragUp);
 // тач: левая часть — плавающий джойстик, остальное — камера; оба пальца одновременно
 const ovOpen=()=>!!document.querySelector('.ov.on');
-addEventListener('touchstart',ev=>{if(ovOpen()||mode!=='walk')return;let used=false;
+const BT={};
+addEventListener('touchstart',ev=>{let bt=false;for(const t of ev.changedTouches){const b=t.target&&t.target.closest&&t.target.closest('#btns [data-k],#dpad [data-k],#gpad [data-k]');if(b){const k=b.dataset.k;BT[t.identifier]={k,b};if(!K[k])E[k]=1;K[k]=1;b.classList.add('on');bt=true}}
+ if(bt&&ev.cancelable)ev.preventDefault();
+ if(ovOpen()||mode!=='walk')return;let used=false;
  for(const t of ev.changedTouches){if(t.target&&t.target.closest&&t.target.closest('button'))continue;used=true;
   if(jT===null&&t.clientX<innerWidth*.42&&t.clientY>innerHeight*.3&&!document.body.classList.contains('driving')){jT=t.identifier;const w=joy.offsetWidth;joy.style.left=(t.clientX-w/2)+'px';joy.style.top=(t.clientY-w/2)+'px';joy.style.bottom='auto';setJoy(0,0)}
   else if(cT===null){cT={id:t.identifier,x:t.clientX,y:t.clientY};drag=cT;$('#hint').style.opacity=0}}
  if(used&&ev.cancelable)ev.preventDefault()},{passive:false});
 addEventListener('touchmove',ev=>{if(ovOpen())return;let used=false;for(const t of ev.changedTouches){if(t.identifier===jT){joyAt(t.clientX,t.clientY);used=true}else if(cT&&t.identifier===cT.id){camYaw-=(t.clientX-cT.x)*.008;camPitch=Math.max(.08,Math.min(1.05,camPitch+(t.clientY-cT.y)*.004));cT.x=t.clientX;cT.y=t.clientY;used=true}}if(used&&ev.cancelable)ev.preventDefault()},{passive:false});
-const tEnd=ev=>{for(const t of ev.changedTouches){if(t.identifier===jT){jT=null;setJoy(0,0);joy.style.left='';joy.style.top='';joy.style.bottom=''}if(cT&&t.identifier===cT.id){cT=null;drag=null}}};
+const tEnd=ev=>{for(const t of ev.changedTouches){const q=BT[t.identifier];if(q){delete BT[t.identifier];if(!Object.values(BT).some(o=>o.k===q.k)){K[q.k]=0;q.b.classList.remove('on')}continue}if(t.identifier===jT){jT=null;setJoy(0,0);joy.style.left='';joy.style.top='';joy.style.bottom=''}if(cT&&t.identifier===cT.id){cT=null;drag=null}}};
 addEventListener('touchend',tEnd);addEventListener('touchcancel',tEnd);
 const KM={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'},KB={Space:'j',KeyJ:'p',KeyK:'p',KeyE:'a',Enter:'a'};
 addEventListener('keydown',e=>{if(KM[e.code]){kb[KM[e.code]]=1;e.preventDefault()}const k=KB[e.code];if(k&&!e.repeat){if(!K[k])E[k]=1;K[k]=1;e.preventDefault()}if(e.code==='KeyQ')camYaw+=.3;if(e.code==='KeyR')camYaw-=.3});
@@ -1168,12 +1171,13 @@ function finalWaves(dt){if(!DS.final||!CUR.final)return;FQ.t=(FQ.t||0)-dt;if(FQ.
  const actE=ents.filter(o=>(o.gid===900||o.fcrew)&&!o.ko&&!o.dead).length;if(FQ.e>0&&actE<34){const n=Math.min(FQ.e,3);FQ.e-=n;for(let k=0;k<n;k++){const x=-30+Math.random()*60,z=-50;const e=ent(npcC(),'enemy',x,z,true);e.fcrew=1;e.home={x,z:-28,yaw:0};e.m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});ents.push(e)}if(!FQ.w){FQ.w=1;toast('К ним подкрепление!')}}
  const actA=ents.filter(o=>o.ai==='ally'&&!o.ko&&!o.helper).length;if(FQ.a>0&&actA<16){const n=Math.min(FQ.a,3);FQ.a-=n;for(let k=0;k<n;k++){const e=ent(npcC(),'ally',NEX.x-6+Math.random()*12,NEX.z+10,true);e.home={x:e.p.x,z:e.p.z,yaw:Math.PI};e.m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});ents.push(e)}if(!FQ.wa){FQ.wa=1;toast('Наши тоже подъехали!')}}}
 function startFinal(){
- FQ={e:0,a:0};const allies=[];WAR().forEach(d=>{for(let k=0;k<8;k++){const e=ent(npcC(),'ally',NEX.x-14+(allies.length%16)*1.8,NEX.z-6-Math.floor(allies.length/16)*2,true);e.m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});e.home={x:e.p.x,z:e.p.z,yaw:Math.PI};ents.push(e);allies.push(e)}});
+ FQ={e:0,a:0};const allies=[];WAR().forEach(d=>{for(let k=0;k<8;k++){let ax,az,tt=0;do{ax=NEX.x-24+Math.random()*48;az=NEX.z-4-Math.random()*12}while(blocked(ax,az,.7)&&++tt<20);const e=ent(npcC(),'ally',ax,az,true);e.fo={a:Math.PI+(Math.random()-.5)*2.6,r:5+Math.random()*11};e.foT=Math.random()*3;e.m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});e.home={x:e.p.x,z:e.p.z,yaw:Math.PI};ents.push(e);allies.push(e)}});
  DS={beaten:0,total:4,boss:null,final:1,bosses:[]};
  WAR().forEach((d,i)=>{const B=d.boss,L=lv();const c={id:'fb_'+d.id,name:B.name,col:'#ff5a36',h:B.h,w:B.w,spd:4.6,jmp:.95,hp:npcC().hp,dmg:9+L*.8,reach:1.4,label:true,o:B.o,ftex:npcFace()};
   const b=ent(c,'npc',-12+i*8,-30,true);b.boss=1;b.finalBoss=1;b.home={x:b.p.x,z:b.p.z,yaw:0};b.gid=900;ents.push(b);DS.bosses.push(b)});
- for(let k=0;k<40;k++){const e=ent(npcC(),'npc',-30+(k%16)*4,-24+Math.floor(k/16)*3,true);e.gid=900;e.home={x:e.p.x,z:e.p.z,yaw:0};e.m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});if(k%6===0)gunMesh(e);ents.push(e)}
+ for(let k=0;k<40;k++){let ex,ez,tt=0;do{ex=-34+Math.random()*68;ez=-22-Math.random()*14}while(blocked(ex,ez,.7)&&++tt<20);const e=ent(npcC(),'npc',ex,ez,true);e.gid=900;e.home={x:e.p.x,z:e.p.z,yaw:0};e.m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});if(k%6===0)gunMesh(e);ents.push(e)}
  setTimeout(()=>{say(DS.bosses[0],'Ну что, Запад, приехали?',3);toast('Стрела! Отмор, Контуж, Баклан и Амчелек')},1200);
+ setTimeout(()=>{if(!DS.final||!CUR.final)return;DS.charge=1;const b0=DS.bosses.find(b=>b.ai==='npc');if(b0)provoke(b0);ents.forEach(o=>{if(o.gid===900&&o.ai==='npc'&&!o.ko){o.ai='enemy';o.calmT=0}});toast('СТЕНКА НА СТЕНКУ! Погнали!');const a=ents.find(o=>o.ai==='ally'&&!o.ko);if(a)say(a,'Запад, вперёд!',2.5);snd.horn&&tone('sawtooth',160,80,.5,.1)},4500);
  const chk=()=>{if(DS.bosses.some(b=>b.ai==='npc')&&Math.hypot(P.p.x,P.p.z+28)<16&&!P.car){provoke(DS.bosses[0])}};DS.chk=chk}
 function finalCheck(){if(!DS.final)return;const n=DS.bosses.filter(b=>b.ko||b.dead).length;if(n!==DS.beaten){DS.beaten=n;setDistLabel();toast('Босс повержен: '+n+'/4')}const left=FQ.e+ents.filter(o=>(o.gid===900||o.fcrew)&&!o.ko&&!o.dead).length;if(n>=4&&left>0&&!FQ.told){FQ.told=1;toast('Боссы легли — добейте остальных: '+left)}if(n>=4&&left<=0&&!ST().final){ST().final=1;S.som+=1000;gain(400);save();setTimeout(showEnd,2500)}}
 function showEnd(){snd.lvl();setTimeout(snd.win,700);$('#endst').textContent='Районов: '+capN()+'/4 · Сомов: '+S.som+' · Уровень: '+lv();$('#endov').classList.add('on');paused=1;questUp()}
@@ -1398,8 +1402,8 @@ const fwd=y=>V(Math.sin(y),Math.cos(y));
 function foes(e){
  if(e.ai==='me')return ents.filter(o=>o!==P&&alive(o)&&!o.girl&&(o.ai==='duel'||o.ai==='enemy'||o.ai==='npc'||o.ai==='ped'));
  if(e.ai==='duel')return P.ko?[]:[P];
- if(e.ai==='bud'||e.ai==='ally')return ents.filter(o=>alive(o)&&o.ai==='enemy'&&Math.hypot(o.p.x-e.p.x,o.p.z-e.p.z)<(e.ai==='ally'||rescue?45:22));
- if(e.ai==='enemy')return ents.filter(o=>alive(o)&&(o.ai==='me'||o.ai==='bud'||o.ai==='ally')&&Math.hypot(o.p.x-e.p.x,o.p.z-e.p.z)<35);
+ if(e.ai==='bud'||e.ai==='ally')return ents.filter(o=>alive(o)&&o.ai==='enemy'&&Math.hypot(o.p.x-e.p.x,o.p.z-e.p.z)<(CUR.final&&DS.charge?90:e.ai==='ally'||rescue?45:22));
+ if(e.ai==='enemy')return ents.filter(o=>alive(o)&&(o.ai==='me'||o.ai==='bud'||o.ai==='ally')&&Math.hypot(o.p.x-e.p.x,o.p.z-e.p.z)<(CUR.final&&DS.charge?90:35));
  return[];
 }
 function attack(e){
@@ -1421,6 +1425,7 @@ function hit(a,t,f,fd){
  if(a.ai==='duel')d*=.72;
  if(a.ai==='enemy'&&!a.boss)d*=.8;
  if(a.ai==='bud')d*=.85;
+ if(CUR.final&&DS.charge){if(a.ai==='ally')d*=1.5;if(t.ai==='ally'&&a.ai==='enemy')d*=.6}
  if(t.ai==='npc'||t.ai==='ped')provoke(t);
  if(rescue&&a.ai==='bud')d*=1.5;if(rescue&&t.ai==='bud')d*=.35;
  d=Math.max(1,Math.round(d*(.85+Math.random()*.3)));
@@ -1493,7 +1498,7 @@ function update(dt){
   const far=e.ai!=='me'&&e.ai!=='bud'&&e.ai!=='duel'&&!e.boss&&Math.hypot(e.p.x-P.p.x,e.p.z-P.p.z)>90;if(far&&e.ai!=='enemy')continue;
   if(e.ko){e.kt+=dt;e.mv=0;if(e.ai==='ped'&&e.kt>2.6){e.ko=0;say(e,pick(e.girl?['Дурак, что ли?!','Смотри куда едешь!','Козёл!']:['Э, смотри куда едешь, бля!','Совсем ахуел?','Права купил?']),2.5)}
    else if(e.ai==='enemy'&&e.kt>60){if(e.dead){e.ai='gone'}else{e.ko=0;e.hp=Math.round(e.max*.6);calm(e)}}
-   else if(e.ai==='ally'&&e.kt>6){if(CUR.final&&FQ.a>0&&!e.helper){e.ai='gone';scene.remove(e.m.root)}else{e.ko=0;e.hp=Math.round(e.max*.6)}}
+   else if(e.ai==='ally'&&e.kt>6&&!(CUR.final&&!e.helper)){e.ko=0;e.hp=Math.round(e.max*.6)}
    else if(e.ai==='bud'&&!duel&&!e.needH&&e.kt>5){e.ko=0;e.hp=Math.round(e.max*.5);say(e,'Я в норме',2)}
    else if((e.ai==='npc')&&e.kt>60){e.ko=0;calm(e)}}
   else if(e.ai==='bud'){
@@ -1515,9 +1520,9 @@ function update(dt){
   }else if(e.ai==='vip'){if(!e.bab){const dp=Math.hypot(P.p.x-e.p.x,P.p.z-e.p.z);if(dp<9)turn(e,Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z),dt*.5)}e.mv=0;if(e.bab){e.p.y=.18;e.vy=0;continue}
   }else if(e.ai==='gone'){continue
   }else if(e.ai==='ally'){
-   const tg=nearest(e,foes(e));if(helperTick(e,dt,tg)){}else if(tg)fightMove(e,tg,dt,1.6);else{const d=Math.hypot(P.p.x-e.p.x,P.p.z-e.p.z),fd=e.helper?2.6:6;if(d>fd)moveTo(e,P.p.x,P.p.z,e.c.spd*(d>8?1.2:.8),dt);else{e.mv=0;if(e.helper&&d<5)turn(e,Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z),dt*.5)}}
+   const tg=nearest(e,foes(e));if(helperTick(e,dt,tg)){}else if(tg)fightMove(e,tg,dt,1.6);else if(CUR.final&&e.fo){e.foT=(e.foT||0)-dt;if(e.foT<=0){e.foT=3+Math.random()*4;e.fo.a+=(Math.random()-.5)*1.2;e.fo.r=5+Math.random()*11}const tx=P.p.x+Math.sin(e.fo.a)*e.fo.r,tz=P.p.z+Math.cos(e.fo.a)*e.fo.r,d=Math.hypot(tx-e.p.x,tz-e.p.z);if(d>1.2)moveTo(e,tx,tz,e.c.spd*(d>10?1.15:.55),dt);else e.mv=0}else{const d=Math.hypot(P.p.x-e.p.x,P.p.z-e.p.z),fd=e.helper?2.6:6;if(d>fd)moveTo(e,P.p.x,P.p.z,e.c.spd*(d>8?1.2:.8),dt);else{e.mv=0;if(e.helper&&d<5)turn(e,Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z),dt*.5)}}
   }else if(e.ai==='enemy'){
-   const tg=nearest(e,foes(e));if(tg){e.calmT=0;if(!gunTick(e,tg,dt))fightMove(e,tg,dt,e.boss?2.6:1.7)}else if(e.crew||e.fcrew){if(e.home){const d=Math.hypot(e.home.x-e.p.x,e.home.z-e.p.z);if(d>.5)moveTo(e,e.home.x,e.home.z,2.4,dt);else e.mv=0}else e.mv=0}else{e.mv=0;e.calmT=(e.calmT||0)+dt;if(e.calmT>(e.boss?8:4))calm(e)}
+   const tg=nearest(e,foes(e));if(tg){e.calmT=0;if(!gunTick(e,tg,dt))fightMove(e,tg,dt,e.boss?2.6:1.7)}else if(CUR.final&&DS.charge&&(e.gid===900||e.fcrew)){e.calmT=0;moveTo(e,P.p.x,P.p.z,e.c.spd,dt)}else if(e.crew||e.fcrew){if(e.home){const d=Math.hypot(e.home.x-e.p.x,e.home.z-e.p.z);if(d>.5)moveTo(e,e.home.x,e.home.z,2.4,dt);else e.mv=0}else e.mv=0}else{e.mv=0;e.calmT=(e.calmT||0)+dt;if(e.calmT>(e.boss?8:4))calm(e)}
   }else if(e.ai==='ped'){
    const d=Math.hypot(e.tx-e.p.x,e.tz-e.p.z);
    if(d<.8||e.stuck>2){let x,z;do{x=e.p.x+(rnd()*2-1)*30;z=e.p.z+(rnd()*2-1)*30}while(blocked(x,z,.8));e.tx=x;e.tz=z;e.stuck=0}
