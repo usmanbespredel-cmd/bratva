@@ -178,7 +178,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  <h1 class="logo">ЛЕСНАЯ<br><b>БРАТВА</b></h1>
  <p class="sub">Бишкек, Запад, тачки и своя братва. Четверо пацанов и двое младших — выбирай, за кого катать.</p>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 21</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 22</p>
  <div class="picks" id="picks"></div>
 
  <div id="err">Не загрузился 3D-движок. Проверь интернет и перезапусти страницу.</div>
@@ -616,7 +616,7 @@ const LIM=HALF+8;
 // ================= ЧЕЛОВЕЧКИ =================
 const FACE={},FTEX={};
 const texLoader=new T.TextureLoader();
-function faceTex(id){if(FTEX[id])return FTEX[id];const t=texLoader.load('face-'+id+'.png',tx=>{FACE[id]=tx.image;drawPicks();hud(1);sqUp(1)});FTEX[id]=t;return t}
+function faceTex(id){if(FTEX[id])return FTEX[id];const t=texLoader.load('face-'+id+'.png',tx=>{FACE[id]=tx.image;drawPicks();hud(1);sqUp(1)},undefined,()=>{if(id!=='rysya')return;const f=NPC_FACES[0]||npcFace();t.image=f.image;t.needsUpdate=true});FTEX[id]=t;return t}
 R.forEach(c=>faceTex(c.id));KR.forEach(c=>faceTex(c.id));faceTex("ivan");faceTex("rysya");
 const pedTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#d6d9dd';x.beginPath();x.ellipse(32,34,22,26,0,0,7);x.fill();x.lineWidth=4;x.strokeStyle='#7d838c';x.stroke();x.fillStyle='#333';x.beginPath();x.arc(24,30,3,0,7);x.arc(40,30,3,0,7);x.fill();x.lineWidth=2.5;x.beginPath();x.arc(32,40,8,.3,Math.PI-.3);x.stroke();return new T.CanvasTexture(c)})();
 function label(t,col){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='700 34px Rubik, sans-serif';x.textAlign='center';x.lineJoin='round';x.lineWidth=7;x.strokeStyle='rgba(20,17,15,.85)';x.strokeText(t,128,44);x.fillStyle=col;x.fillText(t,128,44);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthWrite:false,sizeAttenuation:false}));s.scale.set(.16,.04,1);return s}
@@ -758,7 +758,7 @@ function buildNexia(){
 // ===== модели машин (Нексия и BMW) =====
 const MODELS={};let PROP=null;
 const RIDES={
- nexia:{n:'Нексия',v:'Нексию',files:['nexia-a.glb','nexia-d.glb','nexia-b.glb','nexia-c.glb'],len:4.6,mark:/^redglass$/,markFront:false,hl:1,rim:{src:/^(material|black)$/,anc:/^TireProcedural$/},doors:{f:[-.22,.76],r:[-.9,-.22],y:[.3,1.36],x:.5}},
+ nexia:{n:'Нексия',v:'Нексию',files:['nexia-a.glb','nexia-d.glb','nexia-b.glb','nexia-c.glb'],len:4.6,merge:1,mark:/^redglass$/,markFront:false,hl:1,rim:{src:/^(material|black)$/,anc:/^TireProcedural$/},doors:{f:[-.22,.76],r:[-.9,-.22],y:[.3,1.36],x:.5}},
  bmw:{n:'BMW',v:'BMW',files:['bmw-a.glb','bmw-b.glb'],len:5.2,dlen:4.75,sx:1.07,mark:/^headlight$/,markFront:true,rim:{src:/^(tire|blt|disk\.|disk_paint)/,anc:/^bbs_tex/,axle:1,pca:/^disk\./,tire:1},doors:{f:[-.155,.8],r:[-1.05,-.155],y:[.24,1.14],x:.5}}};
 const BMWSPEC={n:'BMW',v:'BMW',col:0x0a0a0c,price:0,max:42.8,acc:1.26,brk:1.26};
 function rideMats(id){const DS=T.DoubleSide,ENV=envTex(),P=(o)=>new T.MeshPhongMaterial(Object.assign({side:DS},o));
@@ -808,7 +808,21 @@ const sameSide=others.filter(x=>Math.sign(x.position.x)===Math.sign(fl.position.
   for(let t=0;t<ix.length;t+=3){cc.set(0,0,0);for(let k=0;k<3;k++){v.fromBufferAttribute(pa,ix[t+k]).applyMatrix4(o.matrixWorld);cc.add(v)}cc.multiplyScalar(1/3);(cc.y<.92&&cc.z>1.4?B:A).push(ix[t],ix[t+1],ix[t+2])}
   if(!B.length)return;const ni=new (ix.constructor)(A.length+B.length);ni.set(A);ni.set(B,A.length);g.setIndex(new T.BufferAttribute(ni,1));g.clearGroups();g.addGroup(0,A.length,0);g.addGroup(A.length,B.length,1);
   o.material=[o.material,new T.MeshPhongMaterial({color:0xb8bec6,emissive:0x1e2226,shininess:160,specular:0xcfd6de,envMap:envTex(),reflectivity:.35,side:T.DoubleSide})]})}
- return{wrap,st,ws,doorRoot,doors}}
+ const R0={wrap,st,ws,doorRoot,doors};return cfg.merge?mergeRide(R0):R0}
+function mergeRide(R){const anchors=[[R.wrap,0],[R.doorRoot,0],...R.doors.map(d=>[d.piv,1]),...R.ws.map(w=>[w,2])];const aset=new Set(anchors.map(a=>a[0]));
+ const alias=(k,n)=>k===2?(/^(TireProcedural|black|mattemetal|tire_p)$/.test(n)?'t':/^(material|brakedisk)$/.test(n)?'r':null):k===1?(/^(Black_Opaque__Glass|mattemetal|AR3DMat_Procedural_Realistic_Mirror|chrome)$/.test(n)?'g':null):null;
+ for(const [A,k] of anchors){A.updateMatrixWorld(true);const inv=new T.Matrix4().copy(A.matrixWorld).invert();const grp=new Map();
+  const walk=o=>{for(const c of o.children){if(aset.has(c))continue;if(c.isMesh&&!c.isInstancedMesh&&!Array.isArray(c.material)&&c.visible){const n=c.userData.mn||'';const key=alias(k,n)||c.material.uuid;if(!grp.has(key))grp.set(key,[]);grp.get(key).push(c)}walk(c)}};walk(A);
+  for(const [key,ms] of grp){if(ms.length<2)continue;let nv=0,ni=0;for(const m of ms){const g=m.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
+   const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni);let vo=0,io=0;const M=new T.Matrix4(),NM=new T.Matrix3(),v=new T.Vector3();
+   for(const m of ms){const g=m.geometry;if(!g.attributes.normal)g.computeVertexNormals();M.multiplyMatrices(inv,m.matrixWorld);NM.getNormalMatrix(M);const pa=g.attributes.position,na=g.attributes.normal,n=pa.count;
+    const dq=at=>{if(!at.normalized)return 1;const A=at.array;return A instanceof Int8Array?1/127:A instanceof Uint8Array?1/255:A instanceof Int16Array?1/32767:A instanceof Uint16Array?1/65535:1},sp=dq(pa),sn=dq(na);
+    for(let i=0;i<n;i++){v.fromBufferAttribute(pa,i).multiplyScalar(sp).applyMatrix4(M);pos[(vo+i)*3]=v.x;pos[(vo+i)*3+1]=v.y;pos[(vo+i)*3+2]=v.z;v.fromBufferAttribute(na,i).multiplyScalar(sn).applyMatrix3(NM).normalize();nor[(vo+i)*3]=v.x;nor[(vo+i)*3+1]=v.y;nor[(vo+i)*3+2]=v.z}
+    const flip=M.determinant()<0,src=g.index?g.index.array:null,cnt=src?src.length:n;for(let t=0;t<cnt;t+=3){const a=src?src[t]:t,b=src?src[t+1]:t+1,c=src?src[t+2]:t+2;idx[io++]=vo+a;idx[io++]=vo+(flip?c:b);idx[io++]=vo+(flip?b:c)}vo+=n}
+   const mg=new T.BufferGeometry();mg.setAttribute('position',new T.BufferAttribute(pos,3));mg.setAttribute('normal',new T.BufferAttribute(nor,3));mg.setIndex(new T.BufferAttribute(idx,1));mg.computeBoundingSphere();
+   const base=key==='t'?(ms.find(m=>/^TireProcedural$/.test(m.userData.mn))||ms[0]):key==='r'?(ms.find(m=>m.userData.mn==='material')||ms[0]):key==='g'?(ms.find(m=>m.userData.mn==='Black_Opaque__Glass')||ms[0]):ms[0];
+   const mm=new T.Mesh(mg,base.material);mm.userData.mn=base.userData.mn;mm.castShadow=false;mm.receiveShadow=false;A.add(mm);ms.forEach(m=>m.parent.remove(m))}}
+ return R}
 function mountRide(m,car){car.body.add(m.wrap);car.body.add(m.doorRoot);if(m.doors.length)car.doors=m.doors;car.wheels.length=0;car.steer.length=0;m.st.forEach((sg,i)=>{car.g.add(sg);car.wheels.push(m.ws[i]);if(sg.position.z>0)car.steer.push(sg)})}
 function curRide(){return S&&S.ride==='bmw'&&MODELS.bmw?'bmw':'nexia'}
 function attachRides(){const a=curRide(),b=a==='nexia'?'bmw':'nexia';if(MODELS[a])mountRide(MODELS[a],CAR);if(PROP&&MODELS[b])mountRide(MODELS[b],PROP);setCarLook()}
@@ -1056,7 +1070,7 @@ function spawnDistBoss(){
 }
 function captureDist(){S.cap=S.cap||{};S.cap[CUR.id]=1;S.som+=300;gain(150);save();hud(1);setDistLabel();
  toast(CUR.name+' теперь наш! +300 с');snd.lvl();setTimeout(snd.win,600);
- const nx=DIST[CUR.i+1];setTimeout(()=>toast(nx&&!nx.final?'Открыт район: '+nx.name:(ST().rev||ST().final)?'Все районы наши! Боссы забили стрелу на Иссык-Куле':'Все районы наши! Вечером — на пятак, отдохнём'),2600);questUp();if(CUR.id==='fuchika'&&!isKid())setTimeout(rysyaScene,6000);
+ const nx=DIST[CUR.i+1];setTimeout(()=>toast(nx&&!nx.final?'Открыт район: '+nx.name:(ST().rev||ST().final)?'Все районы наши! Боссы забили стрелу на Иссык-Куле':'Все районы наши! Вечером — на пятак, отдохнём'),2600);questUp();if(CUR.id==='fuchika'&&!isKid()){S.rysyaP=1;save()}
  const b=ents.find(o=>o.ai==='bud'&&!o.ko);if(b)say(b,pick(['Район наш!','Запад — сила!','Вот это мы дали']),3)}
 function fadeTo(fn){const f=$('#fade');f.classList.add('on');setTimeout(()=>{fn();setTimeout(()=>f.classList.remove('on'),150)},450)}
 function travel(id){
@@ -1947,7 +1961,7 @@ function dayNight(dt){return;dnT+=dt;dnU-=dt;if(dnU>0)return;dnU=.5;const f=(dnT
  LAMPH.emissive.setRGB(k*1,k*.85,k*.5);PCM.hl.emissive.setRGB(.2+k*.8,.2+k*.8,.2+k*.7)}
 // ---- сюжет: Рыся, Ночь на пятаке, Месть
 const RYSYA=()=>{const L=lv();return{id:'rysya',name:'Рыся',col:'#e8d27a',h:1.27,w:.7,spd:5.4,jmp:1,hp:150+L*12,dmg:5+L*.5,reach:1.35,label:true,o:{top:0x2b2f36,topK:'fleece',sleeve:'long',hood:1,cuff:0x23272d,band:0x23272d,pants:0x1a1a1e,pantsK:'track',shoes:0xf0f0f0,sole:0xdddddd}}};
-let RS=null,NQ=null,RV=null,STMK=null,stT=0;
+let RS=null,NQ=null,RV=null,STMK=null,stT=0,RSW=0;
 const RSP=[{x:-33,z:-50},{x:82.4,z:100}];
 function rmEnt(e){if(!e)return;const i=ents.indexOf(e);if(i<0)return;scene.remove(e.m.root);if(e.say)e.say.remove();ents.splice(i,1)}
 const budsUp=()=>ents.filter(o=>o.ai==='bud'&&!o.ko);
@@ -1956,11 +1970,11 @@ function stLine(list,t0,t1){for(const [tm,fn] of list)if(t0<tm&&t1>=tm)fn()}
 function stMark(x,z,h){if(x==null){if(STMK){scene.remove(STMK);STMK=null}return}if(!STMK){STMK=new T.Sprite(new T.SpriteMaterial({map:markTex(),depthTest:false,sizeAttenuation:false}));STMK.scale.set(.045,.06,1);STMK.renderOrder=9;scene.add(STMK)}STMK.position.set(x,h||4,z)}
 function stFree(cx,cz,r0,r1){for(let k=0;k<30;k++){const a=Math.random()*Math.PI*2,r=r0+Math.random()*(r1-r0),x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;if(!blocked(x,z,.7)&&Math.abs(x)<HALF-4&&Math.abs(z)<HALF-4)return[x,z]}return[cx+r0,cz]}
 // Рыся после Фучика
-function rysyaScene(){if(!P||isKid()||CUR.id!=='fuchika'||RS||mode!=='walk')return;const [x,z]=stFree(P.p.x,P.p.z,12,16);const e=ent(RYSYA(),'vip',x,z,false);e.yaw=Math.atan2(P.p.x-x,P.p.z-z);ents.push(e);RS={e,ph:'come',t:0}}
-function rsTick(dt){const e=RS.e;if(!ents.includes(e)){RS=null;return}
+function rysyaScene(){if(!P||isKid()||RS||mode!=='walk')return;const [x,z]=stFree(P.p.x,P.p.z,12,16);const e=ent(RYSYA(),'vip',x,z,false);e.yaw=Math.atan2(P.p.x-x,P.p.z-z);ents.push(e);RS={e,ph:'come',t:0}}
+function rsTick(dt){const e=RS.e;if(!ents.includes(e)){RS=null;return}if(P.ko&&RS.ph!=='go'){rmEnt(e);RS=null;return}
  if(RS.ph==='come'){const d=moveTo(e,P.p.x,P.p.z,3.2,dt);RS.t+=dt;if(d<2.8||RS.t>14){e.mv=0;RS.ph='talk';RS.t=0}return}
  if(RS.ph==='talk'){const t0=RS.t;RS.t+=dt;stLine([[.3,()=>say(e,'Салам, пацаны! Видел, как вы Фучику отжали',3)],[3.3,()=>say(e,'Возьмите меня к себе. Я тоже могу',2.8)],[6.2,()=>sayB(0,'Ты? Тебя ж ветром сдувает, Рыся',2.8)],[8.8,()=>sayB(1,'Иди отсюда, шпала',2.4)],[11,()=>say(P,'Не, брат. Нам такие не нужны',2.6)],[13.6,()=>say(e,'Ну смотрите… Ещё пожалеете',3)]],t0,RS.t);
-  if(RS.t>15.5){RS.ph='go';RS.t=0;const a=Math.atan2(e.p.x-P.p.x,e.p.z-P.p.z);RS.lx=e.p.x+Math.sin(a)*40;RS.lz=e.p.z+Math.cos(a)*40;ST().rysya=1;save()}return}
+  if(RS.t>15.5){RS.ph='go';RS.t=0;const a=Math.atan2(e.p.x-P.p.x,e.p.z-P.p.z);RS.lx=e.p.x+Math.sin(a)*40;RS.lz=e.p.z+Math.cos(a)*40;ST().rysya=1;S.rysyaP=0;save()}return}
  if(RS.ph==='go'){RS.t+=dt;moveTo(e,RS.lx,RS.lz,3.4,dt);if(RS.t>10){rmEnt(e);RS=null}}}
 // Ночь на пятаке
 function nightLight(on){if(on){if(NQ.lit)return;NQ.lit={h:HEMI.intensity,s:sun.intensity,bg:scene.background.clone(),fog:scene.fog.color.clone(),sky:SKYDOME&&SKYDOME.material?SKYDOME.material.color.clone():null,lh:LAMPH.emissive.clone(),hl:PCM.hl.emissive.clone()};
@@ -2005,6 +2019,7 @@ function stCtx(){if(isKid()||!P||P.ko||duel||P.car)return null;const st=ST();if(
 function storyTick(dt){if(isKid()||!P)return;
  if(RS)rsTick(dt);if(RV)rvTick(dt);if(NQ&&!P.ko&&NQ.ph!=='fight')nqTick(dt);
  stT-=dt;if(stT>0)return;stT=.25;const st=ST();
+ if(S.rysyaP&&!RS&&!NQ&&!RV&&!P.ko&&!P.car&&!rescue&&!duel&&mode==='walk'&&!ents.some(o=>o.ai==='enemy'&&!o.ko)){RSW+=.25;if(RSW>=4){RSW=0;rysyaScene()}}else RSW=0;
  let mk=null;
  if(CUR.home&&!st.final&&capN()>=4&&PY){
   if(!st.night){if(!NQ){mk=[PY.door.x,PY.door.z,4.6];if(!P.car&&!P.ko&&mode==='walk'&&!party&&!RACE&&!WANT&&!rescue&&pyIn(P.p.x,P.p.z)&&!ents.some(o=>o.ai==='enemy'&&!o.ko))startNight()}}
