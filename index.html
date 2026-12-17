@@ -178,7 +178,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  <h1 class="logo">ЛЕСНАЯ<br><b>БРАТВА</b></h1>
  <p class="sub">Бишкек, Запад, тачки и своя братва. Четверо пацанов и двое младших — выбирай, за кого катать.</p>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 22</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 23</p>
  <div class="picks" id="picks"></div>
 
  <div id="err">Не загрузился 3D-движок. Проверь интернет и перезапусти страницу.</div>
@@ -394,7 +394,7 @@ if(!window.THREE){$('#err').style.display='block'}
 const T=window.THREE;
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
 const scene=new T.Scene();
 const SKY=0xa9d6f2;scene.background=new T.Color(SKY);scene.fog=new T.Fog(SKY,70,240);
 const camera=new T.PerspectiveCamera(60,1,.25,900);
@@ -502,7 +502,8 @@ function parkedCar(c){const m=PCC[c]||(PCC[c]=new T.MeshPhongMaterial({color:c,s
  for(const [wx,wz] of [[.8,1.3],[-.8,1.3],[.8,-1.3],[-.8,-1.3]]){const w=new T.Mesh(PCG.wheel,PCM.tire);w.rotation.z=Math.PI/2;w.position.set(wx,.33,wz);g.add(w);const h=new T.Mesh(PCG.hub,PCM.hub);h.rotation.y=Math.sign(wx)*Math.PI/2;h.position.set(wx*1.15,.33,wz);g.add(h)}
  for(const sd of[-1,1]){const a=new T.Mesh(PCG.lamp,PCM.hl);a.position.set(sd*.55,.68,2.24);g.add(a);const b=new T.Mesh(PCG.lamp,PCM.tl);b.position.set(sd*.55,.74,-2.2);g.add(b)}
  return g}
-function buildCity(D){buildCity0(D);CITY.traverse(o=>{if(o.isMesh){o.receiveShadow=true;const p=o.geometry&&o.geometry.type;o.castShadow=!(p==='PlaneGeometry')&&!o.isInstancedMesh&&!o.userData.noSh}})}
+function buildCity(D){buildCity0(D);const ws=new T.Vector3();CITY.traverse(o=>{if(o.isMesh){o.receiveShadow=true;const p=o.geometry&&o.geometry.type;o.castShadow=!(p==='PlaneGeometry'||p==='CircleGeometry')&&!o.isInstancedMesh&&!o.userData.noSh;if(o.castShadow){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(ws);if(o.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z)<.35)o.castShadow=false}}});
+ CITY.updateMatrixWorld(true);CITY.children.forEach(o=>{if(o.isMesh&&!o.userData.live){o.matrixAutoUpdate=false}})}
 let HOSP=null,LAKET=null,PY=null,PYM=0,SMK=[],SMKT=null;
 function buildCity0(D){HOSP=null;SHOPS=null;PY=null;
  scene.remove(CITY);CITY.traverse(o=>{if(o.geometry)o.geometry.dispose()});CITY=new T.Group();scene.add(CITY);
@@ -1663,7 +1664,7 @@ function placeCam(dt){
  if(inCar){tgt.set(CAR.x,1.4,CAR.z);if(Math.abs(CAR.spd)>1&&!drag){let a=CAR.yaw+Math.PI-camYaw;while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;camYaw+=a*Math.min(1,dt*2.5)}}else tgt.set(P.p.x,P.p.y+1.55,P.p.z);
  const inPy=!inCar&&PY&&CUR.home&&pyIn(P.p.x,P.p.z);let dist=inCar?8.6:inPy?3.4:7;const dir=tmp.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
  for(let s=.6;s<=dist;s+=.3){const x=tgt.x+dir.x*s,y=tgt.y+dir.y*s,z=tgt.z+dir.z*s;let hitB=false;for(const b of BOXES){if(b.h>2.5&&y<b.h+.2&&x>b.x0-.3&&x<b.x1+.3&&z>b.z0-.3&&z<b.z1+.3){hitB=true;break}}if(hitB){dist=Math.max(1.5,s-.4);break}}
- cpos.set(tgt.x+dir.x*dist,tgt.y+dir.y*dist,tgt.z+dir.z*dist);if(inPy)cpos.y=Math.min(cpos.y,PY.H-.15);else if(inCar&&PY&&CUR.home&&pyIn(CAR.x,CAR.z))cpos.y=Math.min(cpos.y,PY.H-.15);
+ cpos.set(tgt.x+dir.x*dist,tgt.y+dir.y*dist,tgt.z+dir.z*dist);if(inPy){cpos.y=Math.min(cpos.y,PY.H-.15);const lo=P.p.x<PY.cx+4.5;cpos.x=Math.max(lo?PY.cx-9.05:PY.cx+4.85,Math.min(lo?PY.cx+4.15:PY.cx+11.05,cpos.x));cpos.z=Math.max(PY.cz-6.05,Math.min(PY.cz+6.05,cpos.z))}else if(inCar&&PY&&CUR.home&&pyIn(CAR.x,CAR.z))cpos.y=Math.min(cpos.y,PY.H-.15);
  camera.position.lerp(cpos,Math.min(1,dt*10));if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.5)}camera.lookAt(tgt);
 }
 const pv=new T.Vector3();
@@ -1988,7 +1989,7 @@ function startNight(){if(NQ||!PY)return;NQ={ph:'chill',t:0,foes:[],objs:[],kids:
 function nightAttack(){if(!NQ)return;NQ.ph='fight';NQ.t=0;
  fadeTo(()=>{if(!NQ)return;pyStand();const cx=PY.cx,cz=PY.cz,L=lv();
   const free=(x0,x1,z0,z1)=>{for(let k=0;k<25;k++){const x=cx+x0+Math.random()*(x1-x0),z=cz+z0+Math.random()*(z1-z0);if(!blocked(x,z,.6)&&Math.hypot(x-CAR.x,z-CAR.z)>2.8&&Math.hypot(x-P.p.x,z-P.p.z)>2.5)return[x,z]}return[cx+x0,cz+z0]};
-  const zones=[[-8.6,3.6,-5.8,5.8],[-8.6,3.6,-5.8,5.8],[5.2,10.8,-5.6,-1.5],[-5,-.5,-12,-8.5],[5,11,-13,-9]];
+  const zones=[[-8.6,3.6,-5.8,5.8],[-8.6,3.6,-5.8,5.8],[5.2,10.8,-5.6,-1.5],[-4.6,-.6,-5.9,-3.6],[5.2,10.8,-6,-3.2]];
   WAR().forEach((d,i)=>{const B=d.boss,c={id:'nb_'+d.id,name:B.name,col:'#ff5a36',h:B.h,w:B.w,spd:4.6,jmp:.95,hp:Math.round(npcC().hp*1.3),dmg:8+L*.8,reach:1.4,label:true,o:B.o,ftex:npcFace()};
    const [x,z]=free(...zones[[0,2,3,4][i]]);const b=ent(c,'enemy',x,z,true);b.boss=1;b.nq=1;b.m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});ents.push(b);NQ.foes.push(b)});
   for(let k=0;k<14;k++){const [x,z]=free(...zones[k%5]);const c=npcC();c.hp=Math.round(c.hp*.8);c.dmg*=.8;const e=ent(c,'enemy',x,z,true);e.nq=1;e.m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});ents.push(e);NQ.foes.push(e)}
