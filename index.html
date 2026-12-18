@@ -178,7 +178,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  <h1 class="logo">ЛЕСНАЯ<br><b>БРАТВА</b></h1>
  <p class="sub">Бишкек, Запад, тачки и своя братва. Четверо пацанов и двое младших — выбирай, за кого катать.</p>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 28</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 29</p>
  <div class="picks" id="picks"></div>
 
  <div id="err">Не загрузился 3D-движок. Проверь интернет и перезапусти страницу.</div>
@@ -1054,6 +1054,7 @@ function spawnIvan(px,pz){
  if(IVAN&&ents.includes(IVAN)){IVAN.ko=0;IVAN.hp=IVAN.max;IVAN.p.set(x,0,z);IVAN.ai='enemy';IVAN.calmT=0}
  else{IVAN=ent(ivanC(),'enemy',x,z,false);IVAN.boss=1;ents.push(IVAN)}
  if(isKid()){IVAN.max=IVAN.hp=Math.round(ivanC().hp/4);IVAN.weak=1}
+ if(!isKid()){ents.filter(o=>o.ivc).forEach(rmEnt);for(let k=0;k<2;k++){const c=npcC();let ex=x+(k?1.7:-1.7),ez=z+1.3;if(blocked(ex,ez,.5)){ex=x;ez=z+1.3+k*1.2}const e=ent(c,'enemy',ex,ez,true);e.ivc=1;e.m.root.traverse(o=>{if(o.isMesh)o.castShadow=false});ents.push(e)}setTimeout(()=>{const g=ents.find(o=>o.ivc&&!o.ko);if(g)say(g,'Иван, это они на тебя гонят?',2.6)},1800)}
  say(IVAN,'Кто тут на моих компах сидит?!',3);toast('Иван пришёл к FANAT KG!');
  [196,147,110].forEach((f,i)=>tone('sawtooth',f,f*.98,.3,.09,i*.22));
 }
@@ -1062,7 +1063,7 @@ function spawnIvan(px,pz){
 const HOSTILE_SEE=['Вы с какого района, бля?','Э, Запад тут не ходит, нахуй','Заблудились, пацаны?','Это наш район, съебались отсюда','О, гости пожаловали, суки'];
 const FRIEND_SEE=['Салам, Запад!','Уважение, братва','Всё ровно, пацаны','Здорово, Запад'];
 const distHostile=()=>!CUR.home&&!(S.cap&&S.cap[CUR.id]);
-function unlocked(d){if(d.home)return true;if(d.final)return capN()>=4&&!!(S&&(ST().rev||ST().final));{const st=S&&ST();if(st&&st.bizAny&&!st.party&&PARTY_IT.some(p=>p.d===d.id&&!(st.items||{})[p.id]))return true}const prev=DIST[d.i-1];if(prev.home&&S&&!ST().almaz&&!ST().final&&capN()===0)return false;return prev.home||!!(S.cap&&S.cap[prev.id])}
+function unlocked(d){if(d.home)return true;{const st=S&&ST();if(st&&st.kid&&!st.freed&&st.where===d.id)return true}if(d.final)return capN()>=4&&!!(S&&(ST().rev||ST().final));{const st=S&&ST();if(st&&st.bizAny&&!st.party&&PARTY_IT.some(p=>p.d===d.id&&!(st.items||{})[p.id]))return true}const prev=DIST[d.i-1];if(prev.home&&S&&ST().party&&!ST().almaz&&!ST().final&&capN()===0)return false;return prev.home||!!(S.cap&&S.cap[prev.id])}
 function groupBeaten(gid){const g=GROUPS[gid];if(!g||g.beaten)return;const mem=ents.filter(o=>o.gid===gid&&!o.captive);if(mem.length&&mem.every(o=>o.ko||o.down)){g.beaten=1;if(g.mk&&g.bully)scene.remove(g.mk);if(kidGroupBeaten(g))return;if(g.guard){freeKid();return}
  {const st=ST();if(CUR.home&&st.kid&&!st.freed&&!st.info){st.infoN=(st.infoN|0)+1;if(st.infoN>=2){st.info=1;save();const w=DBY[st.where];setTimeout(()=>{toast('Инфа: '+BY[st.kid].gen+' держат — '+w.name);sms(st.kid,'Слышу, тут говорят «'+w.name+'». Я где-то здесь')},1200);if(CUR.id===st.where)setTimeout(spawnCaptive,3000)}else toast('Инфа: '+st.infoN+'/2');questUp()}}
  DS.beaten++;setDistLabel();if(distHostile()){toast('Компания разбита: '+DS.beaten+'/'+DS.total);if(DS.beaten>=DS.total&&!DS.boss)setTimeout(spawnDistBoss,2500)}}}
@@ -2102,7 +2103,7 @@ function csCamera(dt){const c=CS,o=c.o,k=Math.min(1,dt*2.2);if(c.cast)for(const 
  if(sp&&ents.includes(sp)){const dx=ctr.x-sp.p.x,dz=ctr.z-sp.p.z,l=Math.hypot(dx,dz)||1;const H=sp.p.y+(sp.m.legL+sp.m.torL)+.35;tp=new T.Vector3(sp.p.x+dx/l*3.2+dz/l*1.1,H+.85,sp.p.z+dz/l*3.2-dx/l*1.1);tl=new T.Vector3(sp.p.x,H,sp.p.z)}
  else{const a=c.t*.18+(o.a0||0);tp=new T.Vector3(ctr.x+Math.sin(a)*5,2.6,ctr.z+Math.cos(a)*5);tl=new T.Vector3(ctr.x,1.3,ctr.z)}
  c.cam.lerp(tp,k);c.look.lerp(tl,k);camera.position.copy(c.cam);camera.lookAt(c.look)}
-function csTick(dt){if(!CS)return;const c=CS;c.t+=dt;J.x=J.y=0;if(P.car)CAR.spd*=Math.pow(.05,dt);
+function csTick(dt){if(!CS)return;const c=CS;c.t+=dt;J.x=J.y=0;if(c.cast)for(const q of c.cast){q.e.p.x=q.x;q.e.p.z=q.z;q.e.yaw=q.y;q.e.mv=0;q.e.vx=0;q.e.vz=0}if(P.car)CAR.spd*=Math.pow(.05,dt);
  if(c.li<0){if(c.t>(c.o.lead||1.2)){c.li=0;if(!csLine(0))c.fin=1}return}
  if(c.fin){if(!c.o.fly||c.t>(c.o.dur||7))csEnd();return}
  c.lt-=dt;if(c.lt<=0){c.li++;if(!csLine(c.li)){c.fin=1;$('#csWho').textContent='';$('#csTxt').textContent=''}}}
