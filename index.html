@@ -183,7 +183,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 37</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 38</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -1518,7 +1518,7 @@ function girlColors(G,c){const o=c.o,cols=[o.hair,o.skin||0xf1c7a5,o.top,o.top2=
  return new T.BufferAttribute(a,3)}
 function buildGirl(c){const G=GIRLM[c.gm];const H=c.h;
  const root=new T.Group(),bod=new T.Group();root.add(bod);
- const k=1.72*H/G.H0;
+ const k=1.98*H/G.H0;
  const sc=G.sc.children[0].clone(true);const w=new T.Group();w.add(sc);w.scale.setScalar(k);w.position.set(-G.hx*k,-G.minY*k,-G.hz*k);bod.add(w);
  let sm=null;const byN={};sc.traverse(o=>{if(o.isSkinnedMesh&&!sm)sm=o;if(o.isBone)byN[o.name]=o});
  const g0=G.sm.geometry,g=new T.BufferGeometry();for(const a in g0.attributes)if(a!=='color')g.setAttribute(a,g0.attributes[a]);g.setIndex(g0.index);g.setAttribute('color',girlColors(G,c));g.boundingSphere=g0.boundingSphere;g.boundingBox=g0.boundingBox;
@@ -1663,7 +1663,7 @@ function update(dt){
  carUpdate(dt);
  for(const e of ents){
   if(e.sayT>0){e.sayT-=dt;if(e.sayT<=0){e.sayT=0;e.say.style.display='none'}}
-  if(e.car){carPhase(e,dt);e.walk+=e.mv*dt*(e.c.spd*1.9);continue}
+  if(e.car){carPhase(e,dt);e.walk+=e.mv*dt*(e.m.rig?24:e.c.spd*1.9);continue}
   if(e.seat){const q=e.seat;e.p.set(q.x,pySeatY(e,q),q.z);e.yaw=q.yaw;e.sitB=1;e.mv=0;e.vy=0;e.kb.set(0,0,0);continue}
   if(e.gs&&e.gs.ph!=='walk'&&GYM&&GYM.on&&!e.ko){gymWork(e,dt);continue}
   const far=e.ai!=='me'&&e.ai!=='bud'&&e.ai!=='duel'&&!e.boss&&Math.hypot(e.p.x-P.p.x,e.p.z-P.p.z)>90;if(far&&e.ai!=='enemy')continue;
@@ -1714,7 +1714,7 @@ function update(dt){
   collide(e,e.c.w>1.3?.55:.38);
   if(e.atk>0){e.atk-=dt;if(!e.hitDone&&e.atk<.17){e.hitDone=1;resolveHit(e)}}
   e.cd-=dt;e.hurt-=dt;e.ct-=dt;
-  const pw=e.walk;e.walk+=e.mv*dt*(e.c.spd*1.9);
+  const pw=e.walk;e.walk+=e.mv*dt*(e.m.rig?24:e.c.spd*1.9);
   if(e.ai==='me'&&e.ground&&e.mv>.1&&Math.floor(pw/Math.PI)!==Math.floor(e.walk/Math.PI))snd.step(e.c.w>1.3?1.4:1);
 
  }
@@ -1750,7 +1750,7 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 function animate(e,t){
  const m=e.m;m.root.position.copy(e.p);m.root.rotation.y=e.yaw;
  m.sh.visible=!e.car;if(!e.car)m.sh.position.y=.03-e.p.y+groundAt(e);
- const ph=e.walk,mv=Math.min(1,e.mv*1.25),air=!e.ground&&!e.ko&&!e.car;
+ const ph=e.walk,mv=Math.min(1,e.mv*(m.rig?4.2:1.25)),air=!e.ground&&!e.ko&&!e.car;
  const p=e.atk>0?(e.atk>.17?(.32-e.atk)/.15:e.atk/.17):0;
  let th=[Math.sin(ph)*.62*mv,-Math.sin(ph)*.62*mv],kn=[(Math.max(0,-Math.sin(ph+.6))*1.1+.06)*mv+.04,(Math.max(0,Math.sin(ph+.6))*1.1+.06)*mv+.04];
  let ua=[th[1]*.75,th[0]*.75],fa=[-.25-.35*mv,-.25-.35*mv],uz=[-.1,.1],sx=mv*.08,by=Math.abs(Math.cos(ph))*.05*mv+(mv<.05?Math.sin(t*2+e.idx)*.01:0),brx=0;
