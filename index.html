@@ -183,7 +183,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 36</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 37</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -192,7 +192,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
 </div></section>
 
 <style>#club{padding:0;background:#07080c}#club .wrap{max-width:none;height:100%;display:flex;flex-direction:column}#ccv{flex:1;width:100%;display:block;touch-action:none;cursor:crosshair}#clubEnd{padding:calc(env(safe-area-inset-top) + 40px) 22px;text-align:center}#clubEnd h1{font-size:40px;color:#ff4fe0;margin:0}#clubRes{font-family:"Russo One";font-size:30px;color:var(--sun);margin:18px 0}#clubHint{padding:8px 14px calc(env(safe-area-inset-bottom) + 10px);font-size:13px;color:#8f9bb3;text-align:center}</style>
-<section class="ov" id="setov"><div class="wrap" style="max-width:460px;margin:0 auto;text-align:center"><h2>Настройки</h2><button class="big ghost" id="snd2">Звук: вкл</button><button class="big ghost" id="fps2">Кадры: 60</button><p class="note">120 кадров — только на iPhone с экраном 120 Гц (Pro) и если в Настройках → Safari → Дополнения → Feature Flags выключен «Prefer Page Rendering Updates near 60fps».</p><button class="big ghost" id="rstb">Сбросить сохранение</button><p class="note">Сброс удалит весь прогресс на этом телефоне: деньги, районы, миссии.</p><button class="big" id="setx">Готово</button></div></section>
+<section class="ov" id="setov"><div class="wrap" style="max-width:460px;margin:0 auto;text-align:center"><h2>Настройки</h2><button class="big ghost" id="snd2">Звук: вкл</button><button class="big ghost" id="fps2">Кадры: 60</button><p class="note">120 кадров — только на iPhone с экраном 120 Гц (Pro) и если в Настройках → Safari → Дополнения → Feature Flags выключен «Prefer Page Rendering Updates near 60fps».</p><button class="big ghost" id="rstb">Сбросить сохранение</button><p class="note">Сброс удалит весь прогресс на этом телефоне: деньги, районы, миссии.</p><button class="big" id="setx">Готово</button><p class="note" style="opacity:.55;font-size:11px">Модели девушек: «Low-poly Woman Casual 3» — Razvan Savescu, «Low-poly Girl» — SingleWayArt (Sketchfab, CC-BY 4.0)</p></div></section>
 <section class="ov" id="club"><div class="wrap"><div id="clubPick" hidden style="padding:calc(env(safe-area-inset-top) + 30px) 22px;text-align:center"><h1 class="logo" style="font-size:34px">FANAT <b>KG</b></h1><p class="sub">Во что катаем? 20 секунд, за очки — сомы</p><div style="display:flex;gap:12px;max-width:520px;margin:0 auto"><button class="big" id="pkSnake">Змейка</button><button class="big" id="pkPen" style="background:#1f6fd1">Пенальти Ивану</button></div><button class="big ghost" id="pkOut" style="max-width:520px;margin:6px auto">Выйти</button></div><div id="clubPlay" style="flex:1;display:flex;flex-direction:column"><canvas id="ccv"></canvas><div id="clubHint">Тапай по врагам в окнах — 25 секунд</div></div><div id="clubEnd" hidden><h1>FANAT KG</h1><div id="clubRes"></div><p class="note">Пока вы сидели в клубе, кто-то подъехал к входу…</p><button class="big" id="clubOut">Выйти на улицу</button></div></div></section>
 <section class="ov" id="distov"><div class="wrap"><div class="tabs"><button id="dclose" style="margin-left:auto;background:var(--red)">Закрыть</button></div><h2>Война районов</h2><p class="note">Приехал в чужой район — разбей все компании, тогда на пятак выйдет их босс. Завалишь босса — район ваш, откроется следующий.</p><div id="dlist"></div></div></section>
 <section class="ov" id="bizov"><div class="wrap"><div class="tabs"><button id="bclose" style="margin-left:auto;background:var(--red)">Закрыть</button></div><h2>Открыть бизнес</h2><p class="note">Бизнес приносит сомы, пока ты играешь и даже когда не играешь. Иногда на неё наезжают — тогда приезжай и отбивай.</p><div id="bizlist"></div></div></section>
@@ -508,12 +508,12 @@ const PCG=(()=>{const ex=(pts,depth,bev)=>{const sh=new T.Shape();pts.forEach((p
   lamp:new T.BoxGeometry(.32,.1,.04)}})();
 const PCM={glass:new T.MeshPhongMaterial({color:0x111418,shininess:90,specular:0x8899aa}),tire:new T.MeshLambertMaterial({color:0x18181a}),hub:new T.MeshPhongMaterial({color:0xbfc5cb,shininess:80}),hl:new T.MeshPhongMaterial({color:0xe8eef2,emissive:0x333333}),tl:new T.MeshPhongMaterial({color:0x9a1018,emissive:0x330000})};
 const PCC={};
-function parkedCar(c){const m=PCC[c]||(PCC[c]=new T.MeshPhongMaterial({color:c,shininess:80,specular:0x777777}));const g=new T.Group();
+function parkedCar(c){const m=PCC[c]||(PCC[c]=new T.MeshPhongMaterial({color:c,shininess:80,specular:0x777777}));const g=new T.Group();g.userData.car=1;
  g.add(new T.Mesh(PCG.body,m));g.add(new T.Mesh(PCG.cab,PCM.glass));
  for(const [wx,wz] of [[.8,1.3],[-.8,1.3],[.8,-1.3],[-.8,-1.3]]){const w=new T.Mesh(PCG.wheel,PCM.tire);w.rotation.z=Math.PI/2;w.position.set(wx,.33,wz);g.add(w);const h=new T.Mesh(PCG.hub,PCM.hub);h.rotation.y=Math.sign(wx)*Math.PI/2;h.position.set(wx*1.15,.33,wz);g.add(h)}
  for(const sd of[-1,1]){const a=new T.Mesh(PCG.lamp,PCM.hl);a.position.set(sd*.55,.68,2.24);g.add(a);const b=new T.Mesh(PCG.lamp,PCM.tl);b.position.set(sd*.55,.74,-2.2);g.add(b)}
  return g}
-function buildCity(D){buildCity0(D);const ws=new T.Vector3();CITY.traverse(o=>{if(o.isMesh){o.receiveShadow=true;const p=o.geometry&&o.geometry.type;o.castShadow=!(p==='PlaneGeometry'||p==='CircleGeometry')&&!o.isInstancedMesh&&!o.userData.noSh;if(o.castShadow){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(ws);if(o.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z)<.35)o.castShadow=false}}});
+function buildCity(D){buildCity0(D);const ws=new T.Vector3();CITY.traverse(o=>{if(o.isMesh){o.receiveShadow=true;const p=o.geometry&&o.geometry.type;let cr=0;for(let q=o;q&&q!==CITY;q=q.parent)if(q.userData.car){cr=1;break}o.castShadow=cr&&!(p==='PlaneGeometry'||p==='CircleGeometry')&&!o.isInstancedMesh&&!o.userData.noSh;if(o.castShadow){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(ws);if(o.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z)<.35)o.castShadow=false}}});
  CITY.updateMatrixWorld(true);const live=new Set();BAGS.forEach(b=>{if(b.piv&&b.piv.parent)live.add(b.piv.parent)});if(PY&&PY.hk)live.add(PY.hk);const fr=o=>{if(live.has(o)||o.userData.live)return;if(o!==CITY)o.matrixAutoUpdate=false;o.children.forEach(fr)};fr(CITY)}
 let HOSP=null,LAKET=null,PY=null,GYM=null,PYM=0,SMK=[],SMKT=null;
 function buildCity0(D){HOSP=null;SHOPS=null;PY=null;GYM=null;
@@ -850,7 +850,7 @@ function propOn(){return !!(PROP&&MODELS.nexia&&MODELS.bmw&&S&&S.prop&&CUR&&CUR.
 const propCirc=()=>{if(!propOn())return[];const q=propPos();return[-1.5,0,1.5].map(o=>[q.x+Math.sin(q.yaw)*o,q.z+Math.cos(q.yaw)*o])};
 function propTick(){if(!PROP)return;if(S&&!S.prop)propHome();const on=propOn();PROP.g.visible=on;if(on){const q=propPos();let gy=0;if(PY&&CUR.home&&Math.abs(q.x-PY.cx)<19.5&&Math.abs(q.z-PY.cz)<19.5)for(const b of GRND)if(q.x>b.x0&&q.x<b.x1&&q.z>b.z0&&q.z<b.z1)gy=Math.max(gy,b.h);PROP.g.position.set(q.x,gy,q.z);PROP.g.rotation.y=q.yaw}}
 function takeProp(){const q=propPos();if(!q)return;const old={x:CAR.x,z:CAR.z,yaw:CAR.yaw};CAR.x=q.x;CAR.z=q.z;CAR.yaw=q.yaw;CAR.spd=0;CAR.y=PROP.g.position.y;S.prop={d:CUR.id,x:old.x,z:old.z,yaw:old.yaw};swapRide();propTick();enterCar()}
-const CAR=buildNexia();loadRides();
+const CAR=buildNexia();loadRides();loadGirls();
 const SEATS=[{x:.36,z:.1,d:0},{x:-.36,z:.1,d:1},{x:.36,z:-.78,d:2},{x:-.36,z:-.78,d:3},{x:-.02,z:-.78,d:3},{x:.02,z:-.78,d:2}];
 const toW=(lx,lz)=>[CAR.x+lx*Math.cos(CAR.yaw)+lz*Math.sin(CAR.yaw),CAR.z-lx*Math.sin(CAR.yaw)+lz*Math.cos(CAR.yaw)];
 const doorPt=i=>{const s=SEATS[i];return[Math.sign(s.x)*1.28,s.z-.06]};
@@ -987,8 +987,56 @@ function girlFace(bl){const c=document.createElement('canvas');c.width=96;c.heig
  const lc=pick(['#c8243a','#d6476b','#b0303a']);E(48,84,7.5,3.4,lc);x.strokeStyle='rgba(90,10,20,.5)';x.lineWidth=1;x.beginPath();x.moveTo(41,84);x.lineTo(55,84);x.stroke();
  return new T.CanvasTexture(c)}
 const GF=[[],[]];for(let i=0;i<4;i++){GF[0].push(girlFace(1));GF[1].push(girlFace(0))}
-function girlC(){const bl=Math.random()<.5;return{id:'girl',name:'',girl:1,col:'#f6c',h:.95+Math.random()*.07,w:.8,spd:3,jmp:1,hp:40,dmg:2,reach:1,ftex:pick(GF[bl?0:1]),
- o:{top:pick([0xffffff,0x111111,0xe8b4c8,0xd9262f,0xf2e6d0,0x9fd8ff]),topK:'knit',sleeve:pick(['none','short']),skirt:pick([0x111111,0x1d2a4a,0xd9262f,0xe8b4c8,0xf2f2f2,0x6b3a2a,0x3e5f8f]),heels:pick([0x111111,0xd9262f,0xe8d8c0,0xf2f2f2]),hair:bl?pick([0xe8c97a,0xf0dca0,0xd9b266]):pick([0x2a1a12,0x3b2518,0x1a1210]),pants:0,shoes:0}}}
+// ---- болтовня с девчонками: в машине и на пятаке
+const GNAMES=['Айпери','Алина','Камила','Мээрим','Диана','Аружан','Адина','Нурай','Соня','Элина','Бегайым','Сабина'];
+const GCH_CAR=[
+ [['B','Девчонки, музыку погромче?'],['G','Давай, только не шансон'],['B2','Обижаешь, у нас Баста']],
+ [['B','Вы откуда такие красивые?'],['G','С Запада, вообще-то'],['B','О, так мы соседи, получается']],
+ [['G','А кто из вас лучше всех водит?'],['B','Конечно я'],['B2','Ты? Ты на велике в столб въехал'],['G','Ха-ха-ха']],
+ [['B','Держитесь крепче, щас поворот'],['G','Э, потише, не дрова везёте!']],
+ [['G2','А куда мы едем?'],['P','На пятак, там чиллим'],['G','О, классно']],
+ [['B','Девчонки, кальян будете?'],['G','Если вкусный — будем'],['B2','У нас лучший на районе']],
+ [['G','А вы правда всех на районе знаете?'],['B','Нас тут все знают'],['B2','Даже бабушки у подъезда']],
+ [['B','Кому холодно? Окно закрыть?'],['G','Не, нормально, спасибо'],['B2','Джентльмен, смотри-ка']],
+ [['G','Мальчики, а у вас девушки есть?'],['B','Пока нет… а что?'],['G','Да так, просто спросила']],
+ [['B2','Двигайся, ты мне на ногу сел'],['B','Сам двигайся, тут девушки'],['G','Хи-хи, тесно у вас']],
+ [['G2','Это ваша машина?'],['P','Наша ласточка'],['B','Лучшая тачка на районе'],['G2','Ну такое…']],
+ [['B','Пристегнитесь, у нас водитель — гонщик'],['G','Мама, роди меня обратно'],['P','Спокойно, довезу']]];
+const GCH_PY=[
+ [['G','Тут уютно, кстати'],['B','Это наше место, тут всё своё']],
+ [['B','Короче, щас расскажу, как мы вчера район отбили'],['G','Ой, опять про драки'],['B2','Да ладно, интересно же']],
+ [['G','А Алмаз байке — это кто?'],['B','Наш тренер. Легенда района'],['G2','Звучит страшно']],
+ [['B','Девчонки, ещё чаю?'],['G','Давай'],['B2','Я сам заварю, у меня вкуснее']],
+ [['G','Кто кальян забивал? Вкусно!'],['B','Это я'],['B2','Не ври, это я']],
+ [['B','Слушайте анекдот'],['G','Только смешной'],['B','…забыл'],['G2','Ха-ха-ха']],
+ [['G2','А вы каждый вечер тут сидите?'],['B','Почти. Пятак — это святое']],
+ [['G','Включите что-нибудь медленное'],['B2','Щас Rumours поставлю'],['G','О, люблю']],
+ [['G','Мальчики, а на море поедете?'],['B','На Иссык-Куль, конечно'],['G2','Возьмёте нас?'],['B2','Посмотрим на ваше поведение']],
+ [['B','Звёзды сегодня видно'],['G','Романтик нашёлся'],['B2','Он у нас поэт']],
+ [['G','Покажи, как кольца пускать'],['B','Смотри: губы буквой «о»'],['G','Не получается!'],['B2','Ничё, научим']],
+ [['B','Девчонки, вы где учитесь?'],['G','В универе, на экономе'],['B2','О, умные. Нам бухгалтер нужен']],
+ [['G2','А кто из вас самый сильный?'],['B','Я, конечно'],['B2','Ты даже штангу у Алмаза не поднял'],['G2','Хи-хи']],
+ [['P','Девчонки, вам тут нравится?'],['G','Очень, вы прикольные'],['B','Мы такие']]];
+let GCH={t:6,q:[],w:0,who:{}};
+function gchWho(ctx){const gs=girlsF().filter(o=>ctx==='car'?o.car&&o.car.ph==='in':o.seat),bs=ents.filter(o=>o.ai==='bud'&&!o.ko&&(ctx==='car'?o.car&&o.car.ph==='in':o.seat));return{gs,bs}}
+function girlChat(dt){if(!P||CS||isKid())return;
+ const ctx=P.car&&P.car.ph==='in'?'car':P.seat?'py':null;if(ctx!==GCH.ctx){GCH.ctx=ctx;GCH.t=3.5}if(!ctx){GCH.q=[];return}
+ const {gs,bs}=gchWho(ctx);if(!gs.length){GCH.q=[];return}
+ const busy=ents.some(o=>o.sayT>0&&(o===P||o.ai==='bud'||o.ai==='girlf'));
+ if(GCH.q.length){GCH.w-=dt;if(GCH.w>0||busy)return;const [r,t]=GCH.q.shift();const e=GCH.who[r];if(e&&ents.includes(e)){say(e,t,Math.max(2.2,t.length*.07));GCH.w=.5}return}
+ GCH.t-=dt;if(GCH.t>0||busy)return;GCH.t=8+Math.random()*6;
+ const pool=(ctx==='car'?GCH_CAR:GCH_PY).filter(s=>s.every(([r])=>r==='P'||(r==='G'&&gs[0])||(r==='G2'&&gs[1])||(r==='B'&&bs[0])||(r==='B2'&&bs[1])));if(!pool.length)return;
+ const sb=bs.slice().sort(()=>Math.random()-.5),sg=gs.slice().sort(()=>Math.random()-.5);GCH.who={P,B:sb[0],B2:sb[1],G:sg[0],G2:sg[1]};GCH.q=pick(pool).slice();GCH.w=0}
+// обход машины: если машина стоит между девушкой и целью — идём через угол
+function carLocal(x,z){const dx=x-CAR.x,dz=z-CAR.z,c=Math.cos(CAR.yaw),s=Math.sin(CAR.yaw);return[dx*c-dz*s,dx*s+dz*c]}
+function segHitsCar(ax,az,bx,bz){const hx=1.1,hz=2.45;let t0=0,t1=1;const dx=bx-ax,dz=bz-az;
+ for(const [p,d,lo,hi] of [[ax,dx,-hx,hx],[az,dz,-hz,hz]]){if(Math.abs(d)<1e-6){if(p<lo||p>hi)return false;continue}let a=(lo-p)/d,b=(hi-p)/d;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return false}return true}
+function carDetour(g,tx,tz){if(!CAR||P.car)return null;if(Math.hypot(g.p.x-CAR.x,g.p.z-CAR.z)>7)return null;
+ const [gx,gz]=carLocal(g.p.x,g.p.z),[lx,lz]=carLocal(tx,tz);if(Math.abs(gx)<1.1&&Math.abs(gz)<2.45)return toW((gx<0?-1:1)*1.6,gz);if(!segHitsCar(gx,gz,lx,lz))return null;
+ let best=null,bc=1e9;for(const [cx,cz] of [[1.55,2.9],[-1.55,2.9],[1.55,-2.9],[-1.55,-2.9]]){if(Math.hypot(cx-gx,cz-gz)<.4||segHitsCar(gx,gz,cx,cz))continue;const c=Math.hypot(cx-gx,cz-gz)+Math.hypot(lx-cx,lz-cz)+(segHitsCar(cx,cz,lx,lz)?3:0);if(c<bc){bc=c;best=[cx,cz]}}
+ return best?toW(best[0],best[1]):null}
+function girlC(){const bl=Math.random()<.4,gm=Math.random()<.5?'a':'b';return{id:'girl',name:pick(GNAMES),girl:1,gm,col:'#f6c',h:.95+Math.random()*.07,w:.8,spd:3,jmp:1,hp:40,dmg:2,reach:1,ftex:pick(GF[bl?0:1]),
+ o:{top:pick([0xffffff,0x161616,0xe8b4c8,0xd9262f,0xf2e6d0,0x9fd8ff,0x9fe0c0,0xb9a0e0,0xf4d35e,0x2f4f8f]),top2:pick([0xf4f4f4,0xf4f4f4,0x161616,0xe8b4c8,0xd8c4a0]),topK:'knit',sleeve:pick(['none','short']),skirt:pick([0x161616,0x1d2a4a,0x3e5f8f,0xd9262f,0xe8b4c8,0xf2f2f2,0x6b3a2a,0xd8c4a0,0x5a2a5a]),heels:pick([0x161616,0xd9262f,0xe8d8c0,0xf2f2f2,0xc9a07a]),hair:bl?pick([0xe8c97a,0xf0dca0,0xd9b266,0xf3e3b8]):pick([0x2a1a12,0x3b2518,0x161010,0x5a3a22,0x7a2e1a]),skin:pick([0xf1c7a5,0xeab896,0xe0ad88,0xf5d0b5]),pants:0,shoes:0}}}
 function npcOutfit(){
  const r=Math.random(),dark=[0x1b1b1f,0x2a2d34,0x3b3f47,0x1f2a3d,0x3d3328,0x4a1f22,0x2f3a2b,0x5a5f66],light=[0xe9e9e6,0xc9c2b4,0x9fb4c7,0xd6c7a6,0xbfc4c9];
  const type=pick(['tee','tee','hoodie','track','jacket']);let o;
@@ -1310,7 +1358,7 @@ function buildPyatak(cx,cz){slab(cx,cz);
  for(let k=0;k<4;k++){const tt=new T.Mesh(new T.TorusGeometry(.28,.12,8,14),M(0x141416));tt.rotation.x=Math.PI/2;tt.position.set(X(10.85),.32+k*.24,Z(5.2));ADD(tt)}BOXES.push({x0:X(10.45),x1:X(11.3),z0:Z(4.8),z1:Z(5.6),h:1.2});
  const oil=new T.Mesh(new T.CircleGeometry(.8,16),new T.MeshBasicMaterial({color:0x101012,transparent:true,opacity:.6}));oil.rotation.x=-Math.PI/2;oil.position.set(X(8),.225,Z(.6));ADD(oil);
  const lampM=new T.MeshBasicMaterial({color:0xfff6d8});for(const [x,z] of [[-6.5,3.5],[-6.5,-3.4],[0,2],[0,-3],[6.2,1],[9.8,1]]){const l=new T.Mesh(new T.BoxGeometry(1.4,.05,.22),lampM);l.position.set(X(x),H+.15,Z(z));ADD(l)}
- const SH=.85,seats={hook:[[-8.2,5.4,Math.PI],[-6.7,5.4,Math.PI],[-5.2,5.4,Math.PI],[-8.4,3.3,Math.PI/2],[-8.4,1.9,Math.PI/2]],tv:[[-5.45,-4.4,-Math.PI/2],[-5.45,-3.4,-Math.PI/2],[-5.45,-2.4,-Math.PI/2]]};
+ const SH=.85,seats={hook:[[-8.4,1.65,Math.PI/2],[-8.4,2.6,Math.PI/2],[-8.4,3.55,Math.PI/2],[-8.3,5.4,Math.PI],[-7.25,5.4,Math.PI],[-6.2,5.4,Math.PI],[-5.15,5.4,Math.PI]],tv:[[-5.45,-4.45,-Math.PI/2],[-5.45,-3.75,-Math.PI/2],[-5.45,-3.05,-Math.PI/2],[-5.45,-2.35,-Math.PI/2]]};
  for(const k in seats)seats[k]=seats[k].map(([x,z,y])=>({x:X(x),z:Z(z),yaw:y,top:SH,zone:k}));
  return{cx,cz,H,roof,poster,seats,hook:{x:X(-6.3),z:Z(3.7),y:1.82},tv:{c:tvc,t:tvt,ft:0,x:X(-9.2),z:Z(-3.4)},gym:{x:X(1.6),z:Z(3.9)},gar:{x:X(8),z:Z(-10),px:X(9.75),pz:Z(1.2),px2:X(6.25)},door:{x:X(-3),z:Z(-7.5)},gymT:0,puffT:0,hk}}
 function pyPoster(){const p=PY.poster;if(p.done)return;p.done=1;const ids=[['amir',-1.2,.32,.62],['decl',-.4,.32,.62],['usman',.4,.32,.62],['malek',1.2,.32,.62],['utka',-.4,-.42,.46],['kolya',.4,-.42,.46]];
@@ -1321,8 +1369,11 @@ const TV_L=['Давай, в челюсть!','Щас нокаут будет','�
 function pySeatY(e,s){return s.top-e.m.legL+.03}
 function pySit(zone){if(!PY)return;if(zone==='hook'&&isKid()){toast('Мелким кальян нельзя!');return}
  fadeTo(()=>{const ss=PY.seats[zone].slice().sort((a,b)=>Math.hypot(a.x-P.p.x,a.z-P.p.z)-Math.hypot(b.x-P.p.x,b.z-P.p.z));
-  const take=(e,s)=>{e.seat=s;e.p.set(s.x,pySeatY(e,s),s.z);e.yaw=s.yaw;e.sitB=1;e.mv=0;e.vy=0};take(P,ss[0]);
-  const free=ss.slice(1);ents.filter(o=>(o.ai==='bud'||o.ai==='girlf')&&!o.ko&&!o.car&&!o.needH&&o.p.distanceTo(P.p)<40&&!(zone==='hook'&&o.c.kid)).forEach(o=>{const s=free.shift();if(s)take(o,s)});
+  const take=(e,s)=>{e.seat=s;e.p.set(s.x,pySeatY(e,s),s.z);e.yaw=s.yaw;e.sitB=1;e.mv=0;e.vy=0};
+  const ok=o=>!o.ko&&!o.car&&!o.needH&&o.p.distanceTo(P.p)<40&&!(zone==='hook'&&o.c.kid);
+  const bs=ents.filter(o=>o.ai==='bud'&&ok(o)),gs=ents.filter(o=>o.ai==='girlf'&&ok(o));
+  const L=[bs[0],gs[0],P,gs[1],bs[1],gs[2],bs[2],...bs.slice(3)].filter(Boolean);const ch=PY.seats[zone],n=ch.length,ni=ch.indexOf(ss[0]),pi=L.indexOf(P);
+  const st=Math.max(0,Math.min(ni-pi,n-L.length));L.forEach((o,k)=>{const s=ch[st+k];if(s)take(o,s)});
   camYaw=P.yaw;camPitch=.32;toast(zone==='hook'?'Жми «Затянуться». Двинь джойстик — встанешь':'Смотрим бокс. Двинь джойстик — встанешь');
   const b=ents.find(o=>o.seat&&o!==P);if(b)setTimeout(()=>say(b,pick(zone==='hook'?HOOK_L:TV_L),2.8),900)})}
 function pyStand(){ents.filter(o=>o.seat).forEach(o=>{const s=o.seat;o.seat=null;o.sitB=0;o.p.set(s.x+Math.sin(s.yaw)*1.05,.2,s.z+Math.cos(s.yaw)*1.05);o.vy=0})}
@@ -1427,7 +1478,72 @@ $('#clubOut').onclick=()=>{
 // ================= МИР / СУЩНОСТИ =================
 let ents=[],coins=[],P=null,duel=null,deadT=0,chat=8;
 const V=(x,z)=>new T.Vector3(x,0,z);
-function ent(c,ai,x,z,ped){const hp=ai==='me'||ai==='bud'?Math.round(c.hp*2.4*(1+.05*(lv()-1))):c.hp;return{c,ai,p:V(x,z),vy:0,yaw:0,hp,max:hp,atk:0,cd:0,hurt:0,ko:0,kt:0,combo:0,ct:0,heavy:0,walk:0,mv:0,kb:V(0,0),ground:1,say:null,sayT:0,idx:0,m:buildMan(c,ped),stepPh:0,tx:x,tz:z,stuck:0}}
+// ---- девушки: 3D-модели со скелетом (girl-a / girl-b)
+const GIRLM={};
+const GBONE={hips:/^(hips|lowerbody)/,spine:/^(spine|middlebody)/,ul:/^upperleg/,ll:/^lowerleg/,ua:/^upperarm/,la:/^lowerarm/,head:/^head/,foot:/^(foot|upperfoot)/,toe:/^(toes|lowerfoot)/};
+const GMAT=new T.MeshLambertMaterial({vertexColors:true,skinning:true});
+function loadGirls(){if(!T.GLTFLoader)return;const ld=new T.GLTFLoader();['a','b'].forEach(k=>ld.load('girl-'+k+'.glb',g=>{try{GIRLM[k]=prepGirl(g.scene)}catch(e){console.warn('girl',e)}},undefined,e=>console.warn('girl',k,e)))}
+function gKind(n){n=n.toLowerCase();for(const k in GBONE)if(GBONE[k].test(n))return k;return null}
+function prepGirl(sc){let sm=null;sc.traverse(o=>{if(o.isSkinnedMesh&&!sm)sm=o});if(!sm)throw 'no skin';
+ const holder=new T.Group();holder.add(sc);holder.updateMatrixWorld(true);
+ const geo=sm.geometry;geo.computeBoundingBox();const bb=geo.boundingBox.clone().applyMatrix4(sm.matrixWorld);
+ const bones=sm.skeleton.bones,wp=b=>b.getWorldPosition(new T.Vector3());
+ const all=k=>bones.filter(b=>gKind(b.name)===k),find=(k,side)=>{const a=all(k);return side==null?a[0]:a[side>0?0:1]};
+ // куда смотрит: носок впереди стопы
+ const ft=find('foot',1)||find('foot',-1),to=find('toe',1)||find('toe',-1);let flip=0;if(ft&&to){const a=wp(ft),b=wp(to);if(b.z<a.z)flip=1}
+ if(flip){sc.rotation.y+=Math.PI;holder.updateMatrixWorld(true)}
+ // реальная поза покоя: прогоняем скиннинг по вершинам один раз
+ sm.skeleton.update();const bm=sm.skeleton.boneMatrices,pa=geo.attributes.position,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight,v=new T.Vector3(),u=new T.Vector3(),M4=new T.Matrix4();let y0=1e9,y1=-1e9;
+ for(let i=0;i<pa.count;i+=3){v.fromBufferAttribute(pa,i).applyMatrix4(sm.bindMatrix);const s=new T.Vector3();for(let q=0;q<4;q++){const w=sw.array[i*4+q];if(!w)continue;M4.fromArray(bm,si.array[i*4+q]*16);s.add(u.copy(v).applyMatrix4(M4).multiplyScalar(w))}s.applyMatrix4(sm.bindMatrixInverse).applyMatrix4(sm.matrixWorld);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)}
+ const bb2={min:{y:y0},max:{y:y1}};
+ const H0=bb2.max.y-bb2.min.y,hips=find('hips'),hp=wp(hips);
+ // сторона: индекс 0 — та, что по -x (как у пацанов)
+ const side=k=>{const a=all(k);if(a.length<2)return[a[0],null];return wp(a[0]).x<wp(a[1]).x?[a[0],a[1]]:[a[1],a[0]]};
+ const map=new Map();map.set(hips,'pel');const sp=find('spine');if(sp)map.set(sp,'spine');
+ const UL=side('ul'),LL=side('ll'),UA=side('ua'),LA=side('la');
+ [0,1].forEach(i=>{if(UL[i])map.set(UL[i],'hp'+i);if(LL[i])map.set(LL[i],'kn'+i);if(UA[i])map.set(UA[i],'sh'+i);if(LA[i])map.set(LA[i],'el'+i)});
+ // руки опускаем вниз вдоль тела (из A-позы)
+ const corr={};[0,1].forEach(i=>{if(!UA[i]||!LA[i])return;const d=wp(LA[i]).sub(wp(UA[i])).normalize(),s=wp(UA[i]).x<0?-1:1,t=new T.Vector3(s*.16,-1,0).normalize();corr['sh'+i]=new T.Quaternion().setFromUnitVectors(d,t);corr['el'+i]=corr['sh'+i]});
+ [0,1].forEach(i=>{if(!UL[i]||!LL[i])return;const d=wp(LL[i]).sub(wp(UL[i])).normalize(),s=wp(UL[i]).x<0?-1:1,t=new T.Vector3(s*.04,-1,0).normalize();corr['hp'+i]=new T.Quaternion().setFromUnitVectors(d,t);corr['kn'+i]=corr['hp'+i]});
+ const need=b=>map.has(b)||b.children.some(c=>c.isBone&&need(c));
+ const list=[];const wq=b=>b.getWorldQuaternion(new T.Quaternion());
+ const walk=(b,pi)=>{if(!need(b))return;const idx=list.length;list.push({name:b.name,key:map.get(b)||null,pi,rl:b.quaternion.clone(),rw:wq(b),pw:pi<0?wq(b).multiply(b.quaternion.clone().invert()):null});b.children.forEach(c=>{if(c.isBone)walk(c,idx)})};
+ bones.filter(b=>!(b.parent&&b.parent.isBone)).forEach(b=>walk(b,-1));
+ const pw0=null;
+ const ulY=UL[0]?wp(UL[0]).y:hp.y,hdY=wp(find('head')||hips).y;
+ return{sc:holder,sm,H0,minY:bb2.min.y,hx:hp.x,hz:hp.z,list,pw0,corr,ulY,hdY,bones:bones.map(b=>b.name)}}
+function girlColors(G,c){const o=c.o,cols=[o.hair,o.skin||0xf1c7a5,o.top,o.top2==null?0xf4f4f4:o.top2,o.skirt,o.heels,0xd8d8d8,0x161212];
+ const src=G.sm.geometry.attributes.color,n=src.count,a=new Float32Array(n*3),cc=cols.map(h=>new T.Color(h));
+ const raw=src.array instanceof Uint8Array&&!src.normalized?1:src.array instanceof Uint8Array?1:255;for(let i=0;i<n;i++){const p=Math.round(src.getX(i)*raw/20),q=cc[p]||cc[1];a[i*3]=q.r;a[i*3+1]=q.g;a[i*3+2]=q.b}
+ return new T.BufferAttribute(a,3)}
+function buildGirl(c){const G=GIRLM[c.gm];const H=c.h;
+ const root=new T.Group(),bod=new T.Group();root.add(bod);
+ const k=1.72*H/G.H0;
+ const sc=G.sc.children[0].clone(true);const w=new T.Group();w.add(sc);w.scale.setScalar(k);w.position.set(-G.hx*k,-G.minY*k,-G.hz*k);bod.add(w);
+ let sm=null;const byN={};sc.traverse(o=>{if(o.isSkinnedMesh&&!sm)sm=o;if(o.isBone)byN[o.name]=o});
+ const g0=G.sm.geometry,g=new T.BufferGeometry();for(const a in g0.attributes)if(a!=='color')g.setAttribute(a,g0.attributes[a]);g.setIndex(g0.index);g.setAttribute('color',girlColors(G,c));g.boundingSphere=g0.boundingSphere;g.boundingBox=g0.boundingBox;
+ sm.geometry=g;sm.material=GMAT;sm.castShadow=true;sm.frustumCulled=false;
+ sm.bind(new T.Skeleton(G.bones.map(n=>byN[n]),G.sm.skeleton.boneInverses.map(m=>m.clone())),sm.bindMatrix.clone());
+ const hipY=(G.ulY-G.minY)*k,hd=(G.hdY-G.minY)*k;
+ // невидимые «кости»-заглушки: их крутит общий animate, а мы переносим на скелет модели
+ const pel=new T.Object3D();pel.position.y=hipY;bod.add(pel);const spine=new T.Object3D();spine.position.y=.1;pel.add(spine);
+ const arms=[],legs=[];for(const s of[-1,1]){const sh=new T.Object3D();sh.position.set(s*.17,hd-hipY-.22,0);spine.add(sh);const el=new T.Object3D();el.position.y=-.27;sh.add(el);arms.push({sh,el});
+  const hp=new T.Object3D();hp.position.set(s*.09,0,0);pel.add(hp);const kn=new T.Object3D();kn.position.y=-hipY*.5;hp.add(kn);legs.push({hp,kn})}
+ const head=new T.Object3D();head.position.y=hd-hipY;spine.add(head);
+ const shd=new T.Mesh(shadowGeo,shadowMat);shd.rotation.x=-Math.PI/2;shd.position.y=.03;shd.scale.setScalar(.7);root.add(shd);
+ scene.add(root);
+ const rig={G,bl:G.list.map(b=>byN[b.name]),wq:G.list.map(()=>new T.Quaternion())};
+ return{root,bod,pel,spine,legs,arms,head,hs:.2,nm:null,sh:shd,ped:true,hipY,legL:hipY,torL:hd-hipY,H,faL:.25,rig}}
+const _gq=new T.Quaternion(),_gq2=new T.Quaternion();
+function girlRig(m){const R=m.rig,G=R.G,L=G.list,Q={};
+ const pq=m.pel.quaternion,spq=_gq.copy(pq).multiply(m.spine.quaternion).clone();
+ Q.pel=pq;Q.spine=spq;
+ for(let i=0;i<2;i++){const hq=pq.clone().multiply(m.legs[i].hp.quaternion);Q['hp'+i]=hq;Q['kn'+i]=hq.clone().multiply(m.legs[i].kn.quaternion);
+  const sq=spq.clone().multiply(m.arms[i].sh.quaternion);Q['sh'+i]=sq;Q['el'+i]=sq.clone().multiply(m.arms[i].el.quaternion)}
+ for(let i=0;i<L.length;i++){const b=L[i],w=R.wq[i],pw=b.pi<0?b.pw:R.wq[b.pi];
+  if(b.key){w.copy(Q[b.key]);const c=G.corr[b.key];if(c)w.multiply(c);w.multiply(b.rw)}else w.copy(pw).multiply(b.rl);
+  R.bl[i].quaternion.copy(_gq2.copy(pw).invert().multiply(w))}}
+function ent(c,ai,x,z,ped){const hp=ai==='me'||ai==='bud'?Math.round(c.hp*2.4*(1+.05*(lv()-1))):c.hp;return{c,ai,p:V(x,z),vy:0,yaw:0,hp,max:hp,atk:0,cd:0,hurt:0,ko:0,kt:0,combo:0,ct:0,heavy:0,walk:0,mv:0,kb:V(0,0),ground:1,say:null,sayT:0,idx:0,m:(c.girl&&GIRLM[c.gm])?buildGirl(c):buildMan(c,ped),stepPh:0,tx:x,tz:z,stuck:0}}
 function clearWorld(){ents.forEach(e=>{scene.remove(e.m.root);if(e.say)e.say.remove()});ents=[];coins.forEach(c=>scene.remove(c.m));coins=[]}
 const SPAWN=[bc(PARK[0]),bc(PARK[1])+15];
 function startGame(){if(S&&S.biz)Object.values(S.biz).forEach(b=>{if(b)b.raid=0});setTimeout(()=>{if(!S||mode==='title'||isKid())return;const st=ST();if(st.ivan&&!st.kid)kidnap()},4000);
@@ -1608,7 +1724,7 @@ function update(dt){
  if(P.ko&&!duel)rescueTick(dt);
  for(let i=TRC.length-1;i>=0;i--){TRC[i].t-=dt;if(TRC[i].t<=0){TRC[i].o.forEach(o=>{scene.remove(o);o.geometry.dispose()});TRC.splice(i,1)}}
  // сюжет
- partyTick(dt);if(DS.chk)DS.chk();replayTick(dt);storyTick(dt);gymTick(dt);girlTick(dt);csTick(dt);csTrig(dt);
+ partyTick(dt);if(DS.chk)DS.chk();replayTick(dt);storyTick(dt);gymTick(dt);girlTick(dt);girlChat(dt);csTick(dt);csTrig(dt);
  {const st=ST();if(!isKid()&&st.kid&&!st.freed){smsT-=dt;if(smsT<=0){smsT=45+Math.random()*25;sms(st.kid,pick(KIDSMS[st.kid]))}}}
  if(!isKid()&&S.biz&&Object.keys(S.biz).length&&!party&&!CUR.final&&!RACE&&!NQ){raidT=999;if(0){raidT=520+Math.random()*380;const ks=Object.keys(S.biz).filter(k=>!S.biz[k].raid);if(ks.length){const k=pick(ks);S.biz[k].raid=1;save();sms('Продавец','Брат, на '+BIZT[S.biz[k].type].name.toLowerCase()+' ('+DBY[k].name+') наехали! Приезжай');questUp();if(CUR.id===k)spawnRaid()}}}
  for(const it of ITEMG){it.m.rotation.y+=dt*1.5}
@@ -1657,6 +1773,7 @@ function animate(e,t){
  m.spine.rotation.x=sx;
  for(let i=0;i<2;i++){m.legs[i].hp.rotation.x=th[i];m.legs[i].kn.rotation.x=kn[i];m.arms[i].sh.rotation.x=ua[i];m.arms[i].sh.rotation.z=uz[i];m.arms[i].el.rotation.x=fa[i]}
  if(GX)gymFix(e);
+ if(m.rig)girlRig(m);
 }
 // ---- действия
 let ctxA=null,ctxT='';
@@ -1683,7 +1800,7 @@ function ctxUpdate(){
  ctxA=a;const t=a?a.t:'';if(t!==ctxT){ctxT=t;$('#act').textContent=t}
 }
 const byId=id=>ents.find(e=>e.c&&e.c.id===id);
-function banter(){if(GYM&&!P.car&&gymIn(P.p.x,P.p.z))return;
+function banter(){if(GYM&&!P.car&&gymIn(P.p.x,P.p.z))return;if(GCH.q.length||((P.car||P.seat)&&girlsF().some(o=>o.car||o.seat)&&Math.random()<.7))return;
  const dc=byId('decl'),teasers=['usman','amir'].map(byId).filter(e=>e&&e.ai==='bud');
  if(dc&&teasers.length&&Math.random()<.25){const t=pick(teasers);say(t,pick(TEASE[t.c.id]).replace('{n}',pick(DN)),3.2);snd.ui();
   if(dc.ai==='bud')setTimeout(()=>say(dc,pick(DECL_BACK),3),2300);return}
@@ -2300,7 +2417,7 @@ function girlTick(dt){const gs=girlsF();if(!gs.length||!P)return;gs.forEach((g,i
  if(P.car){g.mv=0;turn(g,Math.atan2(CAR.x-g.p.x,CAR.z-g.p.z),dt*.4);return}
  const py=trailYaw,fo=GF_OFF[i]||GF_OFF[0],tx=P.p.x+Math.sin(py)*fo[1]+Math.cos(py)*fo[0],tz=P.p.z+Math.cos(py)*fo[1]-Math.sin(py)*fo[0];
  const d=Math.hypot(tx-g.p.x,tz-g.p.z);if(d>30){g.p.set(tx-Math.sin(py)*3,P.p.y,tz-Math.cos(py)*3);g.vy=0}
- if(d>(g.fol?.5:2.6)){g.fol=1;moveTo(g,tx,tz,d>8?4.4:d>3.5?2.8:(g.c.walkSpd||1.3)*1.25,dt)}
+ if(d>(g.fol?.5:2.6)){g.fol=1;const w=carDetour(g,tx,tz);moveTo(g,w?w[0]:tx,w?w[1]:tz,d>8?4.4:d>3.5?2.8:(g.c.walkSpd||1.3)*1.25,dt)}
  else{g.fol=0;g.mv=0;const dp=Math.hypot(P.p.x-g.p.x,P.p.z-g.p.z);if(dp>1.2)turn(g,Math.atan2(P.p.x-g.p.x,P.p.z-g.p.z),dt*.35)}})}
 // ---- салют
 const FWK=[];function firework(x,z){const n=40,g=new T.BufferGeometry(),pos=new Float32Array(n*3),vel=[];const col=pick([0xff3b5c,0xffd400,0x5ff0ff,0x9fff7a,0xff8cf0]);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,b=Math.random()*Math.PI-Math.PI/2,s=6+Math.random()*3;vel.push([Math.cos(a)*Math.cos(b)*s,Math.sin(b)*s+2,Math.sin(a)*Math.cos(b)*s]);pos[i*3]=x;pos[i*3+1]=18;pos[i*3+2]=z}
