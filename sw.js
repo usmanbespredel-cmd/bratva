@@ -1,4 +1,4 @@
-const C='lesnaya-bratva-v27';
+const C='lesnaya-bratva-v28';
 const F=['./','index.html','three.min.js','touch-icon-180.png','icon-192.png','icon-512.png','manifest.json','face-usman.png','face-amir.png','face-decl.png','face-malek.png','face-ivan.png','face-rysya.png','face-almaz.png','face-utka.png','face-kolya.png','nexia-a.glb','nexia-b.glb','nexia-c.glb','nexia-d.glb','bmw-a.glb','bmw-b.glb'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
