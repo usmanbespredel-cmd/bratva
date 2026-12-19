@@ -184,7 +184,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 50</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 51</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -1144,8 +1144,8 @@ const HOSTILE_SEE=['Вы с какого района, бля?','Э, Запад 
 const FRIEND_SEE=['Салам, Запад!','Уважение, братва','Всё ровно, пацаны','Здорово, Запад'];
 const distHostile=()=>!CUR.home&&!(S.cap&&S.cap[CUR.id]);
 function unlocked(d){if(d.home)return true;if(d.hide)return !!(S&&(ST().c2===5||CUR===d));{const st=S&&ST();if(st&&st.kid&&!st.freed&&st.where===d.id)return true}if(d.final)return capN()>=4&&!!(S&&(ST().rev||ST().final));{const st=S&&ST();if(st&&st.bizAny&&!st.party&&PARTY_IT.some(p=>p.d===d.id&&!(st.items||{})[p.id]))return true}const prev=DIST[d.i-1];if(prev.home&&S&&ST().party&&!ST().almaz&&!ST().final&&capN()===0)return false;return prev.home||!!(S.cap&&S.cap[prev.id])}
-function groupBeaten(gid){const g=GROUPS[gid];if(!g||g.beaten)return;const mem=ents.filter(o=>o.gid===gid&&!o.captive);if(mem.length&&mem.every(o=>o.ko||o.down)){g.beaten=1;if(g.mk&&g.bully)scene.remove(g.mk);if(kidGroupBeaten(g))return;if(g.guard){freeKid();return}
- {const st=ST();if(CUR.home&&st.kid&&!st.freed&&!st.info){st.infoN=(st.infoN|0)+1;if(st.infoN>=2){st.info=1;save();const w=DBY[st.where];setTimeout(()=>{toast('Инфа: '+BY[st.kid].gen+' держат — '+w.name);sms(st.kid,'Слышу, тут говорят «'+w.name+'». Я где-то здесь')},1200);if(CUR.id===st.where)setTimeout(spawnCaptive,3000)}else toast('Инфа: '+st.infoN+'/2');questUp()}}
+function groupBeaten(gid){const g=GROUPS[gid];if(!g||g.beaten)return;const mem=ents.filter(o=>o.gid===gid&&!o.captive);if(mem.length&&mem.every(o=>o.ko||o.down)){g.beaten=1;if(g.mk&&g.bully)scene.remove(g.mk);if(kidGroupBeaten(g))return;if(g.guard){if(KTR){KTR.ready=1;toast('Охрану раскидали — открой багажник!');questUp()}else freeKid();return}if(g.kinfo){const st=ST();if(st.kid&&!st.freed&&!st.info)kidInfoBeaten(g);return}
+ {const st=ST();if(false&&CUR.home&&st.kid&&!st.freed&&!st.info){st.infoN=(st.infoN|0)+1;if(st.infoN>=2){st.info=1;save();const w=DBY[st.where];setTimeout(()=>{toast('Инфа: '+BY[st.kid].gen+' держат — '+w.name);sms(st.kid,'Слышу, тут говорят «'+w.name+'». Я где-то здесь')},1200);if(CUR.id===st.where)setTimeout(spawnCaptive,3000)}else toast('Инфа: '+st.infoN+'/2');questUp()}}
  DS.beaten++;setDistLabel();if(distHostile()){toast('Компания разбита: '+DS.beaten+'/'+DS.total);if(DS.beaten>=DS.total&&!DS.boss)setTimeout(spawnDistBoss,2500)}}}
 function spawnDistBoss(){
  if(!distHostile()||DS.boss)return;const B=CUR.boss,L=lv();
@@ -1180,7 +1180,7 @@ function spawnWorld(){
  clearHomeExtras();clearKidObj();if(KMK){scene.remove(KMK);KMK=null}
  if(CUR.hide){GROUPS=[];buildBiz();DS={beaten:0,total:0,boss:null};ITEMG.forEach(i=>scene.remove(i.m));ITEMG=[];coins=[];return}
  if(CUR.final){GROUPS=[];buildBiz();ITEMG.forEach(i=>scene.remove(i.m));ITEMG=[];startFinal();return}
- spawnGroups();DS={beaten:0,total:GROUPS.length,boss:null};buildBiz();if(!isKid()){spawnItems();spawnRaid();setTimeout(spawnCaptive,500)}else{ITEMG.forEach(i=>scene.remove(i.m));ITEMG=[]}spawnHomeExtras();kidSetup();ents.forEach(npcShadow);
+ spawnGroups();kidInfoSpawn();DS={beaten:0,total:GROUPS.filter(g=>!g.kinfo).length,boss:null};buildBiz();if(!isKid()){spawnItems();spawnRaid();setTimeout(spawnCaptive,500)}else{ITEMG.forEach(i=>scene.remove(i.m));ITEMG=[]}spawnHomeExtras();kidSetup();ents.forEach(npcShadow);
  const cg=new T.CylinderGeometry(.35,.35,.08,16);coins=[];
  coins=[];
 }
@@ -1212,7 +1212,7 @@ function questText(){if(isKid())return kidQuestText();const st=ST(),kid=BY[kidId
  const rd=Object.entries(S.biz||{}).find(([d,b])=>b.raid);if(rd)return 'Наезд на бизнес: '+BIZT[S.biz[rd[0]].type].name+' — '+DBY[rd[0]].name;
  {const nh=ents.filter(o=>o.needH);if(nh.length)return 'Отвези в больницу: '+nh.map(o=>o.c.name).join(', ')+' — сядь в машину и подъедь к больнице (красный крест)'}
  if(!st.ivan)return 'Сходи в FANAT KG на Западе';
- if(st.kid&&!st.freed){if(!st.info)return 'Выбей инфу про '+kid.gen+' у компаний на Западе (жми «Наехать»): '+(st.infoN|0)+'/2';return 'Вытащи '+kid.gen+' — держат: '+DBY[st.where].name}
+ if(st.kid&&!st.freed){if(!st.info)return 'Выбей инфу про '+kid.gen+' — компании с метками на Западе (жми «Наехать»): '+(st.infoN|0)+'/2';if(KTR&&KTR.ready)return 'Открой багажник — там '+kid.name;return kid.name+' в багажнике — тачка '+dna(st.where)+', раскидай охрану (метка)'}
  if(!st.bizAny)return 'Открой свой бизнес на Западе (у парка)';
  if(!st.party){const it=st.items||{},left=PARTY_IT.filter(i=>!it[i.id]);if(left.length)return 'День рождения '+BY[BD()].gen+' — найди на Западе: '+left.map(i=>i.name).join(', ')+' (метки)'+(distHostile()?' · компаний '+DS.beaten+'/'+DS.total:'');return 'День рождения '+BY[BD()].gen+' — иди в парк на Западе'}
  if(capN()===0&&!st.almaz){if(!st.almazP)return 'Братва собирается на пятаке на Западе — заходи внутрь (метка)';return 'Съезди к Алмазу байке за советом — ALMAZ GYM на другом конце Запада (метка)'}
@@ -1227,21 +1227,22 @@ function kidnap(){const st=ST();if(st.kid)return;const id=kidId();st.kid=id;
  const where=WAR().find(d=>!(S.cap&&S.cap[d.id])&&unlocked(d))||WAR()[WAR().length-1];st.where=where.id;st.infoN=0;save();
  const e=ents.find(o=>o.c.id===id&&o.ai==='bud');
  setTimeout(()=>{if(e){scene.remove(e.m.root);if(e.say)e.say.remove();ents=ents.filter(o=>o!==e);sqUp(1)}
-  toast(BY[id].name+' пропал!');snd.lose();setTimeout(()=>sms(id,KIDSMS[id][0]),1500);questUp();
-  const b=ents.find(o=>o.ai==='bud');if(b)setTimeout(()=>say(b,'Где '+BY[id].name+'?! Его увезли!',3),800)},2500)}
+  toast(BY[id].name+' пропал!');snd.lose();questUp();
+  const b=ents.find(o=>o.ai==='bud');if(b)setTimeout(()=>say(b,'Где '+BY[id].name+'?! Его в багажник закинули и увезли!',3.2),800);setTimeout(kidInfoSpawn,2500)},2500)}
 let smsT=40;
 function freeKid(){const st=ST();if(st.freed)return;st.freed=1;save();const id=st.kid;
  const cap=ents.find(o=>o.captive);let x=P.p.x+2,z=P.p.z;if(cap){x=cap.p.x;z=cap.p.z;scene.remove(cap.m.root);if(cap.say)cap.say.remove();ents=ents.filter(o=>o!==cap)}
  const b=ent(BY[id],'bud',x,z);b.idx=ents.filter(o=>o.ai==='bud').length;ents.push(b);sqUp(1);
  say(b,'Пацааны! Я знал, что вы приедете!',3.5);toast(BY[id].name+' спасён!');snd.win();S.som+=150;gain(80);save();questUp()}
 function spawnCaptive(){const st=ST();if(!st.kid||st.freed||!st.info||CUR.id!==st.where||ents.some(o=>o.captive))return;
- let spot=null;for(let t=0;t<30&&!spot;t++){const i=Math.floor(Math.random()*N),j=Math.floor(Math.random()*N);const x=bc(i)+(Math.random()<.5?-1:1)*(BL/2-1.7),z=bc(j)+(Math.random()*2-1)*10;if(!blocked(x,z,2)&&Math.hypot(x-NEX.x,z-NEX.z)>30)spot=[x,z]}
- if(!spot)spot=[bc(0),bc(0)+BL/2+3];
- const c=Object.assign({},BY[st.kid],{label:true});const cp=ent(c,'npc',spot[0],spot[1]);cp.captive=1;cp.home={x:spot[0],z:spot[1],yaw:0};ents.push(cp);
- {const dx=spot[0]-bc(Math.round((spot[0]+HALF-RW-BL/2)/(BL+RW)));const i0=Math.round((spot[0]+HALF-RW-BL/2)/(BL+RW));if(Math.abs(Math.abs(spot[0]-bc(i0))-(BL/2-1.7))<.5)gangCars(bc(i0)+Math.sign(spot[0]-bc(i0))*(BL/2+1.6),spot[1],0,2)}
- const gid=GROUPS.length;const gmk=new T.Sprite(new T.SpriteMaterial({map:markTex(),depthTest:false,sizeAttenuation:false}));gmk.scale.set(.06,.08,1);gmk.position.set(spot[0],4.4,spot[1]);gmk.renderOrder=9;CITY.add(gmk);GROUPS.push({x:spot[0],z:spot[1],t:99,seen:0,guard:1,mk:gmk});
- for(let k=0;k<5;k++){const [x,z]=freeNear(spot[0],spot[1],k/5*Math.PI*2,2);const e=ent(npcC(),'npc',x,z,true);e.gid=gid;e.home={x,z,yaw:Math.atan2(spot[0]-x,spot[1]-z)};e.yaw=e.home.yaw;if(k===0)gunMesh(e);ents.push(e)}
- setTimeout(()=>{sms(st.kid,'Я тут, у '+(Math.random()<.5?'гаражей':'синего забора')+', их пятеро, один со стволом');toast('Где-то тут держат '+BY[st.kid].gen)},1500)}
+ let spot=null;for(let t=0;t<40&&!spot;t++){const i=Math.floor(Math.random()*N),j=Math.floor(Math.random()*N),sg=Math.random()<.5?-1:1;const x=bc(i)+sg*(BL/2-1.7),z=bc(j)+(Math.random()*2-1)*10,cx=bc(i)+sg*(BL/2+2.2);if(!blocked(x,z,2)&&!blocked(cx,z,2.4)&&Math.hypot(x-NEX.x,z-NEX.z)>30)spot=[x,z,cx]}
+ if(!spot)spot=[bc(0)+BL/2-1.7,bc(0),bc(0)+BL/2+2.2];
+ const [sx,sz,cx]=spot,cz=sz,yaw=0;const g=parkedCar(0x1d1d22);g.position.set(cx,0,cz);g.rotation.y=yaw;CITY.add(g);BOXES.push({x0:cx-.9,x1:cx+.9,z0:cz-2.25,z1:cz+2.25,h:1.4});
+ const c=Object.assign({},BY[st.kid],{label:true});const cp=ent(c,'vipx',cx,cz-1.6,false);cp.captive=1;cp.m.root.visible=false;cp.pin=new T.Vector3(cx,.85,cz-1.6);ents.push(cp);
+ KTR={cp,yaw,rear:[cx,cz-3.2],inn:[cx,cz-1.6],ready:0};
+ const gid=GROUPS.length;const gmk=new T.Sprite(new T.SpriteMaterial({map:markTex(),depthTest:false,sizeAttenuation:false}));gmk.scale.set(.06,.08,1);gmk.position.set(cx,4.4,cz);gmk.renderOrder=9;CITY.add(gmk);GROUPS.push({x:sx,z:sz,t:99,seen:0,guard:1,mk:gmk});
+ for(let k=0;k<5;k++){const [x,z]=freeNear(sx,sz,k/5*Math.PI*2,2);const e=ent(npcC(),'npc',x,z,true);e.gid=gid;e.home={x,z,yaw:Math.atan2(sx-x,sz-z)};e.yaw=e.home.yaw;if(k===0)gunMesh(e);ents.push(e)}
+ setTimeout(()=>toast('Где-то тут тачка, в багажнике — '+BY[st.kid].name+'. Метка над ней'),1500)}
 // ---- бизнес
 const BIZT=[{id:'shaurma',name:'Шаурмичная',col:'#e8112d'},{id:'shoes',name:'Обувная',col:'#3f6fd1'},{id:'shop',name:'Магазин',col:'#2f9e44'},{id:'tire',name:'Шиномонтаж',col:'#f08c00'},{id:'gym',name:'Тренажёрка',col:'#7048e8'}];
 const BIZSPOT={x:NEX.x+12,z:NEX.z+3.9};let BIZG=null,raidT=500;
@@ -1750,7 +1751,6 @@ function update(dt){
  for(let i=TRC.length-1;i>=0;i--){TRC[i].t-=dt;if(TRC[i].t<=0){TRC[i].o.forEach(o=>{scene.remove(o);o.geometry.dispose()});TRC.splice(i,1)}}
  // сюжет
  partyTick(dt);if(DS.chk)DS.chk();replayTick(dt);storyTick(dt);c2Tick(dt);gymTick(dt);girlTick(dt);girlChat(dt);chaiTick(dt);csTick(dt);csTrig(dt);
- {const st=ST();if(!isKid()&&st.kid&&!st.freed){smsT-=dt;if(smsT<=0){smsT=45+Math.random()*25;sms(st.kid,pick(KIDSMS[st.kid]))}}}
  if(!isKid()&&S.biz&&Object.keys(S.biz).length&&!party&&!CUR.final&&!RACE&&!NQ){raidT=999;if(0){raidT=520+Math.random()*380;const ks=Object.keys(S.biz).filter(k=>!S.biz[k].raid);if(ks.length){const k=pick(ks);S.biz[k].raid=1;save();sms('Продавец','Брат, на '+BIZT[S.biz[k].type].name.toLowerCase()+' ('+DBY[k].name+') наехали! Приезжай');questUp();if(CUR.id===k)spawnRaid()}}}
  for(const it of ITEMG){it.m.rotation.y+=dt*1.5}
  // разговоры компаний
@@ -1811,7 +1811,7 @@ function animate(e,t){
 // ---- действия
 let ctxA=null,ctxT='';
 function ctxUpdate(){
- let a=null;const pc=pyCtx(),kc=pc?null:gymCtx()||chaiCtx()||c2Ctx()||girlCtx()||(isKid()?kidCtx():stCtx());
+ let a=null;const pc=pyCtx(),kc=pc?null:gymCtx()||chaiCtx()||c2Ctx()||kidTrunkCtx()||girlCtx()||(isKid()?kidCtx():stCtx());
  if(pc)a=pc;
  else if(kc)a=kc;
  
@@ -1877,7 +1877,7 @@ function loop(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;tt0+=dt;fpsAcc++;
  try{update(dt*TS)}catch(err){c2Err(err)}for(const k in E)E[k]=0;
  if(mode==='title'){camera.position.set(Math.sin(tt0*.08)*90,45,Math.cos(tt0*.08)*90);camera.lookAt(0,4,0)}
- else{for(const e of ents){if(e.ai==='gone')continue;if(e.ai!=='me'&&e.ai!=='bud'&&e.ai!=='duel'&&!e.car){const dd=e.p.distanceTo(camera.position),v=dd<(CUR.final?160:CULL);e.m.root.visible=v;if(!v||(dd>(GFX==='low'?22:32)&&(fpsAcc+e.idx)%(GFX==='low'?3:2)))continue}animate(e,tt0)}try{placeCam(dt)}catch(err){c2Err(err)}}
+ else{for(const e of ents){if(e.ai==='gone')continue;if(e.ai!=='me'&&e.ai!=='bud'&&e.ai!=='duel'&&!e.car){const dd=e.p.distanceTo(camera.position),v=dd<(CUR.final||(C2&&C2.far)?160:CULL);e.m.root.visible=v;if(!v||(dd>(GFX==='low'?22:32)&&(fpsAcc+e.idx)%(GFX==='low'?3:2)))continue}animate(e,tt0)}try{placeCam(dt)}catch(err){c2Err(err)}}
  if(!renderer.shadowMap.autoUpdate&&(++shadowTick%(GFX==='low'?3:2)===0))renderer.shadowMap.needsUpdate=true;
  {const fx=P?tgt.x:0,fz=P?tgt.z:0;sun.position.set(fx+35,70,fz+22);sun.target.position.set(fx,0,fz)}
  drawFrame();overlays();hud();
@@ -2154,7 +2154,7 @@ function c2Mute(){return c2On()&&(ST().c2|0)>=1}
 function c2Say(e,t,s){if(!e)return;C2OK=1;say(e,t,s);C2OK=0}
 function c2SayB(i,t,s){C2OK=1;sayB(i,t,s);C2OK=0}
 function c2Out(){if(!S||(S.replay&&!c2Rp()))return[];const st=ST();return st.c2&&!st.c2end?(st.c2out||[]):[]}
-function c2Pin(e,x,y,z,yaw){if(!e)return;if(e.car)unCar(e);if(e.seat){e.seat=null;e.sitB=0;e.eat=0}e.pin=new T.Vector3(x,y,z);e.p.set(x,y,z);if(yaw!=null)e.yaw=yaw;e.vy=0;e.mv=0;e.ground=1}
+function c2Pin(e,x,y,z,yaw){if(!e)return;e.m.root.visible=true;if(e.car)unCar(e);if(e.seat){e.seat=null;e.sitB=0;e.eat=0}e.pin=new T.Vector3(x,y,z);e.p.set(x,y,z);if(yaw!=null)e.yaw=yaw;e.vy=0;e.mv=0;e.ground=1}
 function c2Unpin(e){if(!e)return;if(e.pin){e.p.y=Math.max(0,e.pin.y);e.pin=null}e.hang=0;e.aimG=0;e.crouch=0;e.kneel=0;e.sitB=0;if(e.ai!=='vipx'&&e.ai!=='gone'){e.ko=0;e.kt=0}}
 function c2Ent(c,ai,x,z,ped){const e=ent(c,ai,x,z,ped);ents.push(e);if(C2)C2.ents.push(e);return e}
 function c2Clear(){if(!C2)return;C2.ents.forEach(rmEnt);C2.sets.forEach(g=>scene.remove(g));C2.ents=[];C2.sets=[]}
@@ -2405,7 +2405,7 @@ function c2KrpIntro(){C2.ph='krp1';const par=c2E('par'),wnd=c2E('wnd'),x=KRP.ix,
  cutscene({title:'Карпинка · стрелка',nocast:1,slow:1.3,lines:c2L([['par','Место открытое. Если начнётся — перестреляют как в тире.'],['wnd','Я наших пацанов заранее подтянул — все тут, на подхвате.'],['par','У Ебалая тоже толпа будет, отвечаю.'],['wnd','Кто-то должен залезть наверх.'],['me','Я пойду. Винтовка у меня.'],['par','Как начнётся — работай. Мы на тебя рассчитываем.']]),
   cam:(c,dt)=>{const s=c.spk||P;c2Cam(c,new T.Vector3(x+3.2,1.8,z+3.6),new T.Vector3(s.p.x,1.45,s.p.z),Math.min(1,dt*2))},
   done:()=>{[P,par,wnd].forEach(c2Unpin);C2.al.forEach(rmEnt);C2.al=null;ST().c2k=1;save();questUp();C2.ph='';toast('Лестница сбоку здания — «Залезть на крышу»')}})}
-function c2Climb(){fadeTo(()=>{C2.ph='roof';const par=c2E('par'),wnd=c2E('wnd'),X=KRP.mx,Z=KRP.mz;
+function c2Climb(){fadeTo(()=>{C2.ph='roof';C2.far=1;const par=c2E('par'),wnd=c2E('wnd'),X=KRP.mx,Z=KRP.mz;
  c2Pin(P,KRP.rx,KRP.ry,KRP.rz,.3);P.kneel=0;P.rifleA=1;c2Gun(P,'rifle');
  const al=c2Allies(4);C2.al=[par,wnd,...al].filter(Boolean);C2.al.forEach((e,i)=>c2Pin(e,X-4.2+i*1.7,0,Z-3.2-(i%2)*.8,0));
  const eb=c2Ent(EBAL2(),'vipx',X,Z+4,false);ebalDress(eb);c2Pin(eb,X,0,Z+4,Math.PI);eb.inv=1;C2.eb=eb;C2.foes=[eb];
@@ -2429,7 +2429,7 @@ function c2KrpShot(){C2.ph='krp2';snpOff();const wnd=c2E('wnd'),par=c2E('par'),e
     C2.foes.forEach(e=>{if(e!==eb&&ents.includes(e)&&!e.ko){e.ai='vipx';moveTo(e,e.p.x+(e.p.x-KRP.mx+.1)*3,e.p.z+30,6,dt)}})}},
   cam:(c,dt)=>{const t=wnd&&wnd!==P?wnd:par;let tp,lk,k;if(c.li<1){k='w';tp=new T.Vector3(t.p.x+2.6,1.5,t.p.z-2.6);lk=new T.Vector3(t.p.x,.6,t.p.z)}else{k='c';tp=new T.Vector3(KRP.mx-5,2.4,KRP.mz+6);lk=new T.Vector3(rc.position.x,1,rc.position.z)}c2Shot(c,k);c2Cam(c,tp,lk,Math.min(1,dt*2.5))},
   done:()=>fadeTo(c2KrpAfter)})}
-function c2KrpAfter(){const st=ST(),r=c2R(),par=c2E('par'),wnd=c2E('wnd');C2.foes.forEach(rmEnt);if(C2.ry)rmEnt(C2.ry);
+function c2KrpAfter(){const st=ST(),r=c2R(),par=c2E('par'),wnd=c2E('wnd');C2.far=0;C2.foes.forEach(rmEnt);if(C2.ry)rmEnt(C2.ry);
  C2.al.forEach(e=>{if(e===par||e===wnd)return;rmEnt(e)});P.kneel=0;P.rifleA=0;c2GunOff(P);
  [P,par].forEach(e=>{if(!e)return;c2Unpin(e);e.p.y=0;if(e.c2ai){e.ai=e.c2ai;delete e.c2ai}});if(par&&par!==P&&par.ai!=='bud')par.ai='bud';
  const X=KRP.mx,Z=KRP.mz;c2Pin(P,X-.6,0,Z-6,.5);c2Pin(par,X+.9,0,Z-5.2,-2.4);if(wnd&&wnd!==P)rmEnt(wnd);
@@ -2475,7 +2475,7 @@ function c2Morning(){const st=ST(),par=c2E('par');[P,par].forEach(e=>{if(e)e.m.r
  c2Black(0);
  cutscene({title:'Утро · Фучика',nocast:1,lead:.6,slow:1.2,lines:[[loc[0],'Это… это конечности Рыси.'],[loc[3],'Рыся приказал долго жить.'],[loc[4],'Порезали как скота…'],[loc[7],'Рыся ушёл на дно — кормить рыб.']],
   cam:(c,dt)=>{const i=Math.max(0,c.li),[x,z]=spots[Math.min(3,i)],a=i*1.7+.6;c2Shot(c,'s'+i);c2Cam(c,new T.Vector3(x+Math.sin(a)*4.4,2.5,z+Math.cos(a)*4.4),new T.Vector3(x,.6,z),Math.min(1,dt*1.5))},
-  done:()=>c2Blood(3200,()=>{[P,par].forEach(e=>{if(e)e.m.root.visible=true});st.c2=9;save();c2Clear();C2.fu=0;C2.ryE=null;C2.ph='';questUp();toast('Ебалай в аэропорту на Карпинке. Гоним!')})})}
+  done:()=>c2Blood(3200,()=>{[P,par].forEach(e=>{if(e)e.m.root.visible=true});CAR.g.visible=true;if(CAR.body)CAR.body.visible=true;{const [ax,az]=toW(-2.2,-.6),[bx,bz]=toW(-2.2,1.2);P.p.set(ax,0,az);P.yaw=CAR.yaw;if(par&&par!==P){par.p.set(bx,0,bz);par.yaw=CAR.yaw}camYaw=CAR.yaw+Math.PI}st.c2=9;save();c2Clear();C2.fu=0;C2.ryE=null;C2.ph='';questUp();toast('Ебалай в аэропорту на Карпинке. Гоним!')})})}
 
 // ---------- миссия 6: «Аэропорт»
 function c2AirStart(){C2.ph='air';if(!AIRP)c2Airport();c2InsertSets();const par=c2E('par'),x=AIR.x,z=AIR.z;
@@ -2581,6 +2581,28 @@ function c2EndOv(k,title,sub,credits){c2Black(0);let d=$('#c2end');if(!d){d=docu
  d.querySelector('#c2go').onclick=()=>{d.style.display='none';c2Finish(k)}}
 function c2Finish(k){const st=ST();st.c2end=k;st.c2=10;st.ends=st.ends||{};st.ends[k]=1;TS=1;snpOff();c2FxClear();if(C2){(C2.ents||[]).forEach(e=>{if(e&&e.c2tool&&e.c2tool.parent)e.c2tool.parent.remove(e.c2tool)})}if(P&&P.c2tool){P.c2tool.parent&&P.c2tool.parent.remove(P.c2tool);P.c2tool=null}c2GunOff(P);if(P){P.kneel=0;P.rifleA=0;P.pushA=0;P.m.root.visible=true}
  c2Clear();C2=null;if(P){P.pin=null;P.aimG=0;P.sitB=0}save();restartRun();setTimeout(()=>{toast(S.replay?'Повтор пройден':'Сюжет пройден. Обе машины в гараже');questUp()},900)}
+// ---- похищение: Децл в багажнике, спец-компании с инфой
+let KTR=null;
+const DNA={shanghai:'на Шанхае',fuchika:'на Фучике',kyzyl:'на Кызыл-Аскере',karpinka:'на Карпинке'};const dna=id=>DNA[id]||('на '+DBY[id].name);
+const KIG_SP=[[1,3],[3,1]];
+function kidInfoSpawn(){if(isKid()||!S)return;const st=ST();if(!CUR.home||!st.kid||st.freed||st.info)return;if(GROUPS.some(g=>g.kinfo&&!g.beaten))return;
+ const need=2-(st.infoN|0);for(let q=0;q<need;q++){const [bi,bj]=KIG_SP[(st.infoN|0)+q]||KIG_SP[q];const [x,z]=stFree(bc(bi),bc(bj),BL/2+2,BL/2+4);
+  const gid=GROUPS.length;const mk=new T.Sprite(new T.SpriteMaterial({map:markTex(),depthTest:false,sizeAttenuation:false}));mk.scale.set(.06,.08,1);mk.position.set(x,4.4,z);mk.renderOrder=9;CITY.add(mk);
+  GROUPS.push({x,z,t:99,seen:0,kinfo:1,mk,ord:(st.infoN|0)+q});
+  for(let k=0;k<4;k++){const [ex,ez]=freeNear(x,z,k/4*Math.PI*2,1.8);const e=ent(npcC(),'npc',ex,ez,true);e.gid=gid;e.home={x:ex,z:ez,yaw:Math.atan2(x-ex,z-ez)};e.yaw=e.home.yaw;ents.push(e)}}}
+function kidInfoBeaten(g){const st=ST(),id=st.kid,w=DBY[st.where];const mem=ents.filter(o=>o.gid===GROUPS.indexOf(g));const sp=mem[0];
+ if(g.mk&&g.mk.parent)g.mk.parent.remove(g.mk);st.infoN=(st.infoN|0)+1;
+ if(st.infoN>=2){st.info=1;save();if(sp)say(sp,'Ладно, ладно! '+BY[id].name+' в багажнике! '+dna(st.where).replace(/^на/,'На')+', тачка у обочины стоит!',4.5);setTimeout(()=>toast('Инфа: '+BY[id].gen+' держат в багажнике '+dna(st.where)),1500);if(CUR.id===st.where)setTimeout(spawnCaptive,3000)}
+ else{save();if(sp)say(sp,'Мы не при делах! Его другие грузили — вон те, с той стороны района…',4.2);setTimeout(()=>toast('Инфа: 1/2 — ещё одна компания с меткой'),1500)}
+ questUp()}
+function kidTrunkCtx(){if(!KTR||!KTR.ready||!P||P.car||P.ko||CS)return null;const [rx,rz]=KTR.rear;if(Math.hypot(P.p.x-rx,P.p.z-rz)>3)return null;return{t:'Открыть багажник',f:kidTrunkOpen}}
+function kidTrunkOpen(){const K=KTR;if(!K)return;K.ready=0;const cp=K.cp,[rx,rz]=K.rear,[ix,iz]=K.inn,yaw=K.yaw;
+ cp.m.root.visible=true;cp.pin=new T.Vector3(ix,.85,iz);cp.p.copy(cp.pin);cp.ko=1;cp.kt=1;cp.yaw=yaw+Math.PI/2;
+ const b=ents.find(o=>o.ai==='bud'&&!o.ko);P.yaw=Math.atan2(ix-P.p.x,iz-P.p.z);snd.doorOpen&&snd.doorOpen();
+ cutscene({title:'',nocast:1,lead:.6,lines:[[cp,'Бля, наконец-то! Я там чуть не задохнулся!'],[b||P,'Живой? Погнали домой, братан.'],[cp,'Они мне всю дорогу турецкий сериал включали…']],
+  tick:(c,dt)=>{if(c.t>1.4&&c.t<3.2){const k=(c.t-1.4)/1.8;cp.ko=k<.4?1:0;cp.kt=1;cp.pin.set(ix+(rx-ix)*k,.85*(1-k)+Math.sin(k*Math.PI)*.35,iz+(rz-iz)*k);cp.yaw=yaw+Math.PI}else if(c.t>=3.2){cp.ko=0;cp.pin.set(rx,0,rz)}},
+  cam:(c,dt)=>{const dx=Math.sin(yaw),dz=Math.cos(yaw),px=-dz,pz=dx;c2Cam(c,new T.Vector3(rx-dx*3.8+px*2.2,2.3,rz-dz*3.8+pz*2.2),new T.Vector3(rx+dx*.6,.9,rz+dz*.6),Math.min(1,dt*2))},
+  done:()=>{cp.pin=null;KTR=null;freeKid()}})}
 
 function buildShops(cx,cz){slab(cx,cz);const dark=M(0x2b2b31),fz=cz-BL/2+9;
  box(14,5.5,11,dark,cx-9,0,fz+5.5,true);const s1=new T.Mesh(new T.PlaneGeometry(10,1.8),new T.MeshBasicMaterial({map:bizSign('ОРУЖЕЙКА','#7a1010')}));s1.position.set(cx-9,4.4,fz-.02);s1.rotation.y=Math.PI;ADD(s1);
