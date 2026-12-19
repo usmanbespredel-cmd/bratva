@@ -183,7 +183,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 43</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 44</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -1718,8 +1718,8 @@ function update(dt){
    if(d<.8||e.stuck>2){const t=sideTarget(e);e.tx=t[0];e.tz=t[1];e.stuck=0}
    if(e.pal&&e.pal.lead===e&&e.pal.p.distanceTo(e.p)>3)e.mv=0;else moveTo(e,e.tx,e.tz,e.c.walkSpd||1.8,dt);}
    if(e.hitWall){e.stuck+=dt;e.hitWall=0}
-   if(e.girl){const now=performance.now();if(!e.sayT&&now-(e.cmp||0)>25000){const dc=Math.hypot(CAR.x-e.p.x,CAR.z-e.p.z);if(dc<8&&(P.car||Math.hypot(P.p.x-CAR.x,P.p.z-CAR.z)<12)&&Math.random()<dt*1.2){e.cmp=now;say(e,pick(GIRL_CAR),3);const b=ents.find(o=>(o.ai==='bud'||o===P)&&!o.ko&&o!==e);if(b)setTimeout(()=>say(b,pick(BOY_GIRL),2.6),1500)}else if(P.p.distanceTo(e.p)<3&&Math.random()<dt*.5){e.cmp=now;say(e,pick(GIRL_HI),2.5)}}}
-   else if(!e.sayT&&P.p.distanceTo(e.p)<2.2&&Math.random()<dt*.4)say(e,pick(['Салам!','Здорово, братва','Шумные какие','Куда идёте?']),2.5);
+   if(e.girl&&!pyQuiet()){const now=performance.now();if(!e.sayT&&now-(e.cmp||0)>25000){const dc=Math.hypot(CAR.x-e.p.x,CAR.z-e.p.z);if(dc<8&&(P.car||Math.hypot(P.p.x-CAR.x,P.p.z-CAR.z)<12)&&Math.random()<dt*1.2){e.cmp=now;say(e,pick(GIRL_CAR),3);const b=ents.find(o=>(o.ai==='bud'||o===P)&&!o.ko&&o!==e);if(b)setTimeout(()=>say(b,pick(BOY_GIRL),2.6),1500)}else if(P.p.distanceTo(e.p)<3&&Math.random()<dt*.5){e.cmp=now;say(e,pick(GIRL_HI),2.5)}}}
+   else if(!e.sayT&&!pyQuiet()&&P.p.distanceTo(e.p)<2.2&&Math.random()<dt*.4)say(e,pick(['Салам!','Здорово, братва','Шумные какие','Куда идёте?']),2.5);
   }
   // физика
   e.vy-=24*dt;e.p.y+=e.vy*dt;const gy=groundAt(e);
@@ -1746,7 +1746,7 @@ function update(dt){
  if(HOSP)HOSP.mk.visible=!!(rescue||ents.some(o=>o.needH));
  hospTick();
  {const bb=DS&&DS.boss;if(bb&&!bb.ko&&!bb.dead){if(!BMK){BMK=new T.Sprite(new T.SpriteMaterial({map:markTex(),depthTest:false,sizeAttenuation:false}));BMK.scale.set(.07,.095,1);BMK.renderOrder=9;scene.add(BMK)}BMK.visible=true;BMK.position.set(bb.p.x,bb.p.y+5.4,bb.p.z)}else if(BMK)BMK.visible=false}
- const capOn=ents.some(o=>o.captive);for(let gi=0;gi<GROUPS.length;gi++){const g=GROUPS[gi];if(g.mk)g.mk.visible=!g.beaten&&(!capOn||!!g.guard);const mem=ents.filter(o=>o.gid===gi&&o.ai==='npc'&&!o.ko);if(mem.length<2)continue;const dP=Math.hypot(g.x-P.p.x,g.z-P.p.z);if(dP>45)continue;g.t-=dt;
+ const capOn=ents.some(o=>o.captive);for(let gi=0;gi<GROUPS.length;gi++){const g=GROUPS[gi];if(g.mk)g.mk.visible=!g.beaten&&(!capOn||!!g.guard);const mem=ents.filter(o=>o.gid===gi&&o.ai==='npc'&&!o.ko);if(mem.length<2||pyQuiet())continue;const dP=Math.hypot(g.x-P.p.x,g.z-P.p.z);if(dP>45)continue;g.t-=dt;
   if(dP<(distHostile()?8:6)&&!P.car&&performance.now()-g.seen>(distHostile()&&!g.beaten?6000:20000)){g.seen=performance.now();if(distHostile()&&!g.beaten){const sp=pick(mem);say(sp,pick(HOSTILE_SEE),2.6);setTimeout(()=>{if(sp.ai==='npc')provoke(sp)},1600)}else say(pick(mem),pick(CUR.home?NPC_SEE:g.beaten&&distHostile()?CALM:FRIEND_SEE),2.6);g.t=4}
   if(g.t<=0){g.t=5+Math.random()*7;const a=pick(mem),b=pick(mem.filter(o=>o!==a));say(a,pick(NPC_TALK),2.6);setTimeout(()=>{if(b.ai==='npc')say(b,pick(NPC_REPLY),2.2)},1700)}}
  // груши
@@ -2163,7 +2163,8 @@ function ebalDress(e){const m=e.m,red=new T.MeshLambertMaterial({color:0xc4262c}
  m.spine.children.forEach(o=>{if(!o.isMesh||o===body.o)return;const b=new T.Box3().setFromObject(o).applyMatrix4(inv);if(o.geometry.type==='CylinderGeometry'&&b.min.y>top-.15&&b.max.x-b.min.x<hw)o.material=red});
  const nk=new T.Mesh(new T.TorusGeometry(.24,.045,6,20),red);nk.rotation.x=Math.PI/2+.25;nk.position.set(0,top-.03,.06);m.spine.add(nk);
  const hm=new T.Mesh(new T.CylinderGeometry(hw*.8,hw*.8,.08,20,1,true),red);hm.material.side=T.DoubleSide;hm.position.y=bot+.05;m.spine.add(hm)}
-let KQ=null;
+let KQ=null,KQIN=1;const pyQuiet=()=>!!(P&&PY&&CUR&&CUR.home&&pyIn(P.p.x,P.p.z));
+function kqKeep(o){if(!ents.includes(o))return;const ok=pyIn(o.p.x,o.p.z)&&!blocked(o.p.x,o.p.z,.45)&&o.p.x>PY.cx-9&&o.p.x<PY.cx+11&&o.p.z>PY.cz-6&&o.p.z<PY.cz+6;if(ok){o.okP=o.okP||new T.Vector3();o.okP.copy(o.p)}else if(o.okP){o.p.x=o.okP.x;o.p.z=o.okP.z;if(o.kb)o.kb.set(0,0,0)}else{const [x,z]=stFree(PY.hook.x+2,PY.hook.z-1.5,0,2.5);o.p.x=x;o.p.z=z}}
 function sofaBreak(on){const g=PY&&PY.sofaL;if(!g)return;const [base,ct,bk]=g.children;
  if(on){base.rotation.z=.12;base.position.y=.27;ct.rotation.z=-.17;ct.position.y=.42;bk.rotation.x=-.28;bk.position.y=.66}
  else{base.rotation.z=0;base.position.y=.36;ct.rotation.z=0;ct.position.y=.58;bk.rotation.x=0;bk.position.y=.75}
@@ -2192,7 +2193,7 @@ function kqFight(){if(!KQ)return;KQ.ph='fight';KQ.t=0;KQ.lt=3;const e=KQ.e,r=KQ.
  if(ents.includes(e)){const s=PY.seats.hook[5];e.p.set(s.x+Math.sin(s.yaw)*1.1,.2,s.z+Math.cos(s.yaw)*1.1)}
  KQ.foes=[e,r];say(e,'Ох… ну давайте',2);setTimeout(()=>{if(KQ&&KQ.ph==='fight'&&ents.includes(r)&&!r.ko)say(r,'Вот ваше истинное лицо!',2.6)},2600);toast('Ебалай и Рыся! Отбейте пятак');questUp()}
 function kqCheck(){if(!KQ||KQ.ph!=='fight')return;questUp();if(KQ.foes.some(o=>ents.includes(o)&&!o.ko))return;KQ.ph='won';KQ.t=0}
-function kqTick(dt){if(!KQ)return;const t0=KQ.t;KQ.t+=dt;
+function kqTick(dt){if(!KQ)return;const t0=KQ.t;KQ.t+=dt;if(KQ.ph!=='cs'){if(KQ.e)kqKeep(KQ.e);if(KQ.r)kqKeep(KQ.r)}
  if(KQ.ph==='fight'){KQ.lt-=dt;if(KQ.lt<=0){KQ.lt=4.5+Math.random()*3;const e=KQ.e,r=KQ.r,al=o=>ents.includes(o)&&!o.ko;const k=Math.random();
    if(k<.4){const b=budsUp().filter(o=>!o.sayT);const w=b.length?pick(b):P;say(w,pick(KQ_FIGHT_B),2.6)}else if(k<.75&&al(e))say(e,pick(KQ_FIGHT_E),2.4);else if(al(r))say(r,'Я тут ни при чём, это всё он!',2.4)}return}
  if(KQ.ph==='won'&&KQ.t>1.6&&!CS){KQ.ph='end';const e=KQ.e,r=KQ.r;
@@ -2254,7 +2255,7 @@ function storyTick(dt){if(isKid()||!P)return;
   if(!st.night){if(!NQ){mk=[PY.door.x,PY.door.z,4.6];if(!P.car&&!P.ko&&mode==='walk'&&!party&&!RACE&&!WANT&&!rescue&&pyIn(P.p.x,P.p.z)&&!ents.some(o=>o.ai==='enemy'&&!o.ko))startNight()}}
   else if(!st.rev&&!RV&&(!NQ||NQ.told)){const n=st.rsN|0;if(n<2){const s=RSP[n];mk=[s.x,s.z];const px=P.car?CAR.x:P.p.x,pz=P.car?CAR.z:P.p.z;if(Math.hypot(px-s.x,pz-s.z)<7){st.rsN=n+1;save();if(n===0){sayB(0,'Тут его нет. Дальше ищем',2.6);toast('Рыси тут нет')}else{sayB(0,'И тут нет, сука…',2.4);setTimeout(()=>{sms('utka','Рыся в FANAT KG сидит, в пабг рубится!');questUp()},1800)}questUp()}}else mk=[CLUB.x,CLUB.z]}}
  if(!mk&&CUR.home&&!st.final&&st.party&&capN()===0&&!st.almaz&&PY){if(!st.almazP){mk=[PY.door.x,PY.door.z,4.6];if(!CS&&!P.car&&!P.ko&&mode==='walk'&&pyIn(P.p.x,P.p.z)&&!ents.some(o=>o.ai==='enemy'&&!o.ko))almazTalk()}else if(GYM){mk=[GYM.door.x,GYM.door.z,5];if(ALM&&!CS&&!P.car&&!P.ko&&gymIn(P.p.x,P.p.z))almazMission()}}
- if(!mk&&CUR.home&&st.final&&!st.krysha&&PY&&!KQ){mk=[PY.door.x,PY.door.z,4.6];if(!CS&&!P.car&&!P.ko&&mode==='walk'&&!party&&!RACE&&pyIn(P.p.x,P.p.z)&&!ents.some(o=>o.ai==='enemy'&&!o.ko))startKrysha()}
+ {const inn=!!(PY&&CUR.home&&!P.car&&pyIn(P.p.x,P.p.z));if(!mk&&CUR.home&&st.final&&!st.krysha&&PY&&!KQ){mk=[PY.door.x,PY.door.z,4.6];if(inn&&!KQIN&&!CS&&!P.ko&&mode==='walk'&&!party&&!RACE&&!ents.some(o=>o.ai==='enemy'&&!o.ko))startKrysha()}KQIN=inn}
  if(mk)stMark(mk[0],mk[1],mk[2]);else stMark(null)}
 let FOGBK=null;function storyReset(hosp){if(FOGBK){scene.fog.near=FOGBK.n;scene.fog.far=FOGBK.f;FOGBK=null}if(RS){rmEnt(RS.e);RS=null}
  if(NQ){const q=NQ;nightLight(0);q.objs.forEach(o=>scene.remove(o));q.kids.forEach(rmEnt);if(!q.won)q.foes.forEach(rmEnt);NQ=null;if(q.won&&!q.told)setTimeout(kidsSms,2500)}
