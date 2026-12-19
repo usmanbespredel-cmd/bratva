@@ -183,7 +183,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 42</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 43</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -2156,7 +2156,13 @@ function rsTick(dt){const e=RS.e;if(!ents.includes(e)){RS=null;return}if(P.ko&&R
   if(RS.t>15.5){RS.ph='go';RS.t=0;e.ai='walkoff';const a=Math.atan2(e.p.x-P.p.x,e.p.z-P.p.z);RS.lx=e.p.x+Math.sin(a)*40;RS.lz=e.p.z+Math.cos(a)*40;ST().rysya=1;S.rysyaP=0;save()}return}
  if(RS.ph==='go'){RS.t+=dt;moveTo(e,RS.lx,RS.lz,3.4,dt);if(RS.t>10){rmEnt(e);RS=null}}}
 // ---- миссия «Крыша»: Ебалай + Рыся заняли пятак
-const EBAL_C=()=>{const L=lv(),iv=ivanC();return{id:'ebalay',name:'Ебалай',col:'#ff9a3c',h:1.14,w:2.4,fat:1,spd:3.7,jmp:.8,hp:Math.round(iv.hp*1.2),dmg:Math.round(iv.dmg*1.05),reach:1.5,label:true,o:{top:0xe9e6df,topK:'knit',sleeve:'short',collar:0xd8d4cc,pants:0x2b2d3a,pantsK:'track',shoes:0x1c1c1c,sole:0xdddddd}}};
+const EBAL_C=()=>{const L=lv(),iv=ivanC();return{id:'ebalay',name:'Ебалай',col:'#ff9a3c',h:1.14,w:2.4,fat:1,spd:3.7,jmp:.8,hp:Math.round(iv.hp*1.2),dmg:Math.round(iv.dmg*1.05),reach:1.5,label:true,o:{top:0x17171a,topK:'fleece',sleeve:'long',collar:0xc4262c,cuff:0x111113,band:0x111113,pants:0x2b2d3a,pantsK:'track',shoes:0x1c1c1c,sole:0xdddddd}}};
+function ebalDress(e){const m=e.m,red=new T.MeshLambertMaterial({color:0xc4262c});m.root.updateMatrixWorld(true);const inv=new T.Matrix4().copy(m.spine.matrixWorld).invert();
+ let body=null,bv=0;m.spine.children.forEach(o=>{if(!o.isMesh)return;const b=new T.Box3().setFromObject(o).applyMatrix4(inv),v=(b.max.x-b.min.x)*(b.max.y-b.min.y);if(v>bv){bv=v;body={o,b}}});if(!body)return;
+ const top=body.b.max.y,bot=body.b.min.y,hw=(body.b.max.x-body.b.min.x)/2;
+ m.spine.children.forEach(o=>{if(!o.isMesh||o===body.o)return;const b=new T.Box3().setFromObject(o).applyMatrix4(inv);if(o.geometry.type==='CylinderGeometry'&&b.min.y>top-.15&&b.max.x-b.min.x<hw)o.material=red});
+ const nk=new T.Mesh(new T.TorusGeometry(.24,.045,6,20),red);nk.rotation.x=Math.PI/2+.25;nk.position.set(0,top-.03,.06);m.spine.add(nk);
+ const hm=new T.Mesh(new T.CylinderGeometry(hw*.8,hw*.8,.08,20,1,true),red);hm.material.side=T.DoubleSide;hm.position.y=bot+.05;m.spine.add(hm)}
 let KQ=null;
 function sofaBreak(on){const g=PY&&PY.sofaL;if(!g)return;const [base,ct,bk]=g.children;
  if(on){base.rotation.z=.12;base.position.y=.27;ct.rotation.z=-.17;ct.position.y=.42;bk.rotation.x=-.28;bk.position.y=.66}
@@ -2171,7 +2177,7 @@ const KQ_FIGHT_B=['Чё, как в старые добрые — толпой н
 const KQ_FIGHT_E=['Подождите, я отдышусь…','Рыся, сделай что-нибудь!'];
 function startKrysha(){if(KQ||!PY||CS)return;KQ={ph:'cs',t:0,foes:[],trash:null,lt:0};
  fadeTo(()=>{if(!KQ)return;sofaBreak(1);KQ.trash=kqTrash();
-  const s=PY.seats.hook[5],e=ent(EBAL_C(),'vip',s.x,s.z,false);e.seat=s;e.p.set(s.x,pySeatY(e,s),s.z);e.yaw=s.yaw;e.sitB=1;e.kq=1;ents.push(e);KQ.e=e;
+  const s=PY.seats.hook[5],e=ent(EBAL_C(),'vip',s.x,s.z,false);ebalDress(e);e.seat=s;e.p.set(s.x,pySeatY(e,s),s.z);e.yaw=s.yaw;e.sitB=1;e.kq=1;ents.push(e);KQ.e=e;
   const rx=PY.hook.x+1.4,rz=PY.hook.z+.6,r=ent(RYSYA(),'vip',rx,rz,false);r.yaw=Math.atan2(PY.door.x-rx,PY.door.z-rz);r.kq=1;ents.push(r);KQ.r=r;
   const dx=PY.hook.x+3.2,dz=PY.hook.z-2.6;P.seat=null;P.sitB=0;P.p.set(dx,.2,dz);P.yaw=Math.atan2(PY.hook.x-dx,PY.hook.z-dz);P.vy=0;
   budsUp().filter(o=>!o.car).forEach((b,i)=>{b.seat=null;b.sitB=0;b.p.set(dx+1-i*.9,.2,dz-1.1+(i%2)*.4);b.yaw=P.yaw;b.vy=0});camYaw=P.yaw+Math.PI;camPitch=.3;questUp();
