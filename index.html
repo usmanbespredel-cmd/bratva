@@ -184,7 +184,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 49</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 50</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -516,7 +516,7 @@ function parkedCar(c){const m=PCC[c]||(PCC[c]=new T.MeshPhongMaterial({color:c,s
 function buildCity(D){buildCity0(D);const ws=new T.Vector3();CITY.traverse(o=>{if(o.isMesh){o.receiveShadow=true;const p=o.geometry&&o.geometry.type;let cr=0;for(let q=o;q&&q!==CITY;q=q.parent)if(q.userData.car){cr=1;break}o.castShadow=cr&&!(p==='PlaneGeometry'||p==='CircleGeometry')&&!o.isInstancedMesh&&!o.userData.noSh;if(o.castShadow){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(ws);if(o.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z)<.35)o.castShadow=false}}});
  CITY.updateMatrixWorld(true);const live=new Set();BAGS.forEach(b=>{if(b.piv&&b.piv.parent)live.add(b.piv.parent)});if(PY&&PY.hk)live.add(PY.hk);const fr=o=>{if(live.has(o)||o.userData.live)return;if(o!==CITY)o.matrixAutoUpdate=false;o.children.forEach(fr)};fr(CITY)}
 let HOSP=null,LAKET=null,PY=null,GYM=null,PYM=0,SMK=[],SMKT=null;
-function buildCity0(D){HOSP=null;SHOPS=null;PY=null;GYM=null;CHAI=null;if(typeof CHF!=='undefined'&&CHF){scene.remove(CHF.g);CHF=null}
+function buildCity0(D){HOSP=null;AIRP=null;SHOPS=null;PY=null;GYM=null;CHAI=null;if(typeof CHF!=='undefined'&&CHF){scene.remove(CHF.g);CHF=null}
  scene.remove(CITY);CITY.traverse(o=>{if(o.geometry)o.geometry.dispose()});CITY=new T.Group();scene.add(CITY);
  BOXES.length=0;GRND.length=0;BAGS=[];CLUB={x:9999,z:9999};seed=D.seed;
  ground.material=D.ground?M(D.ground):MAT.grass2;
@@ -548,7 +548,7 @@ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
   for(let k=0;k<3;k++)BAGS.push(bagRig(cx+8+k*3.2,cz-9));
  }else if(D.home&&i===CLUBB[0]&&j===CLUBB[1]){CLUB=buildClub(cx,cz)}
  else if(i===0&&j===0){HOSP=buildHosp(cx,cz)}
- else if(D.id==='karpinka'&&i===4&&j===1){c2SnBlock(cx,cz)}
+ else if(D.id==='karpinka'&&i===4&&j===1){c2SnBlock(cx,cz);if(!AIRP)c2Airport()}
  else if(D.home&&i===4&&j===4){PY=buildPyatak(cx,cz)}
  else if(D.home&&i===0&&j===4){slab(cx,cz);GYM=buildGym(cx,cz)}
  else if(D.home&&i===3&&j===3){SHOPS=buildShops(cx,cz)}
@@ -892,7 +892,7 @@ function carPhase(e,dt){
   const [wx,wz]=toW(dx,dz);e.sitB=0;e.crouch=0;e.m.root.visible=true;
   if(c.t<c.delay){e.mv=0;return}
   if(c.seat>=4){const o3=CAR.occ[c.seat===4?3:2];if(o3&&o3!==e&&o3.car&&o3.car.ph!=='in'&&o3.car.ph!=='close'){const [qx,qz]=toW(dx-.25,dz-1.1);const q=moveTo(e,qx,qz,e.c.spd*.9,dt);if(q<.3){e.mv=0;turn(e,Math.atan2(wx-e.p.x,wz-e.p.z),dt*.5)}c.t=Math.min(c.t,2);return}}
-  const d=moveTo(e,wx,wz,e.c.spd*(e.ai==='me'?.95:1.1),dt);e.p.y=0;
+  let d=9;const dw=c.t<6?carDetour(e,wx,wz,1):null;if(dw)moveTo(e,dw[0],dw[1],e.c.spd*(e.ai==='me'?.95:1.1),dt);else d=moveTo(e,wx,wz,e.c.spd*(e.ai==='me'?.95:1.1),dt);e.p.y=0;
   if(d<.2||c.t>7){c.ph='open';c.t=0;e.p.x=wx;e.p.z=wz;dr.tgt=1;snd.doorOpen()}
  }else if(c.ph==='open'){e.mv=0;turn(e,faceIn,dt*1.5);place(dx,dz,0,e.yaw);if(c.t>.38){c.ph='enter';c.t=0}}
  else if(c.ph==='enter'){const u=Math.min(1,c.t/.8),k=u*u*(3-2*u);
@@ -1052,7 +1052,7 @@ function girlChat(dt){if(!P||CS||isKid()||(C2&&C2.ph==='eat'))return;
 function carLocal(x,z){const dx=x-CAR.x,dz=z-CAR.z,c=Math.cos(CAR.yaw),s=Math.sin(CAR.yaw);return[dx*c-dz*s,dx*s+dz*c]}
 function segHitsCar(ax,az,bx,bz){const hx=1.1,hz=2.45;let t0=0,t1=1;const dx=bx-ax,dz=bz-az;
  for(const [p,d,lo,hi] of [[ax,dx,-hx,hx],[az,dz,-hz,hz]]){if(Math.abs(d)<1e-6){if(p<lo||p>hi)return false;continue}let a=(lo-p)/d,b=(hi-p)/d;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return false}return true}
-function carDetour(g,tx,tz){if(!CAR||P.car)return null;if(Math.hypot(g.p.x-CAR.x,g.p.z-CAR.z)>7)return null;
+function carDetour(g,tx,tz,force){if(!CAR||(P.car&&!force))return null;if(Math.hypot(g.p.x-CAR.x,g.p.z-CAR.z)>7)return null;
  const [gx,gz]=carLocal(g.p.x,g.p.z),[lx,lz]=carLocal(tx,tz);if(Math.abs(gx)<1.1&&Math.abs(gz)<2.45)return toW((gx<0?-1:1)*1.6,gz);if(!segHitsCar(gx,gz,lx,lz))return null;
  let best=null,bc=1e9;for(const [cx,cz] of [[1.55,2.9],[-1.55,2.9],[1.55,-2.9],[-1.55,-2.9]]){if(Math.hypot(cx-gx,cz-gz)<.4||segHitsCar(gx,gz,cx,cz))continue;const c=Math.hypot(cx-gx,cz-gz)+Math.hypot(lx-cx,lz-cz)+(segHitsCar(cx,cz,lx,lz)?3:0);if(c<bc){bc=c;best=[cx,cz]}}
  return best?toW(best[0],best[1]):null}
@@ -2175,7 +2175,7 @@ const c2snd={
  trunk(){noise('lowpass',500,120,.25,.6,1);tone('square',140,90,.12,.2,.05)}};
 // ---------- эффекты
 const C2FX=[];let C2SH=0;
-function c2Flash(){let d=$('#c2flash');if(!d){d=document.createElement('div');d.id='c2flash';d.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:61';document.body.appendChild(d)}d.style.transition='none';d.style.opacity='1';requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transition='opacity 1.8s';d.style.opacity='0'}))}
+function c2Flash(){let d=$('#c2flash');if(!d){d=document.createElement('div');d.id='c2flash';d.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:61';document.body.appendChild(d)}d.style.transition='none';d.style.opacity='.85';requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transition='opacity 1.1s';d.style.opacity='0'}))}
 function c2Boom(x,y,z,s){s=s||1;c2snd.boom();setTimeout(c2snd.ring,350);C2SH=1.6*s;
  if(camera.position.distanceTo(new T.Vector3(x,y,z))<70)c2Flash();
  const fm=[0xfff3b0,0xffb43c,0xff6a1a,0xd23a10];
@@ -2183,7 +2183,7 @@ function c2Boom(x,y,z,s){s=s||1;c2snd.boom();setTimeout(c2snd.ring,350);C2SH=1.6
  const rg=new T.Mesh(new T.RingGeometry(.8,1.4,32),new T.MeshBasicMaterial({color:0xffe1a8,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.set(x,y-.25+.15,z);scene.add(rg);C2FX.push({m:rg,k:'ring',t:0,life:.9,s:9*s});
  const dm=new T.MeshLambertMaterial({color:0x1c1c1c});for(let i=0;i<16;i++){const m=new T.Mesh(new T.BoxGeometry(.15+Math.random()*.35,.05+Math.random()*.15,.1+Math.random()*.3),dm);m.position.set(x,y+.8*s,z);scene.add(m);const a=Math.random()*Math.PI*2,sp=(5+Math.random()*9)*s;C2FX.push({m,k:'deb',y0:y-.3,t:0,life:4,v:new T.Vector3(Math.sin(a)*sp,(6+Math.random()*9)*s,Math.cos(a)*sp),r:new T.Vector3(Math.random()*9,Math.random()*9,0)})}
  for(let i=0;i<10;i++)setTimeout(()=>smoke(x+(Math.random()-.5)*2*s,y+1,z+(Math.random()-.5)*2*s,2,0,0,true),i*120)}
-function c2Fire(x,y,z,n){const g=new T.Group();for(let i=0;i<(n||6);i++){const f=new T.Mesh(new T.ConeGeometry(.25+Math.random()*.25,.8+Math.random()*.8,6),new T.MeshBasicMaterial({color:i%2?0xff8a1a:0xffc23c,transparent:true,opacity:.85,depthWrite:false}));f.position.set((Math.random()-.5)*2.4,.8,(Math.random()-.5)*1.2);g.add(f)}g.position.set(x,y,z);scene.add(g);C2FX.push({m:g,k:'fire',t:0,life:9999});return g}
+function c2Fire(x,y,z,n){const g=new T.Group();for(let i=0;i<(n||6);i++){const f=new T.Mesh(new T.ConeGeometry(.25+Math.random()*.25,.8+Math.random()*.8,6),new T.MeshBasicMaterial({color:i%2?0xff8a1a:0xffc23c,transparent:true,opacity:.85,depthWrite:false}));f.position.set((Math.random()-.5)*1.6,1.1,(Math.random()-.5)*2.6);f.scale.set(1.5,1.8,1.5);g.add(f)}g.position.set(x,y,z);scene.add(g);C2FX.push({m:g,k:'fire',t:0,life:9999});return g}
 function c2Fx(dt){if(C2SH>0)C2SH=Math.max(0,C2SH-dt);if(!C2FX.length)return;
  for(let i=C2FX.length-1;i>=0;i--){const f=C2FX[i];f.t+=dt;if(f.t<0)continue;const u=f.t/f.life;
   if(f.k==='ball'){f.m.scale.setScalar(.3+f.s*Math.min(1,u*2.4));f.m.material.opacity=Math.max(0,1-u);f.m.position.y+=dt*1.2}
@@ -2192,9 +2192,10 @@ function c2Fx(dt){if(C2SH>0)C2SH=Math.max(0,C2SH-dt);if(!C2FX.length)return;
   else if(f.k==='fire'){f.m.children.forEach((c,j)=>{c.scale.y=.7+Math.sin(f.t*12+j*2)*.35;c.material.opacity=.6+Math.sin(f.t*9+j)*.25});f.st=(f.st||0)-dt;if(f.st<=0){f.st=.35;smoke(f.m.position.x+(Math.random()-.5),f.m.position.y+1.6,f.m.position.z,1,0,0,true)}}
   if(u>=1){scene.remove(f.m);C2FX.splice(i,1)}}}
 function c2FxClear(){C2FX.forEach(f=>scene.remove(f.m));C2FX.length=0;C2SH=0}
-const C2BURN=new T.MeshLambertMaterial({color:0x161412});
-function c2Wreck(){const L=[];CAR.g.traverse(o=>{if(o.isMesh&&o.material!==C2BURN){L.push([o,o.material]);o.material=C2BURN}});return{L}}
-function c2Unwreck(w){if(w&&w.L)w.L.forEach(([o,m])=>{o.material=m})}
+function c2Wreck(){const g=new T.Group(),b1=M(0x151311),b2=M(0x2a231e),wm=M(0x0b0b0b);const bd=new T.Mesh(new T.BoxGeometry(1.75,.55,4.3),b1);bd.position.y=.5;bd.rotation.z=.05;g.add(bd);const rf=new T.Mesh(new T.BoxGeometry(1.45,.45,2),b2);rf.position.set(.05,.98,-.25);rf.rotation.set(.06,0,-.12);g.add(rf);const hd=new T.Mesh(new T.BoxGeometry(1.6,.12,1.2),b2);hd.position.set(0,.9,1.55);hd.rotation.x=-.35;g.add(hd);
+ for(const [x,z] of [[-.8,1.35],[.8,1.35],[-.8,-1.35],[.8,-1.35]]){const w=new T.Mesh(new T.CylinderGeometry(.3,.3,.22,10),wm);w.rotation.z=Math.PI/2;w.position.set(x,.3,z);g.add(w)}
+ g.position.set(CAR.x,0,CAR.z);g.rotation.y=CAR.yaw;c2Set(g);CAR.g.visible=false;return{g}}
+function c2Unwreck(w){if(w&&w.g)scene.remove(w.g);CAR.g.visible=true;if(CAR.body)CAR.body.visible=true}
 function c2Cam(c,tp,lk,k){if(!c.snap){c.snap=1;c.cam.copy(tp);c.look.copy(lk)}else{c.cam.lerp(tp,k);c.look.lerp(lk,k)}camera.position.copy(c.cam);camera.lookAt(c.look)}
 function c2Shake(){return C2SH>0?C2SH*.22:0}
 // ---------- студии (под землёй, чтобы не грузить город)
@@ -2202,12 +2203,14 @@ const STU={x:0,y:-60,z:0};
 function c2Room(x,y,z,w,d,h,wall,floor){const g=new T.Group();const fl=new T.Mesh(new T.BoxGeometry(w,.2,d),floor);fl.position.set(x,y-.1,z);g.add(fl);const ce=new T.Mesh(new T.BoxGeometry(w,.2,d),wall);ce.position.set(x,y+h,z);g.add(ce);
  for(const [a,b,ww,dd] of [[0,-d/2,w,.2],[0,d/2,w,.2],[-w/2,0,.2,d],[w/2,0,.2,d]]){const m=new T.Mesh(new T.BoxGeometry(ww,h,dd),wall);m.position.set(x+a,y+h/2,z+b);g.add(m)}
  return g}
-function c2HospSet(){const x=STU.x,y=STU.y,z=STU.z,g=c2Room(x,y,z,7,6,3.2,M(0xb9c6cf),M(0x6f818e));const add=(geo,mat,px,py,pz)=>{const m=new T.Mesh(geo,mat);m.position.set(x+px,y+py,z+pz);g.add(m);return m};
- add(new T.BoxGeometry(1.1,.55,2.2),M(0xf4f6f8),0,.38,0);add(new T.BoxGeometry(1.2,.12,2.3),M(0x8a98a6),0,.12,0);add(new T.BoxGeometry(.7,.12,.4),M(0xe8ecef),0,.72,.85);add(new T.BoxGeometry(1.12,.08,1.3),M(0x5f88ad),0,.7,-.35);
- add(new T.BoxGeometry(.6,.45,.12),M(0x222a30),1.1,1.45,-.9);add(new T.PlaneGeometry(.5,.35),new T.MeshBasicMaterial({color:0x0c3a1a}),1.1,1.45,-.835);g.userData.ln=add(new T.PlaneGeometry(.46,.03),new T.MeshBasicMaterial({color:0x48ff7a}),1.1,1.45,-.83);
- add(new T.CylinderGeometry(.03,.03,1.6,6),M(0xb0b8c0),-.9,.8,-.7);add(new T.BoxGeometry(.2,.3,.06),new T.MeshLambertMaterial({color:0xd8eef8,transparent:true,opacity:.8}),-.9,1.5,-.7);
- add(new T.PlaneGeometry(1.8,1.2),new T.MeshBasicMaterial({color:0x9cc8ee}),0,1.7,-2.88);add(new T.BoxGeometry(1.2,.05,.3),new T.MeshBasicMaterial({color:0xffffff}),0,3.08,0);add(new T.BoxGeometry(.5,.9,.5),M(0xc8ccd0),-2.6,.45,-2.2);
- return{g,x,y,z,bedY:y+.66}}
+function c2HospSet(){const x=STU.x,y=STU.y,z=STU.z,g=c2Room(x,y,z,7,6,3.2,M(0xc4d0d8),M(0x7c8e9a));const add=(geo,mat,px,py,pz)=>{const m=new T.Mesh(geo,mat);m.position.set(x+px,y+py,z+pz);g.add(m);return m};
+ const mt=M(0x9aa6b2);for(const [a,b] of [[-.5,-1.05],[.5,-1.05],[-.5,1.05],[.5,1.05]])add(new T.CylinderGeometry(.03,.03,.42,6),mt,a,.21,b);
+ add(new T.BoxGeometry(1.1,.08,2.25),mt,0,.42,0);add(new T.BoxGeometry(1.02,.16,2.15),M(0xf2f4f6),0,.52,0);add(new T.BoxGeometry(1.1,.55,.06),mt,0,.75,1.12);add(new T.BoxGeometry(1.1,.3,.06),mt,0,.6,-1.12);
+ add(new T.BoxGeometry(.66,.12,.36),M(0xffffff),0,.66,.86);add(new T.BoxGeometry(1.06,.05,1.05),M(0x6f9ac0),0,.69,-.55);
+ add(new T.BoxGeometry(.6,.45,.12),M(0x222a30),1.1,1.45,.9);add(new T.PlaneGeometry(.5,.35),new T.MeshBasicMaterial({color:0x0c3a1a}),1.1,1.45,.835).rotation.y=Math.PI;g.userData.ln=add(new T.PlaneGeometry(.46,.03),new T.MeshBasicMaterial({color:0x48ff7a}),1.1,1.45,.83);g.userData.ln.rotation.y=Math.PI;
+ add(new T.CylinderGeometry(.025,.025,1.7,6),M(0xb0b8c0),-.85,.85,.7);add(new T.BoxGeometry(.18,.28,.06),new T.MeshLambertMaterial({color:0xd8eef8,transparent:true,opacity:.85}),-.85,1.55,.7);add(new T.CylinderGeometry(.006,.006,.9,4),M(0xd0e8f0),-.6,1.1,.55).rotation.z=.6;
+ add(new T.PlaneGeometry(1.8,1.2),new T.MeshBasicMaterial({color:0x9cc8ee}),0,1.7,-2.88);add(new T.BoxGeometry(1.2,.05,.3),new T.MeshBasicMaterial({color:0xffffff}),0,3.08,0);add(new T.BoxGeometry(.5,.8,.45),M(0xc8ccd0),-1.4,.4,1.1);add(new T.BoxGeometry(.6,.9,.6),M(0x8aa0b0),2.6,.45,-2.2);
+ return{g,x,y,z,bedY:y+.6}}
 function c2Pistol(){const g=new T.Group(),sl=new T.MeshPhongMaterial({color:0x2a2c30,shininess:60,specular:0x666666}),fr=M(0x1b1b1d),gr=M(0x121212);
  const slide=new T.Mesh(new T.BoxGeometry(.034,.2,.042),sl);slide.position.set(0,-.1,.012);g.add(slide);
  const brl=new T.Mesh(new T.CylinderGeometry(.008,.008,.02,8),M(0x050505));brl.position.set(0,-.205,.014);g.add(brl);
@@ -2233,12 +2236,12 @@ function c2TrunkScene(v,lines,after){fadeTo(()=>{const par=c2E('par'),L2=((RIDES
  cutscene({title:'',nocast:1,lead:.6,lines:c2L(lines),
   tick:(c,dt)=>{const u=c.t;if(u>1.6&&u<3.2){const k=(u-1.6)/1.6;v.ko=1;v.kt=1;v.yaw=CAR.yaw+Math.PI/2;v.pin.set(vx+(tx-vx)*k,.9*Math.sin(Math.min(1,k*1.4)*Math.PI/2)+.25*k,vz+(tz-vz)*k);P.pin.set(px+(tx-px)*k*.35,0,pz+(tz-pz)*k*.35);if(par)par.pin.set(qx+(tx-qx)*k*.35,0,qz+(tz-qz)*k*.35)}
    if(u>=3.2&&!C2.tk){C2.tk=1;v.m.root.visible=false;c2snd.trunk();CAR.g.position.y=y0-.08;setTimeout(()=>{CAR.g.position.y=y0},180)}},
-  cam:(c,dt)=>{const [cx,cz]=toW(3.6,-L2-4.3),[lx,lz]=toW(0,-L2-.3);c2Cam(c,new T.Vector3(cx,2.1,cz),new T.Vector3(lx,.9,lz),Math.min(1,dt*2))},
+  cam:(c,dt)=>{const [cx,cz]=toW(1.2,-L2-5.2),[lx,lz]=toW(0,-L2+.3);c2Cam(c,new T.Vector3(cx,3.5,cz),new T.Vector3(lx,.9,lz),Math.min(1,dt*2))},
   done:()=>{[P,par].forEach(e=>{if(e){e.pushA=0}});ents.filter(o=>o.ai==='bud'||o===P).forEach(c2Unpin);rmEnt(v);after()}})})}
 // ---------- миссия 1: «Отметить»
 const C2_PARTY=[['me','Ну всё, пацаны. Весь город наш.'],['par','Шанхай, Фучика, Кызыл-Аскер, Карпинка… кто бы мог подумать.'],['wnd','Я всегда говорил, что потянем.'],['coma','Пацаны, я с утра не ел. Может, отметим?'],['par','Погнали в чайхану, плов возьмём.'],['me','Сегодня я угощаю.']];
 const C2_EAT=[[2,'me','За Запад, пацаны!'],[6,'par','За братву! Весь город наш'],[10,'coma','Чтоб так всегда было'],[14,'wnd','Плов сегодня — огонь, отвечаю'],[18,'par','Помните, как всё начиналось? Пятак и диван с мусорки'],[22,'coma','Ещё по лагману — и я счастливый человек']];
-function c2Start(){const st=ST();c2New('party');c2NoGirls();const inCar=!!P.car;let C=null;
+function c2Start(){const st=ST();c2New('party');c2NoGirls();if(curRide()!=='nexia'&&MODELS.nexia&&MODELS.bmw){swapRide();propHome();propTick()}const inCar=!!P.car;let C=null;
  if(!cutscene({title:'Запад · вернулись с Иссык-Куля',nocast:inCar?1:0,lines:c2L(C2_PARTY),setup:()=>{if(!inCar)C=csCircle()},cam:(c,dt)=>{if(inCar){const a=CAR.yaw+.9+c.t*.05;c2Cam(c,new T.Vector3(CAR.x+Math.sin(a)*6.5,2,CAR.z+Math.cos(a)*6.5),new T.Vector3(CAR.x,1,CAR.z),Math.min(1,dt*2));return}const s=c.spk&&!c.spk.car?c.spk:P,cc=C||{x:P.p.x,z:P.p.z};let dx=s.p.x-cc.x,dz=s.p.z-cc.z,l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;c2Cam(c,new T.Vector3(cc.x-dx*1.7+dz*.9,1.62,cc.z-dz*1.7-dx*.9),new T.Vector3(s.p.x,s.p.y+1.45,s.p.z),Math.min(1,dt*2.5))},done:()=>{st.c2=1;save();questUp();toast('Едем в чайхану отмечать — метка')}}))C2=null}
 function c2Hint(){const c=CAR;const s=Math.sin(c.yaw),co=Math.cos(c.yaw);const hx=c.x+co*1.25,hz=c.z-s*1.25;const h=c2Ent(HOOD_C(),'vipx',hx,hz,true);h.crouch=1;h.yaw=Math.atan2(c.x-hx,c.z-hz);
  cutscene({title:'',nocast:1,lines:[],hold:4.5,lead:.3,cam:(cc,dt)=>{const a=c.yaw+Math.PI/2+.75;camera.position.set(c.x+Math.sin(a)*7,1.4,c.z+Math.cos(a)*7);camera.lookAt(hx,.6,hz)},
@@ -2250,17 +2253,17 @@ function c2BombState(){const r=c2R(),coma=c2E('coma');
 function c2Bomb1(){const r=c2R();C2.ph='bomb';C2.cv=Math.max(7,Math.min(11,Math.abs(CAR.spd)||8));C2.bt=0;C2.bi=.9;C2.jumped=0;C2.boomed=0;
  const cry=r.coma==='malek'?'МАЛЁ-ЁК!':'УСМА-А-АН!';
  cutscene({title:'',nocast:1,lead:1.4,lines:c2L([['wnd','Э… чё пищит?'],['par','Под сиденьем… провода…'],['me','БОМБА! ПРЫГАЙТЕ!'],['coma','Дверь заклинило!'],['par',cry]]),
-  tick:(c,dt)=>{if(!C2.jumped){if(P.car)CAR.spd=C2.cv*(c.li>=2?Math.max(.15,1-(c.t-c.l2)*.8):1);if(c.li>=2&&c.l2==null)c.l2=c.t}C2.bt+=dt;C2.bi-=dt;if(C2.bi<=0&&!C2.boomed){C2.bi=Math.max(.11,.85-C2.bt*.09);c2snd.beep()}
+  tick:(c,dt)=>{if(!C2.jumped){if(c.li>=2&&c.l2==null)c.l2=c.t;if(P.car){const v=C2.cv*(c.li>=2?Math.max(.15,1-(c.t-c.l2)*.8):1);CAR.spd=isFinite(v)?v:0}}C2.bt+=dt;C2.bi-=dt;if(C2.bi<=0&&!C2.boomed){C2.bi=Math.max(.11,.85-C2.bt*.09);c2snd.beep()}
    if(c.li>=3&&!C2.jumped){C2.jumped=1;TS=.4;setTimeout(()=>{TS=1},1300);c2BombState()}
-   if(c.li>=4&&!C2.boomed){C2.boomed=1;TS=.35;setTimeout(()=>{TS=1},1600);c2Boom(CAR.x,.3,CAR.z,1.2);C2.wreck=c2Wreck();C2.fire=c2Fire(CAR.x,0,CAR.z,7)}},
-  cam:(c,dt)=>{const a=CAR.yaw+(C2.boomed?2.3:.7)+c.t*.04,r=C2.boomed?12:C2.jumped?9:6.5,sh=c2Shake();camera.position.set(CAR.x+Math.sin(a)*r+(Math.random()-.5)*sh,(C2.boomed?2.6:1.7)+(Math.random()-.5)*sh,CAR.z+Math.cos(a)*r);camera.lookAt(CAR.x,C2.boomed?1.4:1,CAR.z)},
+   if(c.li>=4&&!C2.boomed){C2.boomed=1;C2.bT=c.t;c.o.hold=c.t+6.5;TS=.35;setTimeout(()=>{TS=1},1600);try{C2.wreck=c2Wreck()}catch(e){c2Err(e)}try{c2Boom(CAR.x,.3,CAR.z,1.2)}catch(e){c2Err(e)}try{C2.fire=c2Fire(CAR.x,0,CAR.z,7)}catch(e){}}},
+  cam:(c,dt)=>{const bt=C2.boomed?c.t-C2.bT:0,a=CAR.yaw+(C2.boomed?2.3+bt*.06:.7)+c.t*.04,r=C2.boomed?Math.max(7.5,12-bt*.6):C2.jumped?9:6.5,sh=c2Shake();camera.position.set(CAR.x+Math.sin(a)*r+(Math.random()-.5)*sh,(C2.boomed?2.6:1.7)+(Math.random()-.5)*sh,CAR.z+Math.cos(a)*r);camera.lookAt(CAR.x,C2.boomed?1.4:1,CAR.z)},
   done:()=>{if(!C2.jumped)c2BombState();if(!C2.boomed){C2.boomed=1;C2.wreck=c2Wreck()}TS=1;fadeTo(c2Hosp)}})}
 function c2Hosp(){const H=c2HospSet();c2Set(H.g);const r=c2R();let coma=ents.find(o=>o.c&&o.c.id===r.coma);if(!coma)coma=c2Ent(BY[r.coma],'vipx',H.x,H.z,false);
  coma.ai='vipx';coma.m.root.visible=true;c2Pin(coma,H.x,H.bedY,H.z-.85,Math.PI);coma.ko=1;coma.kt=1;
  const doc=c2Ent(DOC_C(),'vipx',H.x+1.6,H.z+.3,false);c2Pin(doc,H.x+1.5,H.y,H.z+.4,-Math.PI/2);
  const sp=[c2E('me'),c2E('par'),c2E('wnd')];sp.forEach((e,i)=>{if(e)c2Pin(e,H.x-1.3,H.y,H.z+1.5-i*1.05,Math.PI/2)});
  C2.monT=0;C2.H=H;
- cutscene({title:'Больница',nocast:1,lines:c2L([[doc,'Он в коме. Шансы есть… но не обещаю.'],['par','Кто это сделал, сука?!'],['wnd','Кто-то знал, что мы в чайхане.'],['me','Все слухи собираются на Шанхае. Азирет там всё знает.'],['par','Азирет? Этот дрыщ за пачку семечек мать продаст.'],['me','Вот и спросим.']]),
+ cutscene({title:'Больница',nocast:1,lines:c2L([[doc,'Он в коме. Шансы есть… но не обещаю.'],['par','Кто это сделал, сука?!'],['wnd','Кто-то знал, что мы в чайхане.'],['me','Все слухи собираются на Шанхае. Азирет там всё знает.'],['par','Азирет? Этот крысёныш за копейку всех сдаст.'],['me','Вот и спросим.']]),
   tick:(c,dt)=>{C2.monT-=dt;if(C2.monT<=0){C2.monT=1.1;c2snd.mon();H.g.userData.ln.scale.y=4;setTimeout(()=>{H.g.userData.ln.scale.y=1},120)}},
   cam:(c,dt)=>{const s=c.spk;let tp,lk;if(!s||c.li<1){tp=new T.Vector3(H.x+2.7,H.y+2.3,H.z+2.6);lk=new T.Vector3(H.x-.2,H.y+.6,H.z-.2)}else{tp=new T.Vector3(s.p.x+(s.p.x<H.x?2.6:-2.6),H.y+1.8,s.p.z+(s.p.z<H.z?1.2:-1.2));lk=new T.Vector3(s.p.x,H.y+1.35,s.p.z)}
    c2Cam(c,tp,lk,Math.min(1,dt*2.4))},
@@ -2271,16 +2274,14 @@ function c2AfterBomb(){const st=ST(),r=c2R();if(C2.wreck){c2Unwreck(C2.wreck);C2
  [P,...ents.filter(o=>o.ai==='bud')].forEach(e=>{c2Unpin(e);e.ko=0;e.kt=0;e.hp=e.max;e.p.y=0;e.vy=0});c2Clear();
  let hx=P.p.x,hz=P.p.z,cx=hx,cz=hz,cy=Math.PI/2;if(HOSP){hx=HOSP.door.x;hz=HOSP.door.z;const bx=bc(0),bz=bc(0),dx=hx-bx,dz=hz-bz,l=Math.hypot(dx,dz)||1;cx=hx+dx/l*4.5;cz=hz+dz/l*4.5;cy=Math.atan2(-dz/l,dx/l);hx+=dx/l*1.2;hz+=dz/l*1.2}
  P.p.set(hx,0,hz);P.yaw=Math.atan2(cx-hx,cz-hz);ents.filter(o=>o.ai==='bud').forEach((b,i)=>{b.p.set(hx-1.4+i*2.8,0,hz+.8)});
- CAR.g.visible=true;swapRide();CAR.x=cx;CAR.z=cz;CAR.y=0;CAR.yaw=cy;CAR.spd=0;propHome();propTick();
+ CAR.g.visible=true;if(CAR.body)CAR.body.rotation.set(0,0,0);CAR.st=0;swapRide();CAR.x=cx;CAR.z=cz;CAR.y=0;CAR.yaw=cy;CAR.spd=0;propHome();propTick();
  save();questUp();camYaw=P.yaw+Math.PI;toast('Сели на '+(curRide()==='bmw'?'BMW':'Нексию')+'. Едем на Шанхай — искать Азирета');c2New('az')}
 // ---------- миссия 2: «Кто много знает»
 function c2AzSpawn(){const [x,z]=stFree(bc(1),bc(2),BL/2+2,BL/2+5);const a=c2Ent(AZIR(),'vip',x,z,false);a.yaw=Math.PI;C2.azE=a;C2.crew=[];C2.fight=0;
  for(let i=0;i<4;i++){const [ex,ez]=stFree(x,z,1.4,3.2);const e=c2Ent(npcC(),'npc',ex,ez,true);e.home={x:ex,z:ez,yaw:Math.atan2(x-ex,z-ez)};C2.crew.push(e)}}
 function c2AzTick(dt){const a=C2.azE;if(!a||!ents.includes(a)||a.ko)return;
  if(!C2.fight){if(!P.car&&Math.hypot(P.p.x-a.p.x,P.p.z-a.p.z)<12){C2.fight=1;C2.crew.forEach(e=>{if(ents.includes(e)&&!e.ko){e.ai='enemy';e.crew=1;e.calmT=0}});c2Say(a,'Э, Запад? Пацаны, держите их — я щас!',2.6);a.ai='meat';c2SayB(0,'Азирет! Стоять, сука!',2.2)}return}
- const dx=a.p.x-P.p.x,dz=a.p.z-P.p.z,d=Math.hypot(dx,dz)||1;
- if(a.hurt>0){a.mv=0;return}
- if(d<16){let tx=a.p.x+dx/d*5,tz=a.p.z+dz/d*5;if(Math.abs(tx)>HALF-6||Math.abs(tz)>HALF-6||blocked(tx,tz,.6)){C2.side=C2.side||1;tx=a.p.x-dz/d*5*C2.side;tz=a.p.z+dx/d*5*C2.side;if(blocked(tx,tz,.6))C2.side=-C2.side}moveTo(a,tx,tz,3.5,dt)}else a.mv=0;
+ a.mv=0;turn(a,Math.atan2(P.p.x-a.p.x,P.p.z-a.p.z),dt*.6);
  C2.yell=(C2.yell||0)-dt;if(C2.yell<=0){C2.yell=3.5;c2Say(a,pick(['Отстаньте!','Я ничего не знаю!','Пацаны, ну вы чё?!','Мама!','Я не при делах!']),1.6)}}
 function c2Trunk(){const a=C2.azE;(C2.crew||[]).forEach(rmEnt);c2TrunkScene(a,[['par','Давай, залазь, сука!'],[a,'Пацаны, не надо! Я всё скажу!'],['me','Ноги подогни.']],()=>{C2.azE=null;ST().c2=5;save();questUp();toast('Азирет в багажнике. Садись в машину → карта районов → Лес')})}
 function c2Ctx(){if(!C2||!P||P.car||P.ko||CS)return null;if(ST().c2===7&&ST().c2k&&CUR.id==='karpinka'&&!P.pin&&C2.ph!=='roof'&&Math.hypot(P.p.x-KRP.lx,P.p.z-KRP.lz)<2.8)return{t:'Залезть на крышу',f:c2Climb};const a=C2.azE;if(a&&a.ko&&ents.includes(a)&&a.p.distanceTo(P.p)<2.6)return{t:'В багажник',f:c2Trunk};return null}
@@ -2343,7 +2344,7 @@ function c2Quest(){const st=ST(),n=st.c2|0;if(st.c2end)return '';
  if(n===8){if(CUR.id!=='fuchika')return 'Рыся: едь на Фучику';const k=C2&&C2.tipN|0;return k<3?'Найди Рысю: расспроси местных (метка) — '+k+'/3':'Рыся! Догони его (метка)'}
  if(n===9)return CUR.id==='karpinka'?'Аэропорт: гони к аэропорту (метка на краю района)':'Аэропорт на Карпинке — гоним!';
  return ''}
-function c2Tick(dt){c2Fx(dt);C2MK=null;if(!P||!c2On())return;const st=ST();if(!C2)c2New();c2Mood(dt,st);
+function c2Tick(dt){c2Fx(dt);try{c2BoomQ(dt)}catch(e){c2Err(e)}C2MK=null;if(!P||!c2On())return;const st=ST();if(!C2)c2New();c2Mood(dt,st);
  const n=st.c2|0,free=!CS&&!P.ko&&mode==='walk'&&!party&&!RACE&&!rescue&&!duel&&!ents.some(o=>o.ai==='enemy'&&!o.ko&&o.p.distanceTo(P.p)<25);
  if(n===0){if(CUR.home&&free&&!P.seat&&!(P.car&&P.car.ph!=='in')){C2.w=(C2.w||0)+dt;if(C2.w>.8){C2.w=0;c2Start()}}else C2.w=0;return}
  if(n===1){if(!CUR.home||!CHAI)return;if(P.seat&&P.seat.chai){C2.ph='eat';const t0=C2.eat||0;C2.eat=t0+dt;for(const [tm,w,tx] of C2_EAT)if(t0<tm&&C2.eat>=tm){const e=c2E(w);if(e)c2Say(e,tx,3)}if(C2.eat>=26&&!CS){C2.ph='';C2.eat=0;st.c2=2;save();pyStand();c2Hint()}}else{if(C2.ph==='eat'){C2.ph='';C2.eat=0}C2MK=[CHAI.door.x,CHAI.door.z,4]}return}
@@ -2354,12 +2355,12 @@ function c2Tick(dt){c2Fx(dt);C2MK=null;if(!P||!c2On())return;const st=ST();if(!C
  if(n===7){if(CUR.id!=='karpinka')return;if(C2.ph==='snp'){c2KrpTick(dt);return}if(C2.ph==='roof'||C2.ph==='krp1'||C2.ph==='krp2'||CS)return;const px=P.car?CAR.x:P.p.x,pz=P.car?CAR.z:P.p.z;
   if(!st.c2k){C2MK=[KRP.ix,KRP.iz,4];if(free&&!P.car&&Math.hypot(px-KRP.ix,pz-KRP.iz)<6)c2KrpIntro()}else C2MK=[KRP.lx,KRP.lz,3];return}
  if(n===8){if(CUR.id!=='fuchika'){if(C2.fu){c2Clear();C2.fu=0;C2.ryE=null;C2.ph=''}return}if(C2.fu&&!(C2.tips||[]).some(e=>ents.includes(e))&&C2.tipN<3){C2.fu=0}if(C2.ph==='base'||C2.ph==='morning')return;if(C2.ryE&&!ents.includes(C2.ryE)){C2.ryE=null;C2.ph=''}c2FuSetup();if(!CS)c2FuTick(dt);return}
- if(n===9){if(CUR.id!=='karpinka'){if(C2.airOn){c2Clear();C2.airOn=0}return}if(!C2.airOn&&C2.ph!=='air'){c2Airport();C2.airOn=1}if(CS||C2.ph==='air'||C2.ph==='aim')return;const ax=25,az=HALF-8;C2MK=[ax,az,4];const px=P.car?CAR.x:P.p.x,pz=P.car?CAR.z:P.p.z;if(Math.hypot(px-ax,pz-az)<9&&!P.ko){C2.ph='air';fadeTo(()=>{[...CAR.occ].forEach(e=>{if(e)unCar(e)});CAR.occ=CAR.occ.map(()=>null);driving=false;engine(false);musicOff();setBtns(false);CAR.spd=0;c2AirStart()})}return}
+ if(n===9){if(CUR.id!=='karpinka')return;if(CS||C2.ph==='air'||C2.ph==='aim')return;const ax=25,az=HALF-8;C2MK=[ax,az,4];const px=P.car?CAR.x:P.p.x,pz=P.car?CAR.z:P.p.z;if(Math.hypot(px-ax,pz-az)<9&&!P.ko){C2.ph='air';fadeTo(()=>{[...CAR.occ].forEach(e=>{if(e)unCar(e)});CAR.occ=CAR.occ.map(()=>null);driving=false;engine(false);musicOff();setBtns(false);CAR.spd=0;c2AirStart()})}return}
  if(n===6){if(CUR.hide){if(!P.car)C2MK=[CAR.x,CAR.z,2.6];return}if(!CUR.home||!GYM)return;if(!P.car)C2MK=[GYM.door.x,GYM.door.z,5];if(free&&!P.car&&ALM&&gymIn(P.p.x,P.p.z))c2Almaz();return}}
 
 // ================= ГЛАВА 2 · часть 2 =================
 const EBAL2=()=>{const c=EBAL_C();c.label=true;return c};
-const KRP={mx:124,mz:-14,rx:114.6,ry:15,rz:-47.6,lx:117,lz:-50,ix:124,iz:-60};
+const KRP={mx:124,mz:8,rx:114.6,ry:15,rz:-46.45,lx:117,lz:-50,ix:124,iz:-60};
 let SNP=null;
 function c2Bomb(x,y,z){const g=new T.Group();g.add(new T.Mesh(new T.BoxGeometry(.5,.22,.32),M(0x5a4a2a)));for(let i=0;i<3;i++){const c=new T.Mesh(new T.CylinderGeometry(.06,.06,.5,8),M(0xb0402a));c.rotation.z=Math.PI/2;c.position.set(0,.13,-.1+i*.1);g.add(c)}
  const tm=new T.Mesh(new T.BoxGeometry(.18,.08,.12),M(0x111111));tm.position.set(0,.27,0);g.add(tm);const led=new T.Mesh(new T.SphereGeometry(.04,8,6),new T.MeshBasicMaterial({color:0xff1010}));led.position.set(.05,.33,0);g.add(led);g.userData.led=led;g.position.set(x,y,z);return g}
@@ -2393,31 +2394,31 @@ function snpFire(){if(!SNP||SNP.cd>0||CS)return;SNP.cd=SNP.mode==='sniper'?1.3:.
  const end=o.clone().addScaledVector(d,best?bt:120),st=snpEye().addScaledVector(snpDir(),.8);const tr=new T.Mesh(new T.CylinderGeometry(.012,.012,1,4),new T.MeshBasicMaterial({color:0xffe8a0,transparent:true,opacity:.8}));tr.position.copy(st).add(end).multiplyScalar(.5);tr.scale.y=st.distanceTo(end);tr.lookAt(end);tr.rotateX(Math.PI/2);scene.add(tr);C2FX.push({m:tr,k:'ball',t:0,life:.12,s:0});
  if(best)SNP.onHit(best,head,d.clone().setY(0).normalize());if(SNP&&SNP.mode==='sniper')setTimeout(()=>{if(SNP)tone('square',300,200,.06,.15)},700)}
 // ---------- машина Рыси (без тонировки, Рыся за рулём)
-function c2RyCar(x,z,yaw){let g=null;try{g=CAR.g.clone(true);g.traverse(o=>{if(!o.isMesh)return;const f=q=>{const mn=(o.userData.mn||'')+(q.name||'');q=q.clone();if(/glass|window|tint|wind/i.test(mn)&&!/red|orange/i.test(mn)){q.transparent=true;q.opacity=.12;q.depthWrite=false}return q};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)})}catch(err){g=new T.Group();const b=new T.Mesh(new T.BoxGeometry(1.8,.8,4.4),M(0x333842));b.position.y=.6;g.add(b);const t=new T.Mesh(new T.BoxGeometry(1.6,.5,2.2),new T.MeshLambertMaterial({color:0x9fc3dd,transparent:true,opacity:.3}));t.position.set(0,1.25,-.2);g.add(t)}
+function c2RyCar(x,z,yaw){let g=null;try{const src=(PROP&&MODELS.nexia&&MODELS.bmw&&curRide()!=='nexia')?PROP.g:CAR.g;g=src.clone(true);g.traverse(o=>{o.visible=o.visible||o===g});g.traverse(o=>{if(!o.isMesh)return;const f=q=>{const mn=(o.userData.mn||'')+(q.name||'');q=q.clone();if(/glass|window|tint|wind/i.test(mn)&&!/red|orange/i.test(mn)){q.transparent=true;q.opacity=.12;q.depthWrite=false}return q};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)})}catch(err){g=new T.Group();const b=new T.Mesh(new T.BoxGeometry(1.8,.8,4.4),M(0x333842));b.position.y=.6;g.add(b);const t=new T.Mesh(new T.BoxGeometry(1.6,.5,2.2),new T.MeshLambertMaterial({color:0x9fc3dd,transparent:true,opacity:.3}));t.position.set(0,1.25,-.2);g.add(t)}
  g.visible=true;g.position.set(x,0,z);g.rotation.set(0,yaw,0);c2Set(g);return g}
 function c2InCar(e,g){const y=g.rotation.y,lx=.36,lz=.1;e.pin=e.pin||new T.Vector3();e.pin.set(g.position.x+lx*Math.cos(y)+lz*Math.sin(y),.5-e.m.hipY,g.position.z-lx*Math.sin(y)+lz*Math.cos(y));e.p.copy(e.pin);e.yaw=y;e.sitB=1}
 // ---------- миссия 4: «Стрелка на Карпинке»
 const C2_AL=['Бека','Нурик','Санжар','Эрлан'];
-function c2Allies(n){const L=[];for(let i=0;i<n;i++){const c=npcC();c.name=C2_AL[i%4];c.label=true;c.col='#7ec8ff';c.hp=Math.round(c.hp*2.2);const e=c2Ent(c,'vipx',0,0,true);e.hp=e.max=c.hp;L.push(e)}return L}
+function c2Allies(n){const L=[];for(let i=0;i<n;i++){const c=npcC();c.name='';c.label=false;c.hp=Math.round(c.hp*2.2);const e=c2Ent(c,'vipx',0,0,true);e.hp=e.max=c.hp;L.push(e)}return L}
 function c2KrpIntro(){C2.ph='krp1';const par=c2E('par'),wnd=c2E('wnd'),x=KRP.ix,z=KRP.iz;C2.al=c2Allies(4);
  c2Pin(P,x,0,z,0);if(par)c2Pin(par,x-1.3,0,z+.9,-2.4);if(wnd)c2Pin(wnd,x+1.3,0,z+.9,2.4);C2.al.forEach((e,i)=>c2Pin(e,x-2.4+i*1.6,0,z-2.6,0));
- cutscene({title:'Карпинка · стрелка',nocast:1,slow:1.3,lines:c2L([['par','Место открытое. Если начнётся — перестреляют как в тире.'],['wnd','Я наших подтянул — Бека, Нурик, Санжар, Эрлан. Все тут.'],['par','У Ебалая тоже толпа будет, отвечаю.'],['wnd','Кто-то должен залезть наверх.'],['me','Я пойду. Винтовка у меня.'],['par','Как начнётся — работай. Мы на тебя рассчитываем.']]),
+ cutscene({title:'Карпинка · стрелка',nocast:1,slow:1.3,lines:c2L([['par','Место открытое. Если начнётся — перестреляют как в тире.'],['wnd','Я наших пацанов заранее подтянул — все тут, на подхвате.'],['par','У Ебалая тоже толпа будет, отвечаю.'],['wnd','Кто-то должен залезть наверх.'],['me','Я пойду. Винтовка у меня.'],['par','Как начнётся — работай. Мы на тебя рассчитываем.']]),
   cam:(c,dt)=>{const s=c.spk||P;c2Cam(c,new T.Vector3(x+3.2,1.8,z+3.6),new T.Vector3(s.p.x,1.45,s.p.z),Math.min(1,dt*2))},
   done:()=>{[P,par,wnd].forEach(c2Unpin);C2.al.forEach(rmEnt);C2.al=null;ST().c2k=1;save();questUp();C2.ph='';toast('Лестница сбоку здания — «Залезть на крышу»')}})}
 function c2Climb(){fadeTo(()=>{C2.ph='roof';const par=c2E('par'),wnd=c2E('wnd'),X=KRP.mx,Z=KRP.mz;
- c2Pin(P,KRP.rx,KRP.ry,KRP.rz,0);P.kneel=1;P.rifleA=1;c2Gun(P,'rifle');
+ c2Pin(P,KRP.rx,KRP.ry,KRP.rz,.3);P.kneel=0;P.rifleA=1;c2Gun(P,'rifle');
  const al=c2Allies(4);C2.al=[par,wnd,...al].filter(Boolean);C2.al.forEach((e,i)=>c2Pin(e,X-4.2+i*1.7,0,Z-3.2-(i%2)*.8,0));
  const eb=c2Ent(EBAL2(),'vipx',X,Z+4,false);ebalDress(eb);c2Pin(eb,X,0,Z+4,Math.PI);eb.inv=1;C2.eb=eb;C2.foes=[eb];
  for(let i=0;i<8;i++){const e=c2Ent(npcC(),'vipx',X,Z,true);c2Pin(e,X-4.4+i*1.25,0,Z+5.2+(i%2)*.9,Math.PI);C2.foes.push(e)}
  const rc=c2RyCar(X+3.6,Z+13,0);const ry=c2Ent(RYSYA(),'vipx',X+3.6,Z+13,false);c2InCar(ry,rc);C2.ry=ry;C2.rc=rc;
  c2KrpTalk()})}
 function c2KrpTalk(){const eb=C2.eb,X=KRP.mx,Z=KRP.mz,rc=C2.rc;let bub=0;
- cutscene({title:'Стрелка',nocast:1,lead:5,slow:1.2,lines:c2L([['me','(про себя) Отсюда не слышно, о чём базарят…'],['me','(про себя) …'],['me','А хули тут делает Рыся?!']]),
+ cutscene({title:'Стрелка',nocast:1,lead:5,slow:1.2,lines:c2L([['me','Бля, отсюда нихуя не слышно, о чём базарят…'],['me','А хули тут делает Рыся?!']]),
   tick:(c,dt)=>{bub-=dt;if(bub<=0){bub=1.4;const w=pick([...C2.al,eb,eb,C2.foes[1]]);if(w)c2Say(w,'…',1.2)}},
-  cam:(c,dt)=>{let tp,lk,k;if(c.li<0){k='roof';const d=new T.Vector3(X-KRP.rx,0,Z-KRP.rz).normalize();tp=new T.Vector3(KRP.rx-d.x*2.2+d.z*.9,KRP.ry+1.7,KRP.rz-d.z*2.2-d.x*.9);lk=new T.Vector3(X,1,Z)}else if(c.li===0){k='grp';tp=new T.Vector3(X-6.5,2,Z+.5);lk=new T.Vector3(X,1.3,Z+1)}else if(c.li===1){k='grp2';tp=new T.Vector3(X+6.5,2.2,Z-1);lk=new T.Vector3(X,1.3,Z+2)}else{k='car';tp=new T.Vector3(rc.position.x-2.6,1.5,rc.position.z+5);lk=new T.Vector3(C2.ry.p.x,1.1,C2.ry.p.z)}c2Shot(c,k);c2Cam(c,tp,lk,Math.min(1,dt*(k==='car'?1.2:2)))},
+  cam:(c,dt)=>{let tp,lk,k;if(c.li<0){k='roof';const d=new T.Vector3(X-KRP.rx,0,Z-KRP.rz).normalize();tp=new T.Vector3(KRP.rx-d.x*2.2+d.z*.9,KRP.ry+1.7,KRP.rz-d.z*2.2-d.x*.9);lk=new T.Vector3(X,1,Z)}else if(c.li===0&&c.lt>1.6){k='grp';tp=new T.Vector3(X-6.5,2,Z+.5);lk=new T.Vector3(X,1.3,Z+1)}else if(c.li===0){k='grp2';tp=new T.Vector3(X+6.5,2.2,Z-1);lk=new T.Vector3(X,1.3,Z+2)}else{k='car';tp=new T.Vector3(rc.position.x-2.6,1.5,rc.position.z+5);lk=new T.Vector3(C2.ry.p.x,1.1,C2.ry.p.z)}c2Shot(c,k);c2Cam(c,tp,lk,Math.min(1,dt*(k==='car'?1.2:2)))},
   done:c2KrpFight})}
 function c2KrpFight(){C2.ph='snp';C2.ft=0;C2.al.forEach(e=>{c2Unpin(e);if(e.ai==='bud')e.c2ai='bud';e.ai='ally'});C2.foes.forEach(e=>{c2Unpin(e);e.ai='enemy';e.calmT=0});
- aimOn({mode:'sniper',zf:14,yaw:Math.atan2(KRP.mx-P.p.x,KRP.mz-P.p.z),pit:.32,tg:()=>C2.foes,onHit:(e,h,d)=>{if(e.inv){e.hurt=.35;e.kb=d.clone().multiplyScalar(3);snd.hit(1);return}hit(P,e,d,9999);SNP.kills++;smoke(e.p.x,1.2,e.p.z,1,0,0,false)},tick:dt=>{const down=C2.foes.filter(e=>e!==C2.eb&&(e.ko||!ents.includes(e))).length;$('#snpinfo').textContent='Сняли: '+SNP.kills+' · их лежат: '+down+'/8'}});
+ aimOn({mode:'sniper',zf:12,yaw:Math.atan2(KRP.mx-P.p.x,KRP.mz-P.p.z),pit:.27,tg:()=>C2.foes,onHit:(e,h,d)=>{if(e.inv){e.hurt=.35;e.kb=d.clone().multiplyScalar(3);snd.hit(1);return}hit(P,e,d,9999);SNP.kills++;smoke(e.p.x,1.2,e.p.z,1,0,0,false)},tick:dt=>{const down=C2.foes.filter(e=>e!==C2.eb&&(e.ko||!ents.includes(e))).length;$('#snpinfo').textContent='Сняли: '+SNP.kills+' · их лежат: '+down+'/8'}});
  questUp();toast('Тяни экран где угодно — целиться. Синяя кнопка — прицел, красная — огонь');c2Say(c2E('par'),'Началось! Работай, брат!',2.5)}
 function c2KrpTick(dt){if(C2.ph!=='snp'||CS)return;C2.ft+=dt;const down=C2.foes.filter(e=>e!==C2.eb&&(e.ko||!ents.includes(e))).length;if((SNP&&SNP.kills>=6)||down>=8||C2.ft>75)c2KrpShot()}
 function c2KrpShot(){C2.ph='krp2';snpOff();const wnd=c2E('wnd'),par=c2E('par'),eb=C2.eb,ry=C2.ry,rc=C2.rc;C2.shot=0;C2.go=0;eb.ai='vipx';
@@ -2433,7 +2434,7 @@ function c2KrpAfter(){const st=ST(),r=c2R(),par=c2E('par'),wnd=c2E('wnd');C2.foe
  [P,par].forEach(e=>{if(!e)return;c2Unpin(e);e.p.y=0;if(e.c2ai){e.ai=e.c2ai;delete e.c2ai}});if(par&&par!==P&&par.ai!=='bud')par.ai='bud';
  const X=KRP.mx,Z=KRP.mz;c2Pin(P,X-.6,0,Z-6,.5);c2Pin(par,X+.9,0,Z-5.2,-2.4);if(wnd&&wnd!==P)rmEnt(wnd);
  if(C2.rc){scene.remove(C2.rc);C2.rc=null}const gen=BY[r.wnd].gen||BY[r.wnd].name;
- cutscene({title:'Карпинка · вечер',nocast:1,lines:c2L([['par',gen+' увезли. Жить будет. Воевать — нет.'],['me','Двое нас осталось, брат.'],['par','Двое — тоже братва.'],['me','Я видел Рысю. Это он Ебалая увёз.'],['par','Значит, Рыся знает, куда тот дёрнется. Едем на Фучику.']]),
+ cutscene({title:'Карпинка · вечер',nocast:1,lines:c2L([['par',gen+' увезли. Жить будет. Воевать — нет.'],['me','Двое нас осталось, брат.'],['par','Да хоть бля нас ноль будет — выебем их в рот.'],['me','Я видел Рысю. Это он Ебалая увёз.'],['par','Значит, Рыся знает, куда тот дёрнется. Едем на Фучику.']]),
   cam:(c,dt)=>{const s=c.spk||P;c2Cam(c,new T.Vector3(X+3,1.75,Z-3.2),new T.Vector3(s.p.x,1.45,s.p.z),Math.min(1,dt*2))},
   done:()=>{[P,par].forEach(c2Unpin);st.c2out=[r.coma,r.wnd];st.c2=8;st.c2k=0;save();c2Clear();C2.ph='';questUp();toast('Едем на Фучику — искать Рысю')}})}
 // ---------- миссия 5: «Рыся»
@@ -2441,10 +2442,10 @@ const C2_TIPS=['Рыся? Видел, к гаражам побежал…','Ту
 function c2FuSetup(){if(C2.fu)return;C2.fu=1;C2.tips=[];C2.tipN=C2.tipN|0;for(let i=0;i<3;i++){const [x,z]=stFree(bc([1,3,2][i]),bc([1,2,3][i]),BL/2+2,BL/2+4);const c=npcC();c.name='Местный';c.label=true;const e=c2Ent(c,'vip',x,z,true);C2.tips.push(e)}}
 function c2FuTick(dt){if(C2.ph==='ryrun'){c2RyRun(dt);return}
  const t=C2.tips[C2.tipN];if(!t){if(!C2.ryE){const [x,z]=stFree(bc(2),bc(1),BL/2+2,BL/2+5);const r=c2Ent(RYSYA(),'vip',x,z,false);C2.ryE=r;C2.ph='ry0'}const r=C2.ryE;C2MK=[r.p.x,r.p.z,2.6];
-  if(C2.ph==='ry0'&&!P.car&&Math.hypot(P.p.x-r.p.x,P.p.z-r.p.z)<10){C2.ph='ryrun';r.ai='meat';r.hp=r.max=110;c2Say(r,'Пацаны… я не при делах! Не подходите!',2.4)}return}
+  if(C2.ph==='ry0'&&!P.car&&Math.hypot(P.p.x-r.p.x,P.p.z-r.p.z)<10){C2.ph='ryrun';r.ai='meat';r.hp=r.max=110;c2Say(r,'Пацаны… я не при делах! Не бейте!',2.4)}return}
  if(!ents.includes(t))return;C2MK=[t.p.x,t.p.z,2.6];if(!P.car&&Math.hypot(P.p.x-t.p.x,P.p.z-t.p.z)<3){c2Say(t,C2_TIPS[C2.tipN],3.4);C2.tipN++;questUp()}}
 function c2RyRun(dt){const r=C2.ryE;if(!r||!ents.includes(r))return;C2MK=[r.p.x,r.p.z,r.ko?1.4:2.6];if(r.ko){if(!CS&&!C2.bs){C2.bs=1;C2.ph='base';c2TrunkScene(r,[['par','В багажник его.'],[r,'Пацаны, ну мы же друзья!'],['me','Были друзья.']],()=>{C2.ryE=null;fadeTo(c2Base)})}return}if(r.hurt>0){r.mv=0;return}
- const dx=r.p.x-P.p.x,dz=r.p.z-P.p.z,d=Math.hypot(dx,dz)||1;if(d<18){let tx=r.p.x+dx/d*5,tz=r.p.z+dz/d*5;if(Math.abs(tx)>HALF-6||Math.abs(tz)>HALF-6||blocked(tx,tz,.6)){C2.side=C2.side||1;tx=r.p.x-dz/d*5*C2.side;tz=r.p.z+dx/d*5*C2.side;if(blocked(tx,tz,.6))C2.side=-C2.side}moveTo(r,tx,tz,3.9,dt)}else r.mv=0;
+ r.mv=0;turn(r,Math.atan2(P.p.x-r.p.x,P.p.z-r.p.z),dt*.6);
  C2.yell=(C2.yell||0)-dt;if(C2.yell<=0){C2.yell=3.2;c2Say(r,pick(['Отвалите!','Я ничего не знаю!','Пацаны, ну мы же друзья!','А-а-а!']),1.6)}}
 function c2Saw(){const g=new T.Group(),o=M(0xe0661a),bk=M(0x1b1b1d),mt=new T.MeshPhongMaterial({color:0xa8adb3,shininess:70});
  const b=new T.Mesh(new T.BoxGeometry(.2,.22,.36),o);g.add(b);const h=new T.Mesh(new T.TorusGeometry(.09,.018,6,12,Math.PI),bk);h.position.set(0,.14,-.02);h.rotation.y=Math.PI/2;g.add(h);
@@ -2477,13 +2478,13 @@ function c2Morning(){const st=ST(),par=c2E('par');[P,par].forEach(e=>{if(e)e.m.r
   done:()=>c2Blood(3200,()=>{[P,par].forEach(e=>{if(e)e.m.root.visible=true});st.c2=9;save();c2Clear();C2.fu=0;C2.ryE=null;C2.ph='';questUp();toast('Ебалай в аэропорту на Карпинке. Гоним!')})})}
 
 // ---------- миссия 6: «Аэропорт»
-function c2AirStart(){C2.ph='air';if(!C2.airOn){c2Airport();C2.airOn=1}c2InsertSets();const par=c2E('par'),x=AIR.x,z=AIR.z;
+function c2AirStart(){C2.ph='air';if(!AIRP)c2Airport();c2InsertSets();const par=c2E('par'),x=AIR.x,z=AIR.z;
  const eb=c2Ent(EBAL2(),'vipx',x+1.5,z-8,false);ebalDress(eb);c2Pin(eb,x+1.5,0,z-8.2,0);eb.aimG=1;c2Remote(eb);C2.eb=eb;
  c2Pin(P,x+1.5,0,z+3.6,Math.PI);P.aimG=1;c2Gun(P,'pistol');if(par)c2Pin(par,x-.4,0,z+4.4,Math.PI-.25);
  const I=C2.ins,X=x,Z=z;
  cutscene({title:'Аэропорт · Карпинка',nocast:1,slow:1.75,lines:c2L([[eb,'Стоять! Ещё шаг — и всё.'],['me','Пульт убрал.'],[eb,'Знаешь, что это? Пятак, где отлёживается '+BY[c2R().wnd].name+'. И больница, где лежит '+BY[c2R().coma].name+'.'],[eb,'Под каждым — подарок.'],[eb,'Выбирай. Отпустишь — улечу, и все живы. Выстрелишь — палец сам нажмёт.']]),
   tick:(c,dt)=>{const b=(Math.floor(c.t*3)%2)?1:0;I.b1.userData.led.visible=I.b2.userData.led.visible=!!b},
-  cam:(c,dt)=>{let tp,lk,k;if(c.li===2){k='i1';tp=new T.Vector3(I.H.x+2.2,I.H.y+.9,I.H.z+1.4);lk=new T.Vector3(I.H.x+.5,I.H.y+.35,I.H.z)}else if(c.li===3){k='i2';tp=new T.Vector3(I.p2.x+1.6,I.p2.y+1.3,I.p2.z+2.1);lk=new T.Vector3(I.p2.x+.3,I.p2.y+.45,I.p2.z+.3)}else if(c.spk===eb||c.li<0){k='e';tp=new T.Vector3(X+.2,1.7,Z-3.6);lk=new T.Vector3(X+1.5,1.55,Z-8.2)}else{k='p';tp=new T.Vector3(X+3.4,1.8,Z+6.6);lk=new T.Vector3(X+.8,1.5,Z+2.8)}c2Shot(c,k);c2Cam(c,tp,lk,Math.min(1,dt*2.5))},
+  cam:(c,dt)=>{let tp,lk,k;if(c.li===2){k='i1';tp=new T.Vector3(I.H.x+2.5,I.H.y+1.9,I.H.z-.3);lk=new T.Vector3(I.H.x+.2,I.H.y+.45,I.H.z)}else if(c.li===3){k='i2';tp=new T.Vector3(I.p2.x+.3,I.p2.y+1.9,I.p2.z+2.6);lk=new T.Vector3(I.p2.x,I.p2.y+.5,I.p2.z+.2)}else if(c.spk===eb||c.li<0){k='e';tp=new T.Vector3(X+.2,1.7,Z-3.6);lk=new T.Vector3(X+1.5,1.55,Z-8.2)}else{k='p';tp=new T.Vector3(X+3.4,1.8,Z+6.6);lk=new T.Vector3(X+.8,1.5,Z+2.8)}c2Shot(c,k);c2Cam(c,tp,lk,Math.min(1,dt*2.5))},
   done:c2Choice})}
 function c2Choice(){const eb=C2.eb,x=AIR.x,z=AIR.z,par=c2E('par');C2.choice=1;C2.chosen=null;C2.amL=0;c2ChoiceUI(1);const sk=$('#csSkip');
  cutscene({title:'',nocast:1,lines:[],hold:999,lead:.1,
@@ -2491,27 +2492,24 @@ function c2Choice(){const eb=C2.eb,x=AIR.x,z=AIR.z,par=c2E('par');C2.choice=1;C2
    if(par&&par!==P&&c.t>=10){if(!C2.amL){C2.amL=1;par.pin=null;par.ai='vipx'}if(par.m.root.visible){moveTo(par,x+30,z-6,3.2,dt);if(Math.hypot(par.p.x-x,par.p.z-z)>22)par.m.root.visible=false}}
    if(!C2.chosen&&left<=0)C2.chosen='time';if(C2.chosen){c.o.hold=0}},
   cam:(c,dt)=>{const q=Math.sin(c.t*.4)*.3;c2Cam(c,new T.Vector3(x+2.9+q*.4,2.05,z+6.6),new T.Vector3(x+1.5,1.45,z-8.2),Math.min(1,dt*2))},
-  done:()=>{if(sk)sk.style.visibility='';c2ChoiceUI(0);C2.choice=0;const k=C2.chosen||'free';C2.chosen=null;({shoot:c2AimShoot,free:c2EndFree,time:c2EndTime,dist:c2EndDist})[k]()}})}
+  done:()=>{if(sk)sk.style.visibility='';c2ChoiceUI(0);C2.choice=0;const k=C2.chosen||'free';C2.chosen=null;({shoot:c2AimShoot,free:()=>c2EndAway('betray'),time:()=>c2EndAway('lose'),dist:c2EndDist})[k]()}})}
 function c2ParBack(){const par=c2E('par');if(!par||par===P)return par;par.m.root.visible=true;c2Pin(par,AIR.x-.4,0,AIR.z+4.4,Math.PI-.25);return par}
 function c2AimShoot(){const eb=C2.eb;C2.ph='aim';
  aimOn({mode:'pistol',zf:30,yaw:Math.atan2(eb.p.x-P.p.x,eb.p.z-P.p.z),pit:.02,info:'Целься в Ебалая и жми ОГОНЬ',tg:()=>[eb],onHit:(e,h)=>{snpOff();c2EndShoot()}})}
 function c2EndShoot(){const eb=C2.eb,x=AIR.x,z=AIR.z,I=C2.ins;C2.ev=0;const par=c2ParBack();
  eb.ko=1;eb.kt=0;eb.aimG=0;TS=.3;setTimeout(()=>{TS=1},1400);
- cutscene({title:'',nocast:1,lead:.2,lines:c2L([['par','Что мы наделали…']]),
+ cutscene({title:'',nocast:1,lead:.2,hold:8,lines:c2L([['par','Что мы наделали…']]),
   tick:(c,dt)=>{if(!C2.ev&&c.t>.35){C2.ev=1;tone('square',1200,1200,.08,.2)}if(C2.ev===1&&c.t>1.6){C2.ev=2;c2BoomIns();C2.cut=c.t}},
-  cam:(c,dt)=>{let v,k;if(C2.ev<2){k='a';v={tp:new T.Vector3(x+.3,1.4,z-4.5),lk:new T.Vector3(x+1.5,.4,z-8.2)}}else if(c.t-C2.cut<1){k='b';v={tp:new T.Vector3(I.H.x+2.4,I.H.y+2,I.H.z+2.4),lk:new T.Vector3(I.H.x,I.H.y+.6,I.H.z)}}else if(c.t-C2.cut<2.2){k='c';v={tp:new T.Vector3(I.p2.x+2.4,I.p2.y+2,I.p2.z+2.4),lk:new T.Vector3(I.p2.x,I.p2.y+.5,I.p2.z)}}else{k='d';v={tp:new T.Vector3(par.p.x+1.6,1.7,par.p.z-1.8),lk:new T.Vector3(par.p.x,1.5,par.p.z)}}const sh=c2Shake();v.tp.x+=(Math.random()-.5)*sh;c2Shot(c,k);c2Cam(c,v.tp,v.lk,Math.min(1,dt*3))},
-  done:()=>c2EndOv('price','Цена победы','Ебалай мёртв. Но '+BY[c2R().coma].name+' и '+BY[c2R().wnd].name+' не дождались.')})}
-function c2EndFree(){const eb=C2.eb,x=AIR.x,z=AIR.z;C2.ev=0;c2ParBack();
- cutscene({title:'',nocast:1,lead:6,lines:c2L([['me','Ещё встретимся.']]),
-  tick:(c,dt)=>{if(c.t<2.5){eb.pin=null;moveTo(eb,x+1.5,z-11.5,2.5,dt);eb.p.y=Math.min(2.9,Math.max(0,(z-8.2-eb.p.z)*.9))}else if(ents.includes(eb))rmEnt(eb);c2Fly(c,dt,2.6);if(c.t>2.6&&!C2.ev){C2.ev=1;noise('lowpass',800,300,5,.5,.7)}},
-  cam:(c,dt)=>{const p=C2.plane;c2Cam(c,new T.Vector3(x-8,2.4,z+7),new T.Vector3(p.position.x,p.position.y+3,p.position.z),Math.min(1,dt*3))},
-  done:()=>c2Epi('alive')})}
-function c2EndTime(){const eb=C2.eb,x=AIR.x,z=AIR.z;C2.ev=0;c2ParBack();
- cutscene({title:'',nocast:1,lead:.5,lines:[],hold:12,
-  tick:(c,dt)=>{if(c.t<2.5){eb.pin=null;moveTo(eb,x+1.5,z-11.5,2.5,dt);eb.p.y=Math.min(2.9,Math.max(0,(z-8.2-eb.p.z)*.9))}else if(ents.includes(eb))rmEnt(eb);c2Fly(c,dt,2.6);if(c.t>2.6&&!C2.ev){C2.ev=1;noise('lowpass',800,300,5,.5,.7)}if(c.t>9&&C2.ev===1){C2.ev=2;c2BoomIns();C2.cut=c.t}},
-  cam:(c,dt)=>{const p=C2.plane,I=C2.ins;let v,k;if(C2.ev<2){k='a';v={tp:new T.Vector3(x-8,2.4,z+7),lk:new T.Vector3(p.position.x,p.position.y+3,p.position.z)}}else if(c.t-C2.cut<1.1){k='b';v={tp:new T.Vector3(I.H.x+2.4,I.H.y+2,I.H.z+2.4),lk:new T.Vector3(I.H.x,I.H.y+.6,I.H.z)}}else{k='c';v={tp:new T.Vector3(I.p2.x+2.4,I.p2.y+2,I.p2.z+2.4),lk:new T.Vector3(I.p2.x,I.p2.y+.5,I.p2.z)}}c2Shot(c,k);c2Cam(c,v.tp,v.lk,Math.min(1,dt*3))},
-  done:()=>c2EndOv('lose','Проигрыш',BY[c2R().coma].name+' и '+BY[c2R().wnd].name+' погибли. Ебалай улетел.')})}
-function c2EndDist(){const eb=C2.eb,par=c2E('par'),x=AIR.x,z=AIR.z,pl=C2.plane;C2.ev=0;let rk=null;const rx=x+34,rz=z-14;
+  cam:(c,dt)=>{let v,k;if(C2.ev<2){k='a';v={tp:new T.Vector3(x+.3,1.4,z-4.5),lk:new T.Vector3(x+1.5,.4,z-8.2)}}else if(c.t-C2.cut<2.2){k='b';v={tp:new T.Vector3(I.H.x+2.5,I.H.y+1.9,I.H.z-.3),lk:new T.Vector3(I.H.x+.2,I.H.y+.45,I.H.z)}}else if(c.t-C2.cut<5){k='c';v={tp:new T.Vector3(I.p2.x+.3,I.p2.y+1.9,I.p2.z+2.6),lk:new T.Vector3(I.p2.x,I.p2.y+.5,I.p2.z+.2)}}else{k='d';v={tp:new T.Vector3(par.p.x+1.6,1.7,par.p.z-1.8),lk:new T.Vector3(par.p.x,1.5,par.p.z)}}const sh=c2Shake();v.tp.x+=(Math.random()-.5)*sh;c2Shot(c,k);c2Cam(c,v.tp,v.lk,Math.min(1,dt*3))},
+  done:()=>c2EndOv('price','Цена победы','Ебалай убит. Но братва полегла.')})}
+function c2EndAway(k){const eb=C2.eb,x=AIR.x,z=AIR.z;C2.ev=0;C2.ft0=null;c2ParBack();const free=k==='betray';
+ cutscene({title:'',nocast:1,lead:free?.4:.5,lines:free?c2L([['me','Вали. Ещё встретимся.'],[eb,'Обязательно.']]):[],hold:free?20:17,
+  tick:(c,dt)=>{const t0=free?(c.li>=1?c.t:1e9):0;if(free&&c.li>=1&&C2.ft0==null)C2.ft0=c.t;const u=free?(C2.ft0==null?-1:c.t-C2.ft0):c.t;
+   if(u>=0&&u<2.5){eb.pin=null;moveTo(eb,x+1.5,z-11.5,2.5,dt);eb.p.y=Math.min(2.9,Math.max(0,(z-8.2-eb.p.z)*.9))}else if(u>=2.5&&ents.includes(eb))rmEnt(eb);
+   if(u>=0)c2Fly({t:u},dt,2.6);if(u>2.6&&!C2.ev){C2.ev=1;noise('lowpass',800,300,5,.5,.7)}if(u>9&&C2.ev===1){C2.ev=2;tone('square',1200,1200,.08,.2);setTimeout(c2BoomIns,350);C2.cut=c.t+.35}},
+  cam:(c,dt)=>{const p=AIRPL,I=C2.ins;let v,kk;if(C2.ev<2||c.t<C2.cut){kk='a';v={tp:new T.Vector3(x-8,2.4,z+7),lk:new T.Vector3(p.position.x,p.position.y+3,p.position.z)}}else if(c.t-C2.cut<2.2){kk='b';v={tp:new T.Vector3(I.H.x+2.5,I.H.y+1.9,I.H.z-.3),lk:new T.Vector3(I.H.x+.2,I.H.y+.45,I.H.z)}}else{kk='c';v={tp:new T.Vector3(I.p2.x+.3,I.p2.y+1.9,I.p2.z+2.6),lk:new T.Vector3(I.p2.x,I.p2.y+.5,I.p2.z+.2)}}c2Shot(c,kk);c2Cam(c,v.tp,v.lk,Math.min(1,dt*3))},
+  done:()=>free?c2EndOv('betray','Наебал','Пацаны поверили. Ебалай улетел — и всё равно нажал кнопку.'):c2EndOv('lose','Проигрыш','Ебалай улетел. '+BY[c2R().coma].name+' и '+BY[c2R().wnd].name+' — нет.')})}
+function c2EndDist(){const eb=C2.eb,par=c2E('par'),x=AIR.x,z=AIR.z,pl=AIRPL;C2.ev=0;let rk=null;const rx=x+34,rz=z-14;
  if(par&&par!==P){par.m.root.visible=true;c2Pin(par,rx,2.6,rz,-Math.PI/2);const tube=new T.Mesh(new T.CylinderGeometry(.08,.08,1.1,8),M(0x3d4a2a));tube.position.set(0,-par.m.faL-.1,.15);par.m.arms[1].el.add(tube);par.c2tool=tube;par.aimG=1}
  cutscene({title:'',nocast:1,lead:.3,lines:[],hold:4.2,
   tick:(c,dt)=>{if(c.t>.8&&!C2.ev){C2.ev=1;c2snd.rpg();rk=new T.Mesh(new T.ConeGeometry(.1,.5,6),M(0x555));rk.rotation.z=Math.PI/2;rk.position.set(rx-.5,3.2,rz);scene.add(rk)}
@@ -2529,20 +2527,20 @@ function c2DistWin(){const eb=C2.eb,par=c2E('par'),x=AIR.x,z=AIR.z;eb.ko=1;eb.kt
   cam:(c,dt)=>{let v,k;if(c.li<0){k='a';v={tp:new T.Vector3(x+.3,1.4,z-4.5),lk:new T.Vector3(x+1.5,.4,z-8.2)}}else{k='b';v={tp:new T.Vector3(x+4.6,1.8,z-5.6),lk:new T.Vector3(x+2.6,1.4,z-9.4)}}c2Shot(c,k);c2Cam(c,v.tp,v.lk,Math.min(1,dt*3))},
   done:()=>c2Epi('best')})}
 function c2DistFail(){const eb=C2.eb;eb.yaw=0;c2ParBack();C2.ev=0;
- cutscene({title:'',nocast:1,lead:.3,lines:c2L([[eb,'Ну всё. Сами выбрали.']]),
+ cutscene({title:'',nocast:1,lead:.3,hold:7,lines:c2L([[eb,'Ну всё. Сами выбрали.']]),
   tick:(c,dt)=>{if(c.li>=0&&!C2.ev&&c.lt<.6){C2.ev=1;tone('square',1200,1200,.08,.2);setTimeout(c2BoomIns,300)}},
   cam:(c,dt)=>{c2Cam(c,new T.Vector3(AIR.x+.2,1.7,AIR.z-3.6),new T.Vector3(AIR.x+1.5,1.55,AIR.z-8.2),Math.min(1,dt*3))},
-  done:()=>c2EndOv('price','Цена победы','Самолёт взорван, но Ебалай успел нажать.')})}
-const AIR={x:0,z:HALF+70};
+  done:()=>c2EndOv('price','Цена победы','Самолёт сгорел, Ебалай успел нажать. Братва полегла.')})}
+var AIR={x:0,z:HALF+70},AIRP=null,AIRPL=null;
 function c2Airport(){const g=new T.Group(),x=AIR.x,z=AIR.z;const rw=new T.Mesh(new T.PlaneGeometry(260,26),M(0x2d2d31));rw.rotation.x=-Math.PI/2;rw.position.set(x,.03,z);g.add(rw);
  for(let i=-12;i<=12;i++){const l=new T.Mesh(new T.PlaneGeometry(5,.5),new T.MeshBasicMaterial({color:0xf2f2f2}));l.rotation.x=-Math.PI/2;l.position.set(x+i*10,.04,z);g.add(l)}
  const ap=new T.Mesh(new T.PlaneGeometry(80,40),M(0x6a6c70));ap.rotation.x=-Math.PI/2;ap.position.set(x,.02,z-30);g.add(ap);
  const tm=new T.Mesh(new T.BoxGeometry(46,9,12),M(0xc9ced4));tm.position.set(x-8,4.5,z-52);g.add(tm);const gl=new T.Mesh(new T.PlaneGeometry(44,5),M(0x3d5f7f));gl.position.set(x-8,5,z-45.9);g.add(gl);
  const tw=new T.Mesh(new T.CylinderGeometry(1.6,2,16,10),M(0xd8dade));tw.position.set(x+24,8,z-50);g.add(tw);const tc=new T.Mesh(new T.CylinderGeometry(3,2.2,3,10),M(0x2f4f6f));tc.position.set(x+24,17,z-50);g.add(tc);
  const ct=new T.Mesh(new T.BoxGeometry(6,2.6,2.5),M(0xa84c2a));ct.position.set(x+34,1.3,z-14);g.add(ct);
- const pl=c2Plane();pl.position.set(x+4,0,z-14);g.add(pl);C2.plane=pl;
+ const pl=c2Plane();pl.position.set(x+4,0,z-14);g.add(pl);AIRPL=pl;
  const st=new T.Group();const sm=M(0xd0d4d8);for(let i=0;i<8;i++){const s=new T.Mesh(new T.BoxGeometry(1.3,.12,.45),sm);s.position.set(0,.2+i*.36,-i*.38);st.add(s)}const rl=new T.Mesh(new T.BoxGeometry(.05,1.2,3.4),sm);rl.position.set(.65,2,-1.5);rl.rotation.x=-.75;st.add(rl);st.position.set(x+1.5,0,z-10.5);g.add(st);
- return c2Set(g)}
+ g.userData.live=1;ADD(g);AIRP=g;return g}
 function c2Plane(){const g=new T.Group(),w=M(0xf2f3f5),b=M(0x1d4f9a);const f=new T.Mesh(new T.CylinderGeometry(1.9,1.9,30,16),w);f.rotation.z=Math.PI/2;f.position.y=3.4;g.add(f);
  const n=new T.Mesh(new T.SphereGeometry(1.9,16,10),w);n.scale.set(1.6,1,1);n.position.set(15,3.4,0);g.add(n);const tl=new T.Mesh(new T.ConeGeometry(1.9,6,16),w);tl.rotation.z=Math.PI/2;tl.position.set(-18,3.9,0);g.add(tl);
  const st=new T.Mesh(new T.BoxGeometry(30,.5,.3),b);st.position.set(0,3.6,1.92);g.add(st);const st2=st.clone();st2.position.z=-1.92;g.add(st2);
@@ -2551,18 +2549,19 @@ function c2Plane(){const g=new T.Group(),w=M(0xf2f3f5),b=M(0x1d4f9a);const f=new
  for(let i=-5;i<=8;i++){const wd=new T.Mesh(new T.PlaneGeometry(.5,.6),M(0x1c2a3a));wd.position.set(i*1.7,4.3,1.91);g.add(wd)}
  const dr=new T.Mesh(new T.PlaneGeometry(1.1,2),M(0x9aa3ad));dr.position.set(-2.5,3.6,1.92);g.add(dr);return g}
 function c2InsertSets(){const r=c2R(),H=c2HospSet();c2Set(H.g);const coma=c2Ent(BY[r.coma],'vipx',H.x,H.z,false);c2Pin(coma,H.x,H.bedY,H.z-.85,Math.PI);coma.ko=1;coma.kt=1;
- const b1=c2Bomb(H.x+.78,H.y+.02,H.z+.1);H.g.add(b1);
+ const b1=c2Bomb(H.x+.8,H.y+.02,H.z-.2);H.g.add(b1);
  const y2=STU.y-30,x2=STU.x,z2=STU.z;const g2=c2Room(x2,y2,z2,7,6,3,M(0x6b5a4a),M(0x4a3f35));c2Set(g2);const so=new T.Mesh(new T.BoxGeometry(2.6,.5,.95),M(0x7a3a2a));so.position.set(x2,y2+.35,z2);g2.add(so);const sb=new T.Mesh(new T.BoxGeometry(2.6,.7,.25),M(0x6a3024));sb.position.set(x2,y2+.75,z2-.48);g2.add(sb);
  const hk=new T.Mesh(new T.CylinderGeometry(.12,.2,.8,8),M(0x2a6a7a));hk.position.set(x2+1.8,y2+.4,z2+.6);g2.add(hk);
- const wnd=c2Ent(BY[r.wnd],'vipx',x2,z2,false);c2Pin(wnd,x2+.9,y2+.62,z2,-Math.PI/2);wnd.ko=1;wnd.kt=1;const b2=c2Bomb(x2,y2+.02,z2+.62);g2.add(b2);
+ const wnd=c2Ent(BY[r.wnd],'vipx',x2,z2,false);c2Pin(wnd,x2-.8,y2+.62,z2+.05,-Math.PI/2);wnd.ko=1;wnd.kt=1;const b2=c2Bomb(x2+.2,y2+.02,z2+.8);g2.add(b2);
  C2.ins={H,coma,wnd,b1,b2,p2:{x:x2,y:y2,z:z2}}}
 function c2Remote(e){const g=new T.Mesh(new T.BoxGeometry(.06,.14,.04),M(0x111));g.position.set(0,-e.m.faL-.06,.05);const l=new T.Mesh(new T.SphereGeometry(.02,6,4),new T.MeshBasicMaterial({color:0xff2020}));l.position.set(0,.06,.025);g.add(l);e.m.arms[1].el.add(g);e.c2tool=g;return g}
 function c2ChoiceUI(on){let d=$('#c2ch');if(!d){d=document.createElement('div');d.id='c2ch';d.innerHTML='<div id="c2tm"></div><div id="c2bt"><button data-k="shoot">ВЫСТРЕЛИТЬ</button><button data-k="free">ОТПУСТИТЬ</button><button data-k="dist" id="c2dist">ОТВЛЕЧЬ</button></div>';document.body.appendChild(d);
   const st=document.createElement('style');st.textContent='#c2ch{position:fixed;inset:0;z-index:64;display:none;pointer-events:none}#c2tm{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:50%;transform:translateX(-50%);color:#fff;font:900 44px system-ui;text-shadow:0 2px 10px #000}#c2bt{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 26px);left:0;right:0;display:flex;gap:14px;justify-content:center;pointer-events:auto}#c2bt button{border:none;border-radius:14px;padding:16px 22px;font:900 18px system-ui;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.5)}#c2bt [data-k=shoot]{background:#d4141e}#c2bt [data-k=free]{background:#2a7a3a}#c2bt [data-k=dist]{background:#c98a0a;display:none}';document.head.appendChild(st);
   d.querySelectorAll('button').forEach(b=>{const f=e=>{e.preventDefault();e.stopPropagation();if(C2&&C2.choice&&!C2.chosen){C2.chosen=b.dataset.k}};b.addEventListener('touchstart',f);b.addEventListener('click',f)})}
  d.style.display=on?'block':'none';if(on)$('#c2dist').style.display='none'}
-function c2BoomIns(){const I=C2.ins;c2Boom(I.H.x,I.H.y+.2,I.H.z,1);setTimeout(()=>c2Boom(I.p2.x,I.p2.y+.2,I.p2.z,1),900)}
-function c2Fly(c,dt,t0){const p=C2.plane;if(!p||c.t<t0)return;const u=c.t-t0;p.position.x+=Math.min(40,6+u*9)*dt;if(u>4){p.position.y+=(u-4)*4*dt;p.rotation.z=Math.min(.22,(u-4)*.06)}}
+function c2BoomIns(){C2.bq={t:0}}
+function c2BoomQ(dt){const q=C2&&C2.bq,I=C2&&C2.ins;if(!q||!I)return;q.t+=dt;if(!q.a){q.a=1;c2Boom(I.H.x,I.H.y+.2,I.H.z,1)}if(q.t>2.3&&!q.b){q.b=1;c2Boom(I.p2.x,I.p2.y+.2,I.p2.z,1);C2.bq=null}}
+function c2Fly(c,dt,t0){const p=AIRPL;if(!p||c.t<t0)return;const u=c.t-t0;p.position.x+=Math.min(40,6+u*9)*dt;if(u>4){p.position.y+=(u-4)*4*dt;p.rotation.z=Math.min(.22,(u-4)*.06)}}
 function c2Epi(k){fadeTo(()=>{const I=C2.ins,r=c2R(),coma=I.coma,wnd=I.wnd,par=c2E('par');I.b1.visible=I.b2.visible=false;c2FxClear();
  const P2=I.p2;coma.ko=0;c2GunOff(P);if(par)par.m.root.visible=true;
  const best=k==='best';const lines=best?[[coma,'Пацаны… я чё, проспал всё?'],['par','Проспал, брат. Мы тебе всё расскажем.']]:[['par','Главное — все живые.'],['me','А Ебалай… ещё встретимся.']];
@@ -2572,13 +2571,13 @@ function c2Epi(k){fadeTo(()=>{const I=C2.ins,r=c2R(),coma=I.coma,wnd=I.wnd,par=c
  cutscene({title:best?'Больница':'Пятак',nocast:1,lines:c2L(lines),
   cam:(c,dt)=>{const ctr=best?{x:I.H.x,y:I.H.y,z:I.H.z}:P2;c2Cam(c,new T.Vector3(ctr.x+.4,ctr.y+1.8,ctr.z+2.6),new T.Vector3(ctr.x,ctr.y+.9,ctr.z),Math.min(1,dt*2))},
   done:()=>{if(!best)return c2EndOv('alive','Живые','Все живы. Ебалай улетел — но он ещё вернётся.');
-   fadeTo(()=>{[coma,wnd,P,par].forEach(e=>{if(e){e.ko=0;e.sitB=0}});c2Pin(wnd,P2.x-.6,sy(wnd,P2.y+.6),P2.z+.05,0);wnd.sitB=1;c2Pin(coma,P2.x+.6,sy(coma,P2.y+.6),P2.z+.05,0);coma.sitB=1;c2Pin(P,P2.x+1.8,P2.y,P2.z+1.2,-2.4);if(par)c2Pin(par,P2.x-1.8,P2.y,P2.z+1.2,2.4);let pf=0;
+   fadeTo(()=>{[coma,wnd,P,par].forEach(e=>{if(e){e.ko=0;e.sitB=0}});c2Pin(wnd,P2.x-.6,sy(wnd,P2.y+.6),P2.z+.05,0);wnd.sitB=1;c2Pin(coma,P2.x+.6,sy(coma,P2.y+.6),P2.z+.05,0);coma.sitB=1;c2Pin(P,P2.x+1.9,P2.y,P2.z-.1,-1.9);if(par)c2Pin(par,P2.x-1.9,P2.y,P2.z-.1,1.9);let pf=0;
     cutscene({title:'Пятак · вечер',nocast:1,lines:c2L([['wnd','Ну чё, кальян?'],['coma','Только я крайний.'],['par','Лесная братва, епта.']]),tick:(c,dt)=>{pf-=dt;if(pf<=0){pf=2.5;smoke(P2.x+1.8,P2.y+.9,P2.z+.6,2,0,0,false)}},
-     cam:(c,dt)=>c2Cam(c,new T.Vector3(P2.x+.4,P2.y+1.7,P2.z+2.6),new T.Vector3(P2.x,P2.y+.8,P2.z),Math.min(1,dt*2)),
+     cam:(c,dt)=>c2Cam(c,new T.Vector3(P2.x+.3,P2.y+2.3,P2.z+2.85),new T.Vector3(P2.x,P2.y+.85,P2.z),Math.min(1,dt*2)),
      done:()=>c2EndOv('best','Лесная братва','Кнопку никто не нажал. Все живы. Ебалая больше нет.',1)})})}})})}
-function c2EndOv(k,title,sub,credits){c2Black(0);let d=$('#c2end');if(!d){d=document.createElement('div');d.id='c2end';d.style.cssText='position:fixed;inset:0;z-index:66;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;font-family:system-ui;padding:0 8vw;overflow:hidden';document.body.appendChild(d)}
- const cr=credits?'<div id="c2cr" style="margin-top:18px;height:34vh;overflow:hidden;position:relative;width:100%"><div style="position:absolute;left:0;right:0;animation:c2roll 16s linear forwards;font:600 16px/1.9 system-ui;color:#ddd">ЛЕСНАЯ БРАТВА<br><br>В ролях:<br>Усман<br>Амир<br>Децл<br>Малёк<br><br>Алмаз байке<br>Рыся<br>Азирет<br>Ебалай<br><br>Запад навсегда</div></div><style>@keyframes c2roll{from{top:100%}to{top:-130%}}</style>':'';
- d.innerHTML='<div style="font:900 15px system-ui;color:#ffd400;letter-spacing:.2em">КОНЦОВКА</div><div style="font:900 40px system-ui;margin:8px 0 10px">'+title+'</div><div style="font:500 17px system-ui;opacity:.9;max-width:560px">'+sub+'</div>'+cr+'<button id="c2go" style="margin-top:22px;border:none;border-radius:14px;padding:14px 30px;font:800 17px system-ui;background:#ffd400;color:#111">Дальше</button>';d.style.display='flex';snd.win&&snd.win();
+function c2EndOv(k,title,sub,credits){c2Black(0);let d=$('#c2end');if(!d){d=document.createElement('div');d.id='c2end';d.style.cssText='position:fixed;inset:0;z-index:66;background:#000;transition:opacity 2.5s;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;font-family:system-ui;padding:0 8vw;overflow:hidden';document.body.appendChild(d)}
+ const cr=credits?'<div id="c2cr" style="margin-top:18px;height:34vh;overflow:hidden;position:relative;width:100%"><div style="position:absolute;left:0;right:0;animation:c2roll 16s linear forwards;font:600 16px/1.9 system-ui;color:#ddd">ЛЕСНАЯ БРАТВА<br><br>Усман<br>Амир<br>Децл<br>Малёк<br><br>Алмаз байке<br>Рыся<br>Азирет<br>Ебалай<br><br>Запад навсегда</div></div><style>@keyframes c2roll{from{top:100%}to{top:-130%}}</style>':'';
+ d.innerHTML='<div style="font:900 15px system-ui;color:#ffd400;letter-spacing:.2em">КОНЦОВКА</div><div style="font:900 40px system-ui;margin:8px 0 10px">'+title+'</div><div style="font:500 18px system-ui;opacity:.92;max-width:560px;line-height:1.4">'+sub+'</div>'+cr+'<button id="c2go" style="margin-top:22px;border:none;border-radius:14px;padding:14px 30px;font:800 17px system-ui;background:#ffd400;color:#111">Дальше</button>';d.style.opacity='0';d.style.display='flex';requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity='1'}));if(k==='best')snd.win&&snd.win();else tone('sine',110,55,3,.2);
  d.querySelector('#c2go').onclick=()=>{d.style.display='none';c2Finish(k)}}
 function c2Finish(k){const st=ST();st.c2end=k;st.c2=10;st.ends=st.ends||{};st.ends[k]=1;TS=1;snpOff();c2FxClear();if(C2){(C2.ents||[]).forEach(e=>{if(e&&e.c2tool&&e.c2tool.parent)e.c2tool.parent.remove(e.c2tool)})}if(P&&P.c2tool){P.c2tool.parent&&P.c2tool.parent.remove(P.c2tool);P.c2tool=null}c2GunOff(P);if(P){P.kneel=0;P.rifleA=0;P.pushA=0;P.m.root.visible=true}
  c2Clear();C2=null;if(P){P.pin=null;P.aimG=0;P.sitB=0}save();restartRun();setTimeout(()=>{toast(S.replay?'Повтор пройден':'Сюжет пройден. Обе машины в гараже');questUp()},900)}
