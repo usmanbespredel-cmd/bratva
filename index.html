@@ -183,7 +183,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 41</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 42</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -630,7 +630,7 @@ const LIM=HALF+8;
 const FACE={},FTEX={};
 const texLoader=new T.TextureLoader();
 function faceTex(id){if(FTEX[id])return FTEX[id];const t=texLoader.load('face-'+id+'.png',tx=>{FACE[id]=tx.image;drawPicks();hud(1);sqUp(1)},undefined,()=>{if(id!=='rysya')return;const f=NPC_FACES[0]||npcFace();t.image=f.image;t.needsUpdate=true});FTEX[id]=t;return t}
-R.forEach(c=>faceTex(c.id));KR.forEach(c=>faceTex(c.id));faceTex("ivan");faceTex("rysya");faceTex("almaz");
+R.forEach(c=>faceTex(c.id));KR.forEach(c=>faceTex(c.id));faceTex("ivan");faceTex("rysya");faceTex("almaz");faceTex("ebalay");
 const pedTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#d6d9dd';x.beginPath();x.ellipse(32,34,22,26,0,0,7);x.fill();x.lineWidth=4;x.strokeStyle='#7d838c';x.stroke();x.fillStyle='#333';x.beginPath();x.arc(24,30,3,0,7);x.arc(40,30,3,0,7);x.fill();x.lineWidth=2.5;x.beginPath();x.arc(32,40,8,.3,Math.PI-.3);x.stroke();return new T.CanvasTexture(c)})();
 function label(t,col){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.font='700 34px Rubik, sans-serif';x.textAlign='center';x.lineJoin='round';x.lineWidth=7;x.strokeStyle='rgba(11,15,23,.85)';x.strokeText(t,128,44);x.fillStyle=col;x.fillText(t,128,44);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthWrite:false,sizeAttenuation:false}));s.scale.set(.16,.04,1);return s}
 const shadowGeo=new T.CircleGeometry(.5,16),shadowMat=new T.MeshBasicMaterial({color:0,transparent:true,opacity:.16,depthWrite:false});
