@@ -184,7 +184,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 60</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 61</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -2337,7 +2337,7 @@ function c2Quest(){const st=ST(),n=st.c2|0;if(st.c2end)return '';
  if(n===8){if(CUR.id!=='fuchika')return 'Кровь за кровь: едь на Фучику';const k=C2&&C2.tipN|0;return k<3?'Найди Рысю: расспроси местных (метка) — '+k+'/3':'Рыся! Разберись с ним (метка)'}
  if(n===9)return CUR.id==='karpinka'?'Последний заход: гони к аэропорту (метка на краю района)':'Последний заход: аэропорт на Карпинке — гоним!';
  return ''}
-function c2Tick(dt){c2Fx(dt);try{c2BoomQ(dt)}catch(e){c2Err(e)}C2MK=null;if(!P||!c2On())return;const st=ST();if(!C2)c2New();c2Mood(dt,st);
+function c2Tick(dt){c2Fx(dt);try{c2BoomQ(dt)}catch(e){c2Err(e)}C2MK=null;if(!P||!c2On())return;const st=ST();if(!C2)c2New();if((st.c2|0)>=6&&(st.c2|0)<=7)c2NexLoad();c2Mood(dt,st);
  const n=st.c2|0,free=!CS&&!P.ko&&mode==='walk'&&!party&&!RACE&&!rescue&&!duel&&!ents.some(o=>o.ai==='enemy'&&!o.ko&&o.p.distanceTo(P.p)<25);
  if(n===0){if(CUR.home&&free&&!P.seat&&!(P.car&&P.car.ph!=='in')){C2.w=(C2.w||0)+dt;if(C2.w>.8){C2.w=0;c2Start()}}else C2.w=0;return}
  if(n===1){if(!CUR.home||!CHAI)return;if(P.seat&&P.seat.chai){C2.ph='eat';const t0=C2.eat||0;C2.eat=t0+dt;for(const [tm,w,tx] of C2_EAT)if(t0<tm&&C2.eat>=tm){const e=c2E(w);if(e)c2Say(e,tx,3)}if(C2.eat>=26&&!CS){C2.ph='';C2.eat=0;st.c2=2;save();pyStand();c2Hint()}}else{if(C2.ph==='eat'){C2.ph='';C2.eat=0}C2MK=[CHAI.door.x,CHAI.door.z,4]}return}
@@ -2387,7 +2387,8 @@ function snpFire(){if(!SNP||SNP.cd>0||CS)return;SNP.cd=SNP.mode==='sniper'?1.3:.
  const end=o.clone().addScaledVector(d,best?bt:120),st=snpEye().addScaledVector(snpDir(),.8);const tr=new T.Mesh(new T.CylinderGeometry(.012,.012,1,4),new T.MeshBasicMaterial({color:0xffe8a0,transparent:true,opacity:.8}));tr.position.copy(st).add(end).multiplyScalar(.5);tr.scale.y=st.distanceTo(end);tr.lookAt(end);tr.rotateX(Math.PI/2);scene.add(tr);C2FX.push({m:tr,k:'ball',t:0,life:.12,s:0});
  if(best)SNP.onHit(best,head,d.clone().setY(0).normalize());if(SNP&&SNP.mode==='sniper')setTimeout(()=>{if(SNP)tone('square',300,200,.06,.15)},700)}
 // ---------- машина Рыси (без тонировки, Рыся за рулём)
-function c2RyCar(x,z,yaw){let g=null;try{const src=(PROP&&MODELS.nexia&&MODELS.bmw&&curRide()!=='nexia')?PROP.g:CAR.g;g=src.clone(true);g.traverse(o=>{o.visible=o.visible||o===g});g.traverse(o=>{if(!o.isMesh)return;const f=q=>{const mn=(o.userData.mn||'')+(q.name||'');q=q.clone();if(/glass|window|tint|wind/i.test(mn)&&!/red|orange/i.test(mn)){q.transparent=true;q.opacity=.12;q.depthWrite=false}return q};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)})}catch(err){g=new T.Group();const b=new T.Mesh(new T.BoxGeometry(1.8,.8,4.4),M(0x333842));b.position.y=.6;g.add(b);const t=new T.Mesh(new T.BoxGeometry(1.6,.5,2.2),new T.MeshLambertMaterial({color:0x9fc3dd,transparent:true,opacity:.3}));t.position.set(0,1.25,-.2);g.add(t)}
+var NEXM;function c2NexLoad(){if(NEXM!==undefined||!T.GLTFLoader)return;NEXM=null;const ld=new T.GLTFLoader(),f=RIDES.nexia.files,parts=[];let n=0;f.forEach((u,i)=>ld.load(u,gl=>{parts[i]=gl.scene;if(++n===f.length){try{const h={g:new T.Group(),body:new T.Group(),wheels:[],steer:[]};h.g.add(h.body);mountRide(prepRide('nexia',parts),h);NEXM=h.g}catch(e){}}},undefined,()=>{}))}
+function c2RyCar(x,z,yaw){let g=null;try{const src=NEXM||CAR.g;g=src.clone(true);g.traverse(o=>{o.visible=o.visible||o===g});g.traverse(o=>{if(!o.isMesh)return;const f=q=>{const mn=(o.userData.mn||'')+(q.name||'');q=q.clone();if(/glass|window|tint|wind/i.test(mn)&&!/red|orange/i.test(mn)){q.transparent=true;q.opacity=.12;q.depthWrite=false}return q};o.material=Array.isArray(o.material)?o.material.map(f):f(o.material)})}catch(err){g=new T.Group();const b=new T.Mesh(new T.BoxGeometry(1.8,.8,4.4),M(0x333842));b.position.y=.6;g.add(b);const t=new T.Mesh(new T.BoxGeometry(1.6,.5,2.2),new T.MeshLambertMaterial({color:0x9fc3dd,transparent:true,opacity:.3}));t.position.set(0,1.25,-.2);g.add(t)}
  g.visible=true;g.position.set(x,0,z);g.rotation.set(0,yaw,0);c2Set(g);return g}
 function c2InCar(e,g){const y=g.rotation.y,lx=.36,lz=.1;e.pin=e.pin||new T.Vector3();e.pin.set(g.position.x+lx*Math.cos(y)+lz*Math.sin(y),.5-e.m.hipY,g.position.z-lx*Math.sin(y)+lz*Math.cos(y));e.p.copy(e.pin);e.yaw=y;e.sitB=1}
 // ---------- миссия 4: «Стрелка на Карпинке»
