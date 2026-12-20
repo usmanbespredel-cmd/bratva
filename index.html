@@ -184,7 +184,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 56</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 57</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -914,7 +914,7 @@ function carUpdate(dt){
  for(const d of CAR.doors){const pv=d.open;d.open+=Math.sign(d.tgt-d.open)*Math.min(Math.abs(d.tgt-d.open),dt/.3);if(pv>.15&&d.open<=.001&&d.tgt===0)snd.doorClose();d.piv.rotation.y=d.sd>0?-d.open*1.05:d.open*1.05}
  let gas=0,stIn=0;
  if(driving&&!paused){gas=Math.max(-1,Math.min(1,K.gas-K.brk+kb.u-kb.d));stIn=Math.max(-1,Math.min(1,K.dr-K.dl+kb.r-kb.l))}
- const v=CAR.spd;
+ const v=CAR.spd;try{popTick(dt,gas,v)}catch(e){}
  const sp=carSpec();if(RACE&&RACE.cd>0)gas=0;
  if(gas>0)CAR.spd+=gas*(v<-.3?26:12.5*sp.acc*(1-Math.max(0,v)/(sp.max+2)))*dt;
  else if(gas<0)CAR.spd+=gas*(v>.3?27*(sp.brk||1):7)*dt;
@@ -2642,12 +2642,19 @@ function zolTick(dt){if(!zolOn()||!P){ZOL=null;return}const st=ST();if(st.zol)re
  const e=ZOL.e;C2MK=[e.p.x,e.p.z,e.ko?1.4:2.6];if(!e.ko){e.mv=0;turn(e,Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z),dt*.6);if(!ZOL.said&&!P.car&&Math.hypot(P.p.x-e.p.x,P.p.z-e.p.z)<9){ZOL.said=1;say(e,'О, Амир… ты чё такой злой?',3);setTimeout(()=>say(P,'Ну здравствуй, Золотой.',2.6),1500)}return}
  if(!CS&&!ZOL.cs){ZOL.cs=1;setTimeout(zolScene,900)}}
 function zolScene(){const e=ZOL.e,yaw=Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z);e.pin=e.p.clone();e.ai='vipx';e.ko=1;e.kt=1;
- const fx=e.p.x+Math.sin(e.yaw+Math.PI)*1.6,fz=e.p.z+Math.cos(e.yaw+Math.PI)*1.6;P.pin=new T.Vector3(fx,0,fz);P.p.copy(P.pin);P.yaw=Math.atan2(e.p.x-fx,e.p.z-fz);let dt0=0,on=0;const drops=[];const dm=new T.MeshBasicMaterial({color:0xf2d23a,transparent:true,opacity:.85});const dg=new T.SphereGeometry(.035,5,4);
- cutscene({title:'Кызыл-Аскер',nocast:1,lead:.6,hold:0,lines:[[P,'Ну что, Золотой… давно не виделись.'],[e,'Амир… ну ты чё…'],[P,'Это тебе за всё хорошее.'],[e,'Койчу! Койчу-у!'],[e,'Койчу, Амир, койчу!']],
-  tick:(c,dt)=>{if(c.li>=2&&!on){on=1}if(on&&c.t<c.o.endT){dt0-=dt;while(dt0<=0){dt0+=.025;const m=new T.Mesh(dg,dm);const hip=P.p.y+P.m.legL*.98,sx=P.p.x+Math.sin(P.yaw)*.22,sz=P.p.z+Math.cos(P.yaw)*.22;m.position.set(sx,hip,sz);const tx=e.p.x+(Math.random()-.5)*.3,tz=e.p.z+(Math.random()-.5)*.3,T0=.42;drops.push({m,v:new T.Vector3((tx-sx)/T0,(.25-hip+11*T0*T0/2)/T0,(tz-sz)/T0),t:0});scene.add(m)}if(Math.random()<dt*6)noise('bandpass',2400,2000,.25,.05,2)}
-   for(let i=drops.length-1;i>=0;i--){const q=drops[i];q.t+=dt;q.v.y-=11*dt;q.m.position.addScaledVector(q.v,dt);if(q.m.position.y<.2||q.t>.8){scene.remove(q.m);drops.splice(i,1)}}if(c.li===4&&!c.o.endT){c.o.endT=c.t+2.6;c.o.hold=c.t+3.6}},
-  cam:(c,dt)=>{const sx=(P.p.x+e.p.x)/2,sz=(P.p.z+e.p.z)/2;if(!c.cp){for(const a of [P.yaw+Math.PI/2,P.yaw-Math.PI/2,P.yaw+Math.PI*.75,P.yaw-Math.PI*.75,P.yaw+Math.PI,P.yaw]){const x=sx+Math.sin(a)*3.8,z=sz+Math.cos(a)*3.8;if(!blocked(x,z,.6)&&!segBlocked(sx,sz,x,z)){c.cp=[x,z];break}}c.cp=c.cp||[sx+3,sz+3]}c2Cam(c,new T.Vector3(c.cp[0],1.6,c.cp[1]),new T.Vector3(sx,.55,sz),Math.min(1,dt*2))},
+ const hx=-Math.sin(e.yaw),hz=-Math.cos(e.yaw),mx=e.p.x+hx*.75,mz=e.p.z+hz*.75;let fx=mx-hz*1.55,fz=mz+hx*1.55;if(blocked(fx,fz,.4)){fx=mx+hz*1.55;fz=mz-hx*1.55}P.pin=new T.Vector3(fx,0,fz);P.p.copy(P.pin);P.yaw=Math.atan2(mx-fx,mz-fz);const TGX=mx,TGZ=mz;let dt0=0,on=0;const drops=[];const dm=new T.MeshBasicMaterial({color:0xf2d23a,transparent:true,opacity:.85});const dg=new T.SphereGeometry(.045,5,4);
+ cutscene({title:'Кызыл-Аскер',nocast:1,lead:.6,hold:0,slow:1.35,lines:[[P,'Ну что, Золотой… давно не виделись.'],[e,'Амир… ну ты чё…'],[P,'Это тебе за всё хорошее.'],[e,'Койчу! Койчу-у!'],[e,'Койчу, Амир, койчу!']],
+  tick:(c,dt)=>{if(c.li>=2&&!on){on=1}if(on&&(c.o.endT==null||c.t<c.o.endT)){dt0-=dt;while(dt0<=0){dt0+=.025;const m=new T.Mesh(dg,dm);const hip=P.p.y+P.m.legL*.98,sx=P.p.x+Math.sin(P.yaw)*.22,sz=P.p.z+Math.cos(P.yaw)*.22;m.position.set(sx,hip,sz);const tx=TGX+(Math.random()-.5)*.35,tz=TGZ+(Math.random()-.5)*.35,T0=.42;drops.push({m,v:new T.Vector3((tx-sx)/T0,(.25-hip+11*T0*T0/2)/T0,(tz-sz)/T0),t:0});scene.add(m)}if(Math.random()<dt*6)noise('bandpass',2400,2000,.25,.05,2)}
+   for(let i=drops.length-1;i>=0;i--){const q=drops[i];q.t+=dt;q.v.y-=11*dt;q.m.position.addScaledVector(q.v,dt);if(q.m.position.y<.2||q.t>.8){scene.remove(q.m);drops.splice(i,1)}}if(c.li===4&&!c.o.endT){c.o.endT=c.t+6.5;c.o.hold=c.t+7.5}},
+  cam:(c,dt)=>{const sx=(P.p.x+TGX)/2,sz=(P.p.z+TGZ)/2;if(!c.cp){for(const a of [P.yaw+Math.PI/2,P.yaw-Math.PI/2,P.yaw+Math.PI*.75,P.yaw-Math.PI*.75,P.yaw+Math.PI,P.yaw]){const x=sx+Math.sin(a)*4.6,z=sz+Math.cos(a)*4.6;if(!blocked(x,z,.6)&&!segBlocked(sx,sz,x,z)){c.cp=[x,z];break}}c.cp=c.cp||[sx+3.3,sz+3.3]}c2Cam(c,new T.Vector3(c.cp[0],2.1,c.cp[1]),new T.Vector3(sx,.75,sz),Math.min(1,dt*2))},
   done:()=>{drops.forEach(q=>scene.remove(q.m));P.pin=null;const st=ST();st.zol=1;save();questUp();toast('Старый знакомый — навещён')}})}
+// ---- «попкорн» из выхлопа BMW (при сбросе газа)
+var POP={g:0,q:0,t:0},POPG=new T.SphereGeometry(.12,8,6);
+function popTick(dt,gas,v){if(!CAR||!driving||curRide()!=='bmw'){POP.g=0;POP.q=0;return}
+ if(gas>.5)POP.g=Math.min(3,POP.g+dt);else{if(POP.g>.8&&v>6&&POP.q<=0){POP.q=4+Math.floor(Math.random()*5);POP.t=.04}POP.g=0}
+ if(POP.q>0){POP.t-=dt;if(POP.t<=0){POP.q--;POP.t=.05+Math.random()*.15;popBang()}}}
+function popBang(){noise('bandpass',450+Math.random()*600,180,.05+Math.random()*.05,.3+Math.random()*.3,1.4);tone('square',95,45,.04,.07);
+ const L2=((RIDES.bmw||{}).len||4.8)/2;const [x,z]=toW(Math.random()<.5?-.42:.42,-L2-.08);const m=new T.Mesh(POPG,new T.MeshBasicMaterial({color:Math.random()<.5?0xffb43c:0xff6a1a,transparent:true,opacity:1,depthWrite:false}));m.position.set(x,.33,z);scene.add(m);C2FX.push({m,k:'ball',t:0,life:.09,s:.6+Math.random()*.6});if(Math.random()<.35)smoke(x,.35,z,1,0,0,false)}
 
 function buildShops(cx,cz){slab(cx,cz);const dark=M(0x2b2b31),fz=cz-BL/2+9;
  box(14,5.5,11,dark,cx-9,0,fz+5.5,true);const s1=new T.Mesh(new T.PlaneGeometry(10,1.8),new T.MeshBasicMaterial({map:bizSign('ОРУЖЕЙКА','#7a1010')}));s1.position.set(cx-9,4.4,fz-.02);s1.rotation.y=Math.PI;ADD(s1);
