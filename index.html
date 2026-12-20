@@ -184,7 +184,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 55</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 56</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -1858,7 +1858,7 @@ function placeCam(dt){
  const inPy=!inCar&&PY&&CUR.home&&pyIn(P.p.x,P.p.z);const inG=!inCar&&!inPy&&gymIn(P.p.x,P.p.z)&&CUR.home;const inN=!inCar&&nurgIn(P.p.x,P.p.z);let dist=inCar?8.6:inN?2.6:(inPy||inG)?3.4:7;const dir=tmp.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
  for(let s=.6;s<=dist;s+=.3){const x=tgt.x+dir.x*s,y=tgt.y+dir.y*s,z=tgt.z+dir.z*s;let hitB=false;for(const b of BOXES){if(b.h>2.5&&y<b.h+.2&&x>b.x0-.3&&x<b.x1+.3&&z>b.z0-.3&&z<b.z1+.3){hitB=true;break}}if(hitB){dist=Math.max(1.5,s-.4);break}}
  cpos.set(tgt.x+dir.x*dist,tgt.y+dir.y*dist,tgt.z+dir.z*dist);if(inPy){cpos.y=Math.min(cpos.y,PY.H-.15);const lo=P.p.x<PY.cx+4.5;cpos.x=Math.max(lo?PY.cx-9.05:PY.cx+4.85,Math.min(lo?PY.cx+4.15:PY.cx+11.05,cpos.x));cpos.z=Math.max(PY.cz-6.05,Math.min(PY.cz+6.05,cpos.z))}else if(inCar&&PY&&CUR.home&&pyIn(CAR.x,CAR.z))cpos.y=Math.min(cpos.y,PY.H-.15);
- if(inN){const cl=()=>{cpos.y=Math.min(cpos.y,NURG.H-.25);cpos.x=Math.max(NURG.x0+.35,Math.min(NURG.x1-.35,cpos.x));cpos.z=Math.max(NURG.z0+.35,Math.min(NURG.z1-.35,cpos.z))};cl();if(Math.hypot(cpos.x-tgt.x,cpos.z-tgt.z)<1.4){const hx=dir.x,hz=dir.z,l=Math.hypot(hx,hz)||1;let bx=tgt.x-hx/l*2.4,bz=tgt.z-hz/l*2.4;if(Math.hypot(bx-NURG.x,bz-NURG.z)>Math.hypot(tgt.x+hz/l*2.4-NURG.x,tgt.z-hx/l*2.4-NURG.z)){bx=tgt.x+hz/l*2.4;bz=tgt.z-hx/l*2.4}cpos.set(bx,tgt.y+.6,bz);cl()}}
+ if(inN){const cl=()=>{cpos.y=Math.min(cpos.y,NURG.H-.25);cpos.x=Math.max(NURG.x0+.35,Math.min(NURG.x1-.35,cpos.x));cpos.z=Math.max(NURG.z0+.35,Math.min(NURG.z1-.35,cpos.z))};cl();if(Math.hypot(cpos.x-tgt.x,cpos.z-tgt.z)<1.6){const ta=Math.atan2(NURG.x-tgt.x,(NURG.z0+NURG.z1)/2-.6-tgt.z);let da=ta-camYaw;da=Math.atan2(Math.sin(da),Math.cos(da));camYaw+=da*Math.min(1,dt*5)}}
  if(!inCar&&CHAI&&CUR.home&&chaiIn(P.p.x,P.p.z)){cpos.y=Math.min(cpos.y,4.25);cpos.x=Math.max(CHAI.x0+.4,Math.min(CHAI.x1-.4,cpos.x));cpos.z=Math.max(CHAI.z0+.4,Math.min(CHAI.z1-.4,cpos.z))}
  if(inG){cpos.y=Math.min(cpos.y,GYM.H-.15);cpos.x=Math.max(GYM.x0+.35,Math.min(GYM.x1-.35,cpos.x));cpos.z=Math.max(GYM.z0+.35,Math.min(GYM.z1-.35,cpos.z))}
  camera.position.lerp(cpos,Math.min(1,dt*10));if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.5)}camera.lookAt(tgt);
