@@ -185,7 +185,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 70</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 71</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -782,7 +782,7 @@ const MODELS={};let PROP=null;
 const RIDES={
  nexia:{n:'Машина',v:'машину',files:['nexia-a.glb','nexia-d.glb','nexia-b.glb','nexia-c.glb'],len:4.6,merge:1,mark:/^redglass$/,markFront:false,hl:1,rim:{src:/^(material|black)$/,anc:/^TireProcedural$/},doors:{f:[-.22,.76],r:[-.9,-.22],y:[.3,1.36],x:.5}},
  bmw:{n:'BMW',v:'BMW',files:['bmw-a.glb','bmw-b.glb'],len:5.2,merge:1,dlen:4.75,sx:1.07,mark:/^headlight$/,markFront:true,rim:{src:/^(tire|blt|disk\.|disk_paint)/,anc:/^bbs_tex/,axle:1,pca:/^disk\./,tire:1},doors:{f:[-.155,.8],r:[-1.05,-.155],y:[.24,1.14],x:.5}}};
-const BMWSPEC={n:'BMW',v:'BMW',col:0x0a0a0c,price:0,max:46,acc:1.26,brk:1.26,pw:22,top:46};
+const BMWSPEC={n:'BMW',v:'BMW',col:0x0a0a0c,price:0,max:46.6,acc:1.26,brk:1.26,pw:19.8,top:46.6};
 function rideMats(id){const DS=T.DoubleSide,ENV=envTex(),P=(o)=>new T.MeshPhongMaterial(Object.assign({side:DS},o));
  const tint=P({color:0x050506,shininess:120,specular:0x50565e,envMap:ENV,reflectivity:.18});
  const chrome=P({color:0xdfe4ea,shininess:160,specular:0xffffff,envMap:ENV,reflectivity:.65});
@@ -2762,17 +2762,17 @@ function fpTick(){const inCar=!!(P&&P.car&&(P.car.ph==='in'||P.car.ph==='close')
  if(!FPA&&FPI)CAR.occ.forEach(o=>{if(o&&o.car&&o.car.ph==='in'&&o.m.root.visible)o.m.root.visible=false});
  if(FPA){P.m.root.visible=false;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in'&&!o.ko){o.m.root.visible=true;o.m.root.position.y+=.12}});const u=FPI.userData,mx=40,v=Math.abs(CAR.spd);
   if(u.wh)u.wh.quaternion.copy(u.wh.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-CAR.st*2.6));
-  if(u.sp)u.sp.quaternion.copy(u.sp.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.min(260,v*3.6)/260*4.25));
-  const rpm=fpRpm(v);if(u.tc)u.tc.quaternion.copy(u.tc.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.min(7000,rpm)/7000*4.25))}}
+  if(u.sp)u.sp.quaternion.copy(u.sp.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.min(300,v*3.6)/300*3.85));
+  const rpm=fpRpm(v);if(u.tc)u.tc.quaternion.copy(u.tc.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.min(8000,rpm)/8000*3.8))}}
 var FPR={r:1000,t:0,g:0,h:0},FP_E=[0,9,17,25,33,41.5];
 function fpRpm(v){const now=performance.now(),dt=Math.min(.1,FPR.t?(now-FPR.t)/1000:.016);FPR.t=now;const E=FP_E,acc=(K.gas>0||kb.u>0)&&!K.brk&&!kb.d;let T,g=FPR.g;
  if(v<.4){g=0;T=1000}else{
   const g0=g;while(g>0&&v<E[g])g--;if(g<g0&&!acc)FPR.h=.32;
-  if(acc){if(g<4&&v>=E[g+1]&&FPR.r>=4850)g++}else while(g<4&&v>=E[g+1])g++;
+  if(acc){if(g<4&&v>=E[g+1]&&FPR.r>=6850){g++;FPR.u=.28}}else while(g<4&&v>=E[g+1])g++;
   const a=E[g],b=E[g+1],k=Math.max(0,Math.min(1,(v-a)/(b-a)));
-  if(acc)T=g===0?1000+k*4000:g===4?3000+k*4000:3000+k*2000;else T=g===0?1000+k*5000:3000+k*3000;
-  if(acc&&g<4&&v>=E[g+1])T=5000;if(FPR.h>0){FPR.h-=dt;if(!acc)T=6000}}
- FPR.g=g;const d=T-FPR.r;FPR.r+=d*Math.min(1,dt*(d>0?(acc?10:7):8));return FPR.r}
+  if(acc)T=g===0?1000+k*6000:g===4?2600+k*5400:2600+k*4400;else T=g===0?1000+k*3000:2000+k*2000;
+  if(acc&&g<4&&v>=E[g+1])T=7000;if(FPR.h>0){FPR.h-=dt;if(!acc)T=4000}if(FPR.u>0){FPR.u-=dt;if(acc)T=2500}}
+ FPR.g=g;const d=T-FPR.r;FPR.r+=d*Math.min(1,dt*(d>0?(acc?10:7):(FPR.u>0?13:8)));return FPR.r}
 function fpCam(dt){const s=FPS,dy=camYaw-s.cy,dp=camPitch-s.cp;s.cy=camYaw;s.cp=camPitch;
  if(drag){s.idle=0;s.yo=Math.max(-2.7,Math.min(2.7,s.yo+dy));s.po=Math.max(-.55,Math.min(.45,s.po-dp*1.4))}else{s.idle+=dt;if(s.idle>1.5){const k=1-Math.exp(-dt*4.5);s.yo-=s.yo*k;s.po-=s.po*k}}
  const [ex,ey,ez]=FP_EYE,pi=-.08+s.po;FPI.updateWorldMatrix(true,false);const e=FPI.localToWorld(new T.Vector3(ex,ey,ez)),t=FPI.localToWorld(new T.Vector3(ex+Math.sin(s.yo)*Math.cos(pi)*10,ey+Math.sin(pi)*10,ez+Math.cos(s.yo)*Math.cos(pi)*10));
