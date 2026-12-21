@@ -185,7 +185,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 68</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 69</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -1869,7 +1869,7 @@ function placeCam(dt){
  if(inN){const cl=()=>{cpos.y=Math.min(cpos.y,NURG.H-.25);cpos.x=Math.max(NURG.x0+.35,Math.min(NURG.x1-.35,cpos.x));cpos.z=Math.max(NURG.z0+.35,Math.min(NURG.z1-.35,cpos.z))};cl();if(Math.hypot(cpos.x-tgt.x,cpos.z-tgt.z)<1.6){const ta=Math.atan2(NURG.x-tgt.x,(NURG.z0+NURG.z1)/2-.6-tgt.z);let da=ta-camYaw;da=Math.atan2(Math.sin(da),Math.cos(da));camYaw+=da*Math.min(1,dt*5)}}
  if(!inCar&&CHAI&&CUR.home&&chaiIn(P.p.x,P.p.z)){cpos.y=Math.min(cpos.y,4.25);cpos.x=Math.max(CHAI.x0+.4,Math.min(CHAI.x1-.4,cpos.x));cpos.z=Math.max(CHAI.z0+.4,Math.min(CHAI.z1-.4,cpos.z))}
  if(inG){cpos.y=Math.min(cpos.y,GYM.H-.15);cpos.x=Math.max(GYM.x0+.35,Math.min(GYM.x1-.35,cpos.x));cpos.z=Math.max(GYM.z0+.35,Math.min(GYM.z1-.35,cpos.z))}
- camera.position.lerp(cpos,Math.min(1,dt*10));if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.5)}camera.lookAt(tgt);
+ camera.position.lerp(cpos,FPSN?1:Math.min(1,dt*10));FPSN=0;if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.5)}camera.lookAt(tgt);
 }
 const pv=new T.Vector3();
 function overlays(){
@@ -2725,7 +2725,7 @@ function fairFoe(){if(!P)return null;const a=ents.filter(o=>alive(o)&&(o.ai==='e
  if(f.ai==='meat'||(typeof DS!=='undefined'&&DS&&f===DS.boss)||(C2&&C2.ents&&C2.ents.includes(f))||CUR.final||rescue||P.ko||P.car||P.hp<P.max*.25)return null;return f}
 
 // ---- вид из салона (салон E34)
-var FPV=0,FPA=0,FPI=null,FPL=0,FPS={yo:0,po:0,idle:9,cy:0,cp:0,fov:60,near:.25},FPG=null;
+var FPSN=0,FPV=0,FPA=0,FPI=null,FPL=0,FPS={yo:0,po:0,idle:9,cy:0,cp:0,fov:60,near:.25},FPG=null;
 var FP_S=1.127,FP_EYE=[.42,1.5,-.12];
 function fpLoad(){if(FPI||FPL||!T.GLTFLoader)return;FPL=1;new T.GLTFLoader().load('e34-int.glb',gl=>{const s=FP_S,r=gl.scene,g=new T.Group();r.scale.setScalar(s);r.position.set(0,.43-.111*s,.107*s);g.add(r);
  const fl=fpFleck();
@@ -2752,19 +2752,19 @@ function fpLoad(){if(FPI||FPL||!T.GLTFLoader)return;FPL=1;new T.GLTFLoader().loa
  const piv=(re,c,ax)=>{const L=[];r.traverse(o=>{if(o.isMesh&&re.test(o.name))L.push(o)});if(!L.length)return null;const p=new T.Group();p.position.set(c[0],c[1],c[2]);p.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(ax[0],ax[1],ax[2]).normalize());r.add(p);r.updateMatrixWorld(true);L.forEach(m=>p.attach(m));p.userData.q0=p.quaternion.clone();return p};
  const nA=[0,-.37,.93];
  g.userData={wh:piv(/steering_wheel/,[.3747,.722,.306],[0,.4383,-.8988]),sp:piv(/speed_min_gauge/,[.432,.765,.565],nA),tc:piv(/tach_min_gauge/,[.322,.764,.566],nA)};
- g.visible=false;FPI=g;CAR.body.add(g)},undefined,()=>{FPL=0})}
+ FPI=g;CAR.body.add(g);try{g.visible=true;fpGlass(1);renderer.compile(scene,camera);fpGlass(0)}catch(err){}g.visible=false},undefined,()=>{FPL=0})}
 function fpFleck(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#38393e';x.fillRect(0,0,256,256);for(let i=0;i<5000;i++){x.fillStyle='rgba('+(40+Math.random()*30|0)+','+(41+Math.random()*30|0)+','+(46+Math.random()*30|0)+',.6)';x.fillRect(Math.random()*256,Math.random()*256,2,2)}const cs=['#3d7be0','#6a4cc4','#d23a44','#3d7be0'];for(let i=0;i<70;i++){x.save();x.translate(Math.random()*256,Math.random()*256);x.rotate(-.6+Math.random()*.3);x.fillStyle=cs[i%4];x.fillRect(0,0,7+Math.random()*6,2.2);x.restore()}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);return t}
 var FPH=null;function fpGlass(on){if(!FPG){FPG=[];FPH=[];CAR.body.traverse(o=>{if(!o.isMesh)return;if(o.userData.mn==='material'){const m=o.material.clone();m.transparent=true;m.opacity=.1;m.depthWrite=false;FPG.push({o,a:o.material,b:m})}else if(!o.userData.mn&&o.material&&o.material.color&&o.material.color.getHex()===0x050506)FPH.push(o)})}FPG.forEach(q=>{q.o.material=on?q.b:q.a});FPH.forEach(o=>{o.visible=!on})}
 function fpTick(){const inCar=!!(P&&P.car&&(P.car.ph==='in'||P.car.ph==='close')&&P.car.seat===0);const want=!!(FPV&&inCar&&!CS&&!SNP&&FPI);
  if(FPV&&inCar&&!FPI)fpLoad();if(FPI&&FPI.parent!==CAR.body)CAR.body.add(FPI);
  if(want&&!FPA){FPA=1;FPI.visible=true;fpGlass(1);FPS.fov=camera.fov;FPS.near=camera.near;camera.near=.05;camera.fov=68;camera.updateProjectionMatrix();FPS.cy=camYaw;FPS.cp=camPitch;FPS.yo=0;FPS.po=0;FPS.idle=9}
- else if(!want&&FPA){FPA=0;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in')o.m.root.visible=false});if(FPI)FPI.visible=false;fpGlass(0);camera.fov=FPS.fov;camera.near=FPS.near;camera.updateProjectionMatrix();if(P)P.m.root.visible=!(P.car&&P.car.ph==='in');camYaw=CAR.yaw+Math.PI}
+ else if(!want&&FPA){FPA=0;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in')o.m.root.visible=false});if(FPI)FPI.visible=false;fpGlass(0);camera.fov=FPS.fov;camera.near=FPS.near;camera.updateProjectionMatrix();if(P)P.m.root.visible=!(P.car&&P.car.ph==='in');camYaw=CAR.yaw+Math.PI;FPSN=1}
  if(!FPA&&FPI)CAR.occ.forEach(o=>{if(o&&o.car&&o.car.ph==='in'&&o.m.root.visible)o.m.root.visible=false});
  if(FPA){P.m.root.visible=false;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in'&&!o.ko){o.m.root.visible=true;o.m.root.position.y+=.12}});const u=FPI.userData,mx=40,v=Math.abs(CAR.spd);
-  if(u.wh)u.wh.quaternion.copy(u.wh.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),CAR.st*2.6));
-  if(u.sp)u.sp.quaternion.copy(u.sp.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-Math.min(1,v/mx)*3.9));
+  if(u.wh)u.wh.quaternion.copy(u.wh.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-CAR.st*2.6));
+  if(u.sp)u.sp.quaternion.copy(u.sp.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),Math.min(1,v/mx)*3.9));
   const gr=Math.min(4,Math.floor(v/(mx/4.2))),rf=v<.5?.12:Math.min(1,.25+((v/(mx/4.2))-gr)*.65+(gr===4?.1:0));
-  if(u.tc)u.tc.quaternion.copy(u.tc.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-rf*3.7))}}
+  if(u.tc)u.tc.quaternion.copy(u.tc.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),rf*3.7))}}
 function fpCam(dt){const s=FPS,dy=camYaw-s.cy,dp=camPitch-s.cp;s.cy=camYaw;s.cp=camPitch;
  if(drag){s.idle=0;s.yo=Math.max(-2.7,Math.min(2.7,s.yo+dy));s.po=Math.max(-.55,Math.min(.45,s.po-dp*1.4))}else{s.idle+=dt;if(s.idle>1.5){const k=1-Math.exp(-dt*4.5);s.yo-=s.yo*k;s.po-=s.po*k}}
  const [ex,ey,ez]=FP_EYE,pi=-.08+s.po;FPI.updateWorldMatrix(true,false);const e=FPI.localToWorld(new T.Vector3(ex,ey,ez)),t=FPI.localToWorld(new T.Vector3(ex+Math.sin(s.yo)*Math.cos(pi)*10,ey+Math.sin(pi)*10,ez+Math.cos(s.yo)*Math.cos(pi)*10));
