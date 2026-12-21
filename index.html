@@ -79,7 +79,7 @@ h1,h2{font-family:"Russo One",Rubik,sans-serif;font-weight:400}
  <div id="quest"></div>
  <div id="sms"><i id="smsav"></i><div><b id="smsn"></b><span id="smst"></span></div></div>
  <button id="mapb">Районы</button>
- <button id="radb">Радио: выкл</button>
+ <button id="radb">Радио: выкл</button>  <button id="fpvb">Вид: из салона</button>
  <div id="fade"></div>
 
 <style>
@@ -171,7 +171,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
 #phb{width:44px;height:44px;border-radius:12px;background:rgba(11,15,23,.8);font-size:20px}
 #bs{right:176px;bottom:6px;width:70px;height:70px;background:#2a2a30;border:3px solid #ffd400;color:#ffd400;display:none}
 #radb{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 96px);min-height:34px;padding:0 12px;border-radius:12px;background:rgba(11,15,23,.8);border:2px solid rgba(255,255,255,.6);font-family:"Russo One";font-size:12px;display:none}
-#radb.on{display:block}body.driving #bs{display:none!important}#jdark[hidden],#jesc[hidden]{display:none!important}
+#radb.on{display:block}#fpvb{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 138px);min-height:34px;padding:0 12px;border-radius:12px;background:rgba(11,15,23,.8);border:2px solid rgba(255,255,255,.6);font-family:"Russo One";font-size:12px;display:none}#fpvb.on{display:block}body.driving #bs{display:none!important}#jdark[hidden],#jesc[hidden]{display:none!important}
 .pk.kid{border-color:#3b4a6b}.pk.kid .n::after{content:" · мл.";font-size:12px;color:#b9c3d6}
 @media (orientation:landscape){.picks{grid-template-columns:repeat(6,minmax(0,1fr))!important}#title .wrap{max-width:980px}}
 </style>
@@ -184,7 +184,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 64</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 67</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -845,7 +845,7 @@ function mergeRide(R){const anchors=[[R.wrap,0],[R.doorRoot,0],...R.doors.map(d=
    const mm=new T.Mesh(mg,base.material);mm.userData.mn=base.userData.mn;mm.castShadow=false;mm.receiveShadow=false;A.add(mm);ms.forEach(m=>m.parent.remove(m))}}
  return R}
 function mountRide(m,car){car.body.add(m.wrap);car.body.add(m.doorRoot);if(m.doors.length)car.doors=m.doors;car.wheels.length=0;car.steer.length=0;m.st.forEach((sg,i)=>{car.g.add(sg);car.wheels.push(m.ws[i]);if(sg.position.z>0)car.steer.push(sg)})}
-function curRide(){if(S&&!isKid())return MODELS.bmw?'bmw':'nexia';return S&&S.ride!=='nexia'&&MODELS.bmw?'bmw':'nexia'}
+function curRide(){return MODELS.bmw?'bmw':'nexia'}
 function attachRides(){const a=curRide(),b=a==='nexia'?'bmw':'nexia';if(MODELS[a])mountRide(MODELS[a],CAR);if(PROP&&MODELS[b])mountRide(MODELS[b],PROP);setCarLook()}
 function swapRide(){if(!MODELS.nexia||!MODELS.bmw)return false;S.ride=curRide()==='nexia'?'bmw':'nexia';save();attachRides();return true}
 function loadRides(){if(!T.GLTFLoader)return;const ld=new T.GLTFLoader();
@@ -1855,9 +1855,11 @@ function call(){snd.ui();say(P,'Пацаны, сюда!',1.5);ents.filter(o=>o.a
 const tgt=new T.Vector3(),cpos=new T.Vector3(),tmp=new T.Vector3();
 function placeCam(dt){
  if(!P){camera.position.set(0,60,120);camera.lookAt(0,0,0);return}
+ fpTick();
  if(CS){csCamera(dt);return}
  if(SNP){snpCam(dt);return}
  const inCar=P.car&&(P.car.ph==='in'||P.car.ph==='close');
+ if(inCar&&FPA){fpCam(dt);return}
  if(inCar){tgt.set(CAR.x,1.4,CAR.z);if(Math.abs(CAR.spd)>1&&!drag){let a=CAR.yaw+Math.PI-camYaw;while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;camYaw+=a*Math.min(1,dt*2.5)}}else tgt.set(P.p.x,P.p.y+1.55,P.p.z);
  const inPy=!inCar&&PY&&CUR.home&&pyIn(P.p.x,P.p.z);const inG=!inCar&&!inPy&&gymIn(P.p.x,P.p.z)&&CUR.home;const inN=!inCar&&nurgIn(P.p.x,P.p.z);const inM=!inCar&&!inN&&mosqIn(P.p.x,P.p.z);let dist=inCar?8.6:inN?2.6:(inPy||inG||inM)?3.4:7;const dir=tmp.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
  for(let s=.6;s<=dist;s+=.3){const x=tgt.x+dir.x*s,y=tgt.y+dir.y*s,z=tgt.z+dir.z*s;let hitB=false;for(const b of BOXES){if(b.h>2.5&&y<b.h+.2&&x>b.x0-.3&&x<b.x1+.3&&z>b.z0-.3&&z<b.z1+.3){hitB=true;break}}if(hitB){dist=Math.max(1.5,s-.4);break}}
@@ -1900,7 +1902,7 @@ function hud(force){
  if(duel)$('#foeh').style.width=Math.max(0,duel.f.hp/duel.f.max*100)+'%';
  else{const bs=ents.find(o=>o.boss&&o.ai==='enemy'&&!o.ko);$('#foe').style.display='none'}
  sqUp();
- $('#mapb').classList.toggle('on',!!(P.car&&P.car.ph==='in')&&!isKid());$('#radb').classList.toggle('on',!!(P.car&&P.car.ph==='in'));if(hf%60===0)questUp();
+ $('#mapb').classList.toggle('on',!!(P.car&&P.car.ph==='in')&&!isKid());$('#radb').classList.toggle('on',!!(P.car&&P.car.ph==='in'));$('#fpvb').classList.toggle('on',!!(P.car&&P.car.ph==='in'&&P.car.seat===0));if(hf%60===0)questUp();
  if(force){$('#hname').textContent=P.c.name;const f=FACE[P.c.id],av=$('#ava');av.style.backgroundColor=P.c.col;if(f)av.style.backgroundImage='url('+f.src+')';av.style.borderColor=P.c.col;ents.forEach(fixHead)}
 }
 function sqUp(f){
@@ -2720,6 +2722,52 @@ function namazEnd(){const N=NMZ;NMZ=null;if(!N)return;N.L.forEach(e=>{e.nmz=null
 var FAIR={st:0,said:0};var FAIR_L=['По разам, не шакалим','По разам, пацаны, не шакалим','Не шакалим — один на один','По разам, не лезем'];
 function fairFoe(){if(!P)return null;const a=ents.filter(o=>alive(o)&&(o.ai==='enemy'||o.ai==='meat')&&Math.hypot(o.p.x-P.p.x,o.p.z-P.p.z)<26);if(!a.length){FAIR.st=0;FAIR.said=0;return null}if(!FAIR.st)FAIR.st=a.length;if(FAIR.st!==1||a.length!==1)return null;const f=a[0];
  if(f.ai==='meat'||(typeof DS!=='undefined'&&DS&&f===DS.boss)||(C2&&C2.ents&&C2.ents.includes(f))||CUR.final||rescue||P.ko||P.car||P.hp<P.max*.25)return null;return f}
+
+// ---- вид из салона (салон E34)
+var FPV=0,FPA=0,FPI=null,FPL=0,FPS={yo:0,po:0,idle:9,cy:0,cp:0,fov:60,near:.25},FPG=null;
+var FP_S=1.127,FP_EYE=[.42,1.5,-.12];
+function fpLoad(){if(FPI||FPL||!T.GLTFLoader)return;FPL=1;new T.GLTFLoader().load('e34-int.glb',gl=>{const s=FP_S,r=gl.scene,g=new T.Group();r.scale.setScalar(s);r.position.set(0,.43-.111*s,.107*s);g.add(r);
+ const fl=fpFleck();
+ r.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false;const m0=o.material;if(!m0)return;const mn=m0.name||'',on=o.name||'';
+  if(/gauge|digital|badge|reflector|mirrorMiddle/.test(mn)){if(m0.isMeshStandardMaterial){m0.metalness=0;m0.roughness=1;if(/gauge_emissive|digital/.test(mn))m0.emissive.setRGB(1,.75,.4);else if(m0.map){m0.color.setRGB(2,2,2);m0.emissive.setHex(0x111111)}}return}
+  let c=null,map=null;
+  if(/steering_wheel/.test(on))c=/stitch/.test(mn)?0x55565a:0x1d1d20;
+  else if(/seat[LR]/.test(on)){if(/leather/.test(mn)){c=0xffffff;map=fl}else if(/cloth/.test(mn))c=0x232326;else c=0x2a2b2e}
+  else if(/headliner/.test(mn))c=0xb4b3ae;
+  else if(/bump_leather3/.test(mn))c=0x46474b;
+  else if(/bump_leather|leather/.test(mn))c=0x313236;
+  else if(/stitch/.test(mn))c=0x46474b;
+  else if(/plastic/.test(mn))c=0x2b2c2f;
+  else if(/metal|chrome/.test(mn))c=0x8d9096;
+  else if(/cloth/.test(mn))c=0x26272a;
+  else if(/mottled/.test(mn))c=0x303134;
+  else c=0x18181a;
+  const keep=/plastic/.test(mn)&&!/seat/.test(on)?m0.map:null;
+  const m=new T.MeshLambertMaterial({color:c,map:map||keep||null});
+  if(keep){m.color.setRGB(3,3,3);m.emissive.setHex(0x202124)}else{const cc=new T.Color(c);m.emissive.copy(map?new T.Color(0x202125):cc.multiplyScalar(.34))}
+  if(map)m.emissiveMap=null;
+  o.material=m});
+ {const cp=new T.Mesh(new T.BoxGeometry(1.5,.04,2.3),new T.MeshLambertMaterial({color:0x3b3b3e,emissive:0x151517}));cp.position.set(0,.13,-.35);r.add(cp)}
+ const piv=(re,c,ax)=>{const L=[];r.traverse(o=>{if(o.isMesh&&re.test(o.name))L.push(o)});if(!L.length)return null;const p=new T.Group();p.position.set(c[0],c[1],c[2]);p.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(ax[0],ax[1],ax[2]).normalize());r.add(p);r.updateMatrixWorld(true);L.forEach(m=>p.attach(m));p.userData.q0=p.quaternion.clone();return p};
+ const nA=[0,.25,.97];
+ g.userData={wh:piv(/steering_wheel/,[.374,.734,.303],[0,.47,.883]),sp:piv(/speed_min_gauge/,[.432,.765,.565],nA),tc:piv(/tach_min_gauge/,[.322,.764,.566],nA)};
+ g.visible=false;FPI=g;CAR.g.add(g)},undefined,()=>{FPL=0})}
+function fpFleck(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#38393e';x.fillRect(0,0,256,256);for(let i=0;i<5000;i++){x.fillStyle='rgba('+(40+Math.random()*30|0)+','+(41+Math.random()*30|0)+','+(46+Math.random()*30|0)+',.6)';x.fillRect(Math.random()*256,Math.random()*256,2,2)}const cs=['#3d7be0','#6a4cc4','#d23a44','#3d7be0'];for(let i=0;i<70;i++){x.save();x.translate(Math.random()*256,Math.random()*256);x.rotate(-.6+Math.random()*.3);x.fillStyle=cs[i%4];x.fillRect(0,0,7+Math.random()*6,2.2);x.restore()}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);return t}
+function fpGlass(on){if(!FPG){FPG=[];CAR.body.traverse(o=>{if(o.isMesh&&o.userData.mn==='material'){const m=o.material.clone();m.transparent=true;m.opacity=.1;m.depthWrite=false;FPG.push({o,a:o.material,b:m})}})}FPG.forEach(q=>{q.o.material=on?q.b:q.a})}
+function fpTick(){const inCar=!!(P&&P.car&&(P.car.ph==='in'||P.car.ph==='close')&&P.car.seat===0);const want=!!(FPV&&inCar&&!CS&&!SNP&&FPI);
+ if(FPV&&inCar&&!FPI)fpLoad();if(FPI&&FPI.parent!==CAR.g)CAR.g.add(FPI);
+ if(want&&!FPA){FPA=1;FPI.visible=true;fpGlass(1);FPS.fov=camera.fov;FPS.near=camera.near;camera.near=.05;camera.fov=68;camera.updateProjectionMatrix();FPS.cy=camYaw;FPS.cp=camPitch;FPS.yo=0;FPS.po=0;FPS.idle=9}
+ else if(!want&&FPA){FPA=0;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in')o.m.root.visible=false});if(FPI)FPI.visible=false;fpGlass(0);camera.fov=FPS.fov;camera.near=FPS.near;camera.updateProjectionMatrix();if(P)P.m.root.visible=true;camYaw=CAR.yaw+Math.PI}
+ if(FPA){P.m.root.visible=false;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in'&&!o.ko)o.m.root.visible=true});const u=FPI.userData,mx=40,v=Math.abs(CAR.spd);
+  if(u.wh)u.wh.quaternion.copy(u.wh.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-CAR.st*4.2));
+  if(u.sp)u.sp.quaternion.copy(u.sp.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-Math.min(1,v/mx)*3.9));
+  const gr=Math.min(4,Math.floor(v/(mx/4.2))),rf=v<.5?.12:Math.min(1,.25+((v/(mx/4.2))-gr)*.65+(gr===4?.1:0));
+  if(u.tc)u.tc.quaternion.copy(u.tc.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-rf*3.7))}}
+function fpCam(dt){const s=FPS,dy=camYaw-s.cy,dp=camPitch-s.cp;s.cy=camYaw;s.cp=camPitch;
+ if(drag){s.idle=0;s.yo=Math.max(-2.7,Math.min(2.7,s.yo+dy));s.po=Math.max(-.55,Math.min(.45,s.po-dp*1.4))}else{s.idle+=dt;if(s.idle>1.5){const k=1-Math.exp(-dt*4.5);s.yo-=s.yo*k;s.po-=s.po*k}}
+ const [ex,ey,ez]=FP_EYE,[wx,wz]=toW(ex,ez),y=(CAR.y||0)+ey,ya=CAR.yaw+s.yo,pi=-.08+s.po;
+ camera.position.set(wx,y,wz);camera.lookAt(wx+Math.sin(ya)*Math.cos(pi)*10,y+Math.sin(pi)*10,wz+Math.cos(ya)*Math.cos(pi)*10)}
+(function(){const b=document.getElementById('fpvb');if(b)b.onclick=()=>{FPV=FPV?0:1;b.textContent=FPV?'Вид: сзади':'Вид: из салона';if(snd&&snd.ui)snd.ui();if(FPV)fpLoad()}})();
 
 function buildShops(cx,cz){slab(cx,cz);const dark=M(0x2b2b31),fz=cz-BL/2+9;
  box(14,5.5,11,dark,cx-9,0,fz+5.5,true);const s1=new T.Mesh(new T.PlaneGeometry(10,1.8),new T.MeshBasicMaterial({map:bizSign('ОРУЖЕЙКА','#7a1010')}));s1.position.set(cx-9,4.4,fz-.02);s1.rotation.y=Math.PI;ADD(s1);
