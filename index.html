@@ -69,6 +69,7 @@ h1,h2{font-family:"Russo One",Rubik,sans-serif;font-weight:400}
   <div id="ava"></div>
   <div id="hinfo"><div id="hname">—</div><div class="bar"><i id="hp"></i></div><div class="bar" id="xpw"><i id="xp"></i></div></div>
   <div id="som" style="display:none">0 с</div>
+  <button id="fpvb" aria-label="Вид">📷</button>
   <button id="phb" aria-label="Телефон">📱</button>
   <button id="mb" aria-label="Меню">☰</button>
  </header>
@@ -79,7 +80,7 @@ h1,h2{font-family:"Russo One",Rubik,sans-serif;font-weight:400}
  <div id="quest"></div>
  <div id="sms"><i id="smsav"></i><div><b id="smsn"></b><span id="smst"></span></div></div>
  <button id="mapb">Районы</button>
- <button id="radb">Радио: выкл</button>  <button id="fpvb">Вид: из салона</button>
+ <button id="radb">Радио: выкл</button>
  <div id="fade"></div>
 
 <style>
@@ -171,7 +172,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
 #phb{width:44px;height:44px;border-radius:12px;background:rgba(11,15,23,.8);font-size:20px}
 #bs{right:176px;bottom:6px;width:70px;height:70px;background:#2a2a30;border:3px solid #ffd400;color:#ffd400;display:none}
 #radb{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 96px);min-height:34px;padding:0 12px;border-radius:12px;background:rgba(11,15,23,.8);border:2px solid rgba(255,255,255,.6);font-family:"Russo One";font-size:12px;display:none}
-#radb.on{display:block}#fpvb{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 138px);min-height:34px;padding:0 12px;border-radius:12px;background:rgba(11,15,23,.8);border:2px solid rgba(255,255,255,.6);font-family:"Russo One";font-size:12px;display:none}#fpvb.on{display:block}body.driving #bs{display:none!important}#jdark[hidden],#jesc[hidden]{display:none!important}
+#radb.on{display:block}#fpvb{width:38px;height:38px;border-radius:11px;background:rgba(11,15,23,.8);font-size:17px;display:none;align-self:center}#fpvb.on{display:block}#fpvb.act{background:rgba(255,212,0,.85)}body.driving #bs{display:none!important}#jdark[hidden],#jesc[hidden]{display:none!important}
 .pk.kid{border-color:#3b4a6b}.pk.kid .n::after{content:" · мл.";font-size:12px;color:#b9c3d6}
 @media (orientation:landscape){.picks{grid-template-columns:repeat(6,minmax(0,1fr))!important}#title .wrap{max-width:980px}}
 </style>
@@ -184,7 +185,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 67</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 68</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -2749,25 +2750,26 @@ function fpLoad(){if(FPI||FPL||!T.GLTFLoader)return;FPL=1;new T.GLTFLoader().loa
   o.material=m});
  {const cp=new T.Mesh(new T.BoxGeometry(1.5,.04,2.3),new T.MeshLambertMaterial({color:0x3b3b3e,emissive:0x151517}));cp.position.set(0,.13,-.35);r.add(cp)}
  const piv=(re,c,ax)=>{const L=[];r.traverse(o=>{if(o.isMesh&&re.test(o.name))L.push(o)});if(!L.length)return null;const p=new T.Group();p.position.set(c[0],c[1],c[2]);p.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),new T.Vector3(ax[0],ax[1],ax[2]).normalize());r.add(p);r.updateMatrixWorld(true);L.forEach(m=>p.attach(m));p.userData.q0=p.quaternion.clone();return p};
- const nA=[0,.25,.97];
- g.userData={wh:piv(/steering_wheel/,[.374,.734,.303],[0,.47,.883]),sp:piv(/speed_min_gauge/,[.432,.765,.565],nA),tc:piv(/tach_min_gauge/,[.322,.764,.566],nA)};
- g.visible=false;FPI=g;CAR.g.add(g)},undefined,()=>{FPL=0})}
+ const nA=[0,-.37,.93];
+ g.userData={wh:piv(/steering_wheel/,[.3747,.722,.306],[0,.4383,-.8988]),sp:piv(/speed_min_gauge/,[.432,.765,.565],nA),tc:piv(/tach_min_gauge/,[.322,.764,.566],nA)};
+ g.visible=false;FPI=g;CAR.body.add(g)},undefined,()=>{FPL=0})}
 function fpFleck(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#38393e';x.fillRect(0,0,256,256);for(let i=0;i<5000;i++){x.fillStyle='rgba('+(40+Math.random()*30|0)+','+(41+Math.random()*30|0)+','+(46+Math.random()*30|0)+',.6)';x.fillRect(Math.random()*256,Math.random()*256,2,2)}const cs=['#3d7be0','#6a4cc4','#d23a44','#3d7be0'];for(let i=0;i<70;i++){x.save();x.translate(Math.random()*256,Math.random()*256);x.rotate(-.6+Math.random()*.3);x.fillStyle=cs[i%4];x.fillRect(0,0,7+Math.random()*6,2.2);x.restore()}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);return t}
-function fpGlass(on){if(!FPG){FPG=[];CAR.body.traverse(o=>{if(o.isMesh&&o.userData.mn==='material'){const m=o.material.clone();m.transparent=true;m.opacity=.1;m.depthWrite=false;FPG.push({o,a:o.material,b:m})}})}FPG.forEach(q=>{q.o.material=on?q.b:q.a})}
+var FPH=null;function fpGlass(on){if(!FPG){FPG=[];FPH=[];CAR.body.traverse(o=>{if(!o.isMesh)return;if(o.userData.mn==='material'){const m=o.material.clone();m.transparent=true;m.opacity=.1;m.depthWrite=false;FPG.push({o,a:o.material,b:m})}else if(!o.userData.mn&&o.material&&o.material.color&&o.material.color.getHex()===0x050506)FPH.push(o)})}FPG.forEach(q=>{q.o.material=on?q.b:q.a});FPH.forEach(o=>{o.visible=!on})}
 function fpTick(){const inCar=!!(P&&P.car&&(P.car.ph==='in'||P.car.ph==='close')&&P.car.seat===0);const want=!!(FPV&&inCar&&!CS&&!SNP&&FPI);
- if(FPV&&inCar&&!FPI)fpLoad();if(FPI&&FPI.parent!==CAR.g)CAR.g.add(FPI);
+ if(FPV&&inCar&&!FPI)fpLoad();if(FPI&&FPI.parent!==CAR.body)CAR.body.add(FPI);
  if(want&&!FPA){FPA=1;FPI.visible=true;fpGlass(1);FPS.fov=camera.fov;FPS.near=camera.near;camera.near=.05;camera.fov=68;camera.updateProjectionMatrix();FPS.cy=camYaw;FPS.cp=camPitch;FPS.yo=0;FPS.po=0;FPS.idle=9}
- else if(!want&&FPA){FPA=0;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in')o.m.root.visible=false});if(FPI)FPI.visible=false;fpGlass(0);camera.fov=FPS.fov;camera.near=FPS.near;camera.updateProjectionMatrix();if(P)P.m.root.visible=true;camYaw=CAR.yaw+Math.PI}
- if(FPA){P.m.root.visible=false;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in'&&!o.ko)o.m.root.visible=true});const u=FPI.userData,mx=40,v=Math.abs(CAR.spd);
-  if(u.wh)u.wh.quaternion.copy(u.wh.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-CAR.st*4.2));
+ else if(!want&&FPA){FPA=0;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in')o.m.root.visible=false});if(FPI)FPI.visible=false;fpGlass(0);camera.fov=FPS.fov;camera.near=FPS.near;camera.updateProjectionMatrix();if(P)P.m.root.visible=!(P.car&&P.car.ph==='in');camYaw=CAR.yaw+Math.PI}
+ if(!FPA&&FPI)CAR.occ.forEach(o=>{if(o&&o.car&&o.car.ph==='in'&&o.m.root.visible)o.m.root.visible=false});
+ if(FPA){P.m.root.visible=false;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in'&&!o.ko){o.m.root.visible=true;o.m.root.position.y+=.12}});const u=FPI.userData,mx=40,v=Math.abs(CAR.spd);
+  if(u.wh)u.wh.quaternion.copy(u.wh.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),CAR.st*2.6));
   if(u.sp)u.sp.quaternion.copy(u.sp.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-Math.min(1,v/mx)*3.9));
   const gr=Math.min(4,Math.floor(v/(mx/4.2))),rf=v<.5?.12:Math.min(1,.25+((v/(mx/4.2))-gr)*.65+(gr===4?.1:0));
   if(u.tc)u.tc.quaternion.copy(u.tc.userData.q0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),-rf*3.7))}}
 function fpCam(dt){const s=FPS,dy=camYaw-s.cy,dp=camPitch-s.cp;s.cy=camYaw;s.cp=camPitch;
  if(drag){s.idle=0;s.yo=Math.max(-2.7,Math.min(2.7,s.yo+dy));s.po=Math.max(-.55,Math.min(.45,s.po-dp*1.4))}else{s.idle+=dt;if(s.idle>1.5){const k=1-Math.exp(-dt*4.5);s.yo-=s.yo*k;s.po-=s.po*k}}
- const [ex,ey,ez]=FP_EYE,[wx,wz]=toW(ex,ez),y=(CAR.y||0)+ey,ya=CAR.yaw+s.yo,pi=-.08+s.po;
- camera.position.set(wx,y,wz);camera.lookAt(wx+Math.sin(ya)*Math.cos(pi)*10,y+Math.sin(pi)*10,wz+Math.cos(ya)*Math.cos(pi)*10)}
-(function(){const b=document.getElementById('fpvb');if(b)b.onclick=()=>{FPV=FPV?0:1;b.textContent=FPV?'Вид: сзади':'Вид: из салона';if(snd&&snd.ui)snd.ui();if(FPV)fpLoad()}})();
+ const [ex,ey,ez]=FP_EYE,pi=-.08+s.po;FPI.updateWorldMatrix(true,false);const e=FPI.localToWorld(new T.Vector3(ex,ey,ez)),t=FPI.localToWorld(new T.Vector3(ex+Math.sin(s.yo)*Math.cos(pi)*10,ey+Math.sin(pi)*10,ez+Math.cos(s.yo)*Math.cos(pi)*10));
+ camera.position.copy(e);camera.lookAt(t)}
+(function(){const b=document.getElementById('fpvb');if(b)b.onclick=()=>{FPV=FPV?0:1;b.classList.toggle('act',!!FPV);if(snd&&snd.ui)snd.ui();if(FPV)fpLoad()}})();
 
 function buildShops(cx,cz){slab(cx,cz);const dark=M(0x2b2b31),fz=cz-BL/2+9;
  box(14,5.5,11,dark,cx-9,0,fz+5.5,true);const s1=new T.Mesh(new T.PlaneGeometry(10,1.8),new T.MeshBasicMaterial({map:bizSign('ОРУЖЕЙКА','#7a1010')}));s1.position.set(cx-9,4.4,fz-.02);s1.rotation.y=Math.PI;ADD(s1);
