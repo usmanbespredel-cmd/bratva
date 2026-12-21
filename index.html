@@ -184,7 +184,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 62</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 63</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -1802,7 +1802,7 @@ function animate(e,t){
  if(e.nmz&&!e.ko){const r=nmzPose(e.nmz);th=[r.th,r.th];kn=[r.kn,r.kn];ua=[r.ua,r.ua];fa=[r.fa,r.fa];uz=[r.uz,-r.uz];sx=r.sx;m.bod.position.y=by-m.legL*r.by;m.spine.rotation.y=r.sy}else m.spine.rotation.y=0;
  if(e.rifleA&&!e.ko){ua=[-1.45,-1.72];fa=[-.55,0];uz=[.5,-.08];sx=Math.max(sx,.12)}
  if(e.pushA&&!e.ko){ua=[-1.2,-1.2];fa=[-.35,-.35];uz=[-.12,.12];sx=.3}
- if(e.ko){const k=Math.min(1,e.kt*5);m.bod.rotation.x=-Math.PI/2*k;m.bod.position.y=.12*k;ua=[-2.7,-2.7];fa=[0,0];th=[0,0];kn=[.1,.1];sx=0}
+ if(e.ko){const k=Math.min(1,e.kt*5);m.bod.rotation.x=-Math.PI/2*k;m.bod.position.y=.12*k;ua=[-2.7,-2.7];fa=[0,0];th=[0,0];kn=[.1,.1];sx=0;if(e.bedL){ua=[-.12,-.12];fa=[-.3,-.3];uz=[-.2,.2];kn=[.04,.04]}}else if(e.bedL){e.bedL=0;e.m.head.position.z-=.15}
  if(e.aimG&&!e.ko){ua[1]=-1.5;fa[1]=-.05;uz[1]=-.05}
  if(e.hang){m.bod.rotation.x=Math.PI;m.bod.position.y=0}
  m.spine.rotation.x=sx;
@@ -2199,13 +2199,15 @@ function c2Room(x,y,z,w,d,h,wall,floor){const g=new T.Group();const fl=new T.Mes
  for(const [a,b,ww,dd] of [[0,-d/2,w,.2],[0,d/2,w,.2],[-w/2,0,.2,d],[w/2,0,.2,d]]){const m=new T.Mesh(new T.BoxGeometry(ww,h,dd),wall);m.position.set(x+a,y+h/2,z+b);g.add(m)}
  return g}
 function c2HospSet(){const x=STU.x,y=STU.y,z=STU.z,g=c2Room(x,y,z,7,6,3.2,M(0xc4d0d8),M(0x7c8e9a));const add=(geo,mat,px,py,pz)=>{const m=new T.Mesh(geo,mat);m.position.set(x+px,y+py,z+pz);g.add(m);return m};
- const mt=M(0x9aa6b2);for(const [a,b] of [[-.5,-1.05],[.5,-1.05],[-.5,1.05],[.5,1.05]])add(new T.CylinderGeometry(.03,.03,.42,6),mt,a,.21,b);
- add(new T.BoxGeometry(1.1,.08,2.25),mt,0,.42,0);add(new T.BoxGeometry(1.02,.16,2.15),M(0xf2f4f6),0,.52,0);add(new T.BoxGeometry(1.1,.55,.06),mt,0,.75,1.12);add(new T.BoxGeometry(1.1,.3,.06),mt,0,.6,-1.12);
- add(new T.BoxGeometry(.66,.12,.36),M(0xffffff),0,.66,.86);add(new T.BoxGeometry(1.06,.05,1.05),M(0x6f9ac0),0,.69,-.55);
- add(new T.BoxGeometry(.6,.45,.12),M(0x222a30),1.1,1.45,.9);add(new T.PlaneGeometry(.5,.35),new T.MeshBasicMaterial({color:0x0c3a1a}),1.1,1.45,.835).rotation.y=Math.PI;g.userData.ln=add(new T.PlaneGeometry(.46,.03),new T.MeshBasicMaterial({color:0x48ff7a}),1.1,1.45,.83);g.userData.ln.rotation.y=Math.PI;
- add(new T.CylinderGeometry(.025,.025,1.7,6),M(0xb0b8c0),-.85,.85,.7);add(new T.BoxGeometry(.18,.28,.06),new T.MeshLambertMaterial({color:0xd8eef8,transparent:true,opacity:.85}),-.85,1.55,.7);add(new T.CylinderGeometry(.006,.006,.9,4),M(0xd0e8f0),-.6,1.1,.55).rotation.z=.6;
+ const mt=M(0x9aa6b2);for(const [a,b] of [[-.58,-1.42],[.58,-1.42],[-.58,1.42],[.58,1.42]])add(new T.CylinderGeometry(.03,.03,.42,6),mt,a,.21,b);
+ add(new T.BoxGeometry(1.26,.08,3),mt,0,.42,0);add(new T.BoxGeometry(1.18,.16,2.9),M(0xf2f4f6),0,.52,0);add(new T.BoxGeometry(1.26,.55,.06),mt,0,.75,1.5);add(new T.BoxGeometry(1.26,.3,.06),mt,0,.6,-1.5);
+ add(new T.BoxGeometry(.7,.06,.38),M(0xffffff),0,.63,1.22);add(new T.BoxGeometry(1.22,.05,1.7),M(0x6f9ac0),0,.69,-.6);
+ add(new T.BoxGeometry(.6,.45,.12),M(0x222a30),-1.1,1.95,2.84);add(new T.PlaneGeometry(.5,.35),new T.MeshBasicMaterial({color:0x0c3a1a}),-1.1,1.95,2.775).rotation.y=Math.PI;g.userData.ln=add(new T.PlaneGeometry(.46,.03),new T.MeshBasicMaterial({color:0x48ff7a}),-1.1,1.95,2.77);g.userData.ln.rotation.y=Math.PI;
+ add(new T.CylinderGeometry(.025,.025,1.7,6),M(0xb0b8c0),-.95,.85,.7);add(new T.BoxGeometry(.18,.28,.06),new T.MeshLambertMaterial({color:0xd8eef8,transparent:true,opacity:.85}),-.95,1.55,.7);add(new T.CylinderGeometry(.006,.006,.9,4),M(0xd0e8f0),-.7,1.1,.55).rotation.z=.6;
  add(new T.PlaneGeometry(1.8,1.2),new T.MeshBasicMaterial({color:0x9cc8ee}),0,1.7,-2.88);add(new T.BoxGeometry(1.2,.05,.3),new T.MeshBasicMaterial({color:0xffffff}),0,3.08,0);add(new T.BoxGeometry(.5,.8,.45),M(0xc8ccd0),-1.4,.4,1.1);add(new T.BoxGeometry(.6,.9,.6),M(0x8aa0b0),2.6,.45,-2.2);
  return{g,x,y,z,bedY:y+.6}}
+function c2BedFix(e,H){if(e&&!e.bedL){e.bedL=1;e.m.head.position.z+=.15;try{c2GunOff(e)}catch(err){}}const fx=()=>{if(!e||!e.pin||!e.ko)return;e.m.root.updateMatrixWorld(true);const hp=new T.Vector3();e.m.head.getWorldPosition(hp);let mn=1e9;const v=new T.Vector3();e.m.legs.forEach(L=>L.hp.traverse(o=>{if(o.isMesh&&o.visible&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;for(const yy of[b.min.y,b.max.y])for(const xx of[b.min.x,b.max.x])for(const zz of[b.min.z,b.max.z]){v.set(xx,yy,zz).applyMatrix4(o.matrixWorld);if(v.y<mn)mn=v.y}}}));
+ const dz=H.z+1.12-hp.z,dy=Math.max(-.3,Math.min(.3,H.y+.63-mn));if(Math.abs(dz)<3){e.pin.z+=dz;e.p.z=e.pin.z}if(mn<1e8){e.pin.y+=dy;e.p.y=e.pin.y}};setTimeout(fx,150);setTimeout(fx,500)}
 function c2Pistol(){const g=new T.Group(),sl=new T.MeshPhongMaterial({color:0x2a2c30,shininess:60,specular:0x666666}),fr=M(0x1b1b1d),gr=M(0x121212);
  const slide=new T.Mesh(new T.BoxGeometry(.034,.2,.042),sl);slide.position.set(0,-.1,.012);g.add(slide);
  const brl=new T.Mesh(new T.CylinderGeometry(.008,.008,.02,8),M(0x050505));brl.position.set(0,-.205,.014);g.add(brl);
@@ -2254,7 +2256,7 @@ function c2Bomb1(){const r=c2R();C2.ph='bomb';C2.cv=Math.max(7,Math.min(11,Math.
   cam:(c,dt)=>{const bt=C2.boomed?c.t-C2.bT:0,a=CAR.yaw+(C2.boomed?2.3+bt*.06:.7)+c.t*.04,r=C2.boomed?Math.max(7.5,12-bt*.6):C2.jumped?9:6.5,sh=c2Shake();camera.position.set(CAR.x+Math.sin(a)*r+(Math.random()-.5)*sh,(C2.boomed?2.6:1.7)+(Math.random()-.5)*sh,CAR.z+Math.cos(a)*r);camera.lookAt(CAR.x,C2.boomed?1.4:1,CAR.z)},
   done:()=>{if(!C2.jumped)c2BombState();if(!C2.boomed){C2.boomed=1;C2.wreck=c2Wreck()}TS=1;fadeTo(c2Hosp)}})}
 function c2Hosp(){const H=c2HospSet();c2Set(H.g);const r=c2R();let coma=ents.find(o=>o.c&&o.c.id===r.coma);if(!coma)coma=c2Ent(BY[r.coma],'vipx',H.x,H.z,false);
- coma.ai='vipx';coma.m.root.visible=true;c2Pin(coma,H.x,H.bedY,H.z-.85,Math.PI);coma.ko=1;coma.kt=1;
+ coma.ai='vipx';coma.m.root.visible=true;c2Pin(coma,H.x,H.bedY,H.z-.85,Math.PI);coma.ko=1;coma.kt=1;c2BedFix(coma,H);
  const doc=c2Ent(DOC_C(),'vipx',H.x+1.6,H.z+.3,false);c2Pin(doc,H.x+1.5,H.y,H.z+.4,-Math.PI/2);
  const sp=[c2E('me'),c2E('par'),c2E('wnd')];sp.forEach((e,i)=>{if(e)c2Pin(e,H.x-1.3,H.y,H.z+1.5-i*1.05,Math.PI/2)});
  C2.monT=0;C2.H=H;
@@ -2544,7 +2546,7 @@ function c2Plane(){const g=new T.Group(),w=M(0xf2f3f5),b=M(0x1d4f9a);const f=new
  for(const s of [-1,1]){const en=new T.Mesh(new T.CylinderGeometry(.8,.8,3,12),M(0xb8bcc2));en.rotation.z=Math.PI/2;en.position.set(2.5,1.7,s*6);g.add(en)}
  for(let i=-5;i<=8;i++){const wd=new T.Mesh(new T.PlaneGeometry(.5,.6),M(0x1c2a3a));wd.position.set(i*1.7,4.3,1.91);g.add(wd)}
  const dr=new T.Mesh(new T.PlaneGeometry(1.1,2),M(0x9aa3ad));dr.position.set(-2.5,3.6,1.92);g.add(dr);return g}
-function c2InsertSets(){const r=c2R(),H=c2HospSet();c2Set(H.g);const coma=c2Ent(BY[r.coma],'vipx',H.x,H.z,false);c2Pin(coma,H.x,H.bedY,H.z-.85,Math.PI);coma.ko=1;coma.kt=1;
+function c2InsertSets(){const r=c2R(),H=c2HospSet();c2Set(H.g);const coma=c2Ent(BY[r.coma],'vipx',H.x,H.z,false);c2Pin(coma,H.x,H.bedY,H.z-.85,Math.PI);coma.ko=1;coma.kt=1;c2BedFix(coma,H);
  const b1=c2Bomb(H.x+.8,H.y+.02,H.z-.2);H.g.add(b1);
  const y2=STU.y-30,x2=STU.x,z2=STU.z;const g2=c2Room(x2,y2,z2,7,6,3,M(0x6b5a4a),M(0x4a3f35));c2Set(g2);const so=new T.Mesh(new T.BoxGeometry(2.6,.5,.95),M(0x7a3a2a));so.position.set(x2,y2+.35,z2);g2.add(so);const sb=new T.Mesh(new T.BoxGeometry(2.6,.7,.25),M(0x6a3024));sb.position.set(x2,y2+.75,z2-.48);g2.add(sb);
  const hk=new T.Mesh(new T.CylinderGeometry(.12,.2,.8,8),M(0x2a6a7a));hk.position.set(x2+1.8,y2+.4,z2+.6);g2.add(hk);
