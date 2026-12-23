@@ -185,7 +185,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 75</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 76</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -1819,6 +1819,8 @@ function update(dt){
 }
 // ---- анимация моделей
 const lerp=(a,b,t)=>a+(b-a)*t;
+const _HV1=new T.Vector3(),_HV2=new T.Vector3(),_HQ=new T.Quaternion();
+function headTilt(e){const m=e.m;try{m.root.updateMatrixWorld(true);m.head.getWorldPosition(_HV1);m.spine.getWorldQuaternion(_HQ);_HV2.set(0,1,0).applyQuaternion(_HQ).multiplyScalar(.3).add(_HV1);_HV1.project(camera);_HV2.project(camera);const W=innerWidth,H=innerHeight,dx=(_HV2.x-_HV1.x)*W,dy=(_HV2.y-_HV1.y)*H;if(dx*dx+dy*dy>1e-6)m.head.material.rotation=Math.atan2(dy,dx)-Math.PI/2}catch(err){}}
 function animate(e,t){
  const m=e.m;m.root.position.copy(e.p);m.root.rotation.y=e.yaw;
  m.sh.visible=!e.car;if(!e.car)m.sh.position.y=.03-e.p.y+groundAt(e);
@@ -1849,6 +1851,7 @@ function animate(e,t){
  if(e.rifleA&&!e.ko){ua=[-1.45,-1.72];fa=[-.55,0];uz=[.5,-.08];sx=Math.max(sx,.12)}
  if(e.pushA&&!e.ko){ua=[-1.2,-1.2];fa=[-.35,-.35];uz=[-.12,.12];sx=.3}
  if(e.ko){const k=Math.min(1,e.kt*5);m.bod.rotation.x=-Math.PI/2*k;m.bod.position.y=.12*k;ua=[-2.7,-2.7];fa=[0,0];th=[0,0];kn=[.1,.1];sx=0;if(e.bedL){ua=[-.12,-.12];fa=[-.3,-.3];uz=[-.2,.2];kn=[.04,.04]}}else if(e.bedL){e.bedL=0;e.m.head.position.z-=.15}
+ if(m.head&&m.head.isSprite){if(e.ko||(GX&&GX.lie)){e._hr=1;headTilt(e)}else if(e._hr){e._hr=0;m.head.material.rotation=0}}
  if(e.aimG&&!e.ko){ua[1]=-1.5;fa[1]=-.05;uz[1]=-.05}
  if(e.hang){m.bod.rotation.x=Math.PI;m.bod.position.y=0}
  m.spine.rotation.x=sx;
@@ -2530,7 +2533,7 @@ function c2AirStart(){C2.ph='air';if(!AIRP)c2Airport();c2InsertSets();const par=
  const eb=c2Ent(EBAL2(),'vipx',x+1.5,z-8,false);ebalDress(eb);c2Pin(eb,x+1.5,0,z-8.2,0);eb.aimG=1;c2Remote(eb);C2.eb=eb;
  c2Pin(P,x+1.5,0,z+3.6,Math.PI);P.aimG=1;c2Gun(P,'pistol');if(par)c2Pin(par,x-.4,0,z+4.4,Math.PI-.25);
  const I=C2.ins,X=x,Z=z;
- cutscene({title:'Аэропорт · Карпинка',nocast:1,slow:1.75,lines:c2L([[eb,'Стоять! Ещё шаг — и всё.'],['me','Пульт убрал.'],[eb,'Знаешь, что это? Пульт. В больнице, где лежит '+BY[c2R().coma].name+', — бомба.'],[eb,'И там, где отлёживается '+BY[c2R().wnd].name+', — тоже бомба.'],[eb,'Выбирай. Отпустишь — улечу, и все живы. Выстрелишь — палец сам нажмёт.']]),
+ cutscene({title:'Аэропорт · Карпинка',nocast:1,slow:1.75,lines:c2L([[eb,'Стоять! Ещё шаг — и всё.'],[eb,'Знаешь, что это? Пульт. В больнице, где лежит '+BY[c2R().coma].name+', — бомба.'],[eb,'И там, где отлёживается '+BY[c2R().wnd].name+', — тоже бомба.'],[eb,'Выбирай. Отпустишь — улечу, и все живы. Выстрелишь — палец сам нажмёт.']]),
   tick:(c,dt)=>{const b=(Math.floor(c.t*3)%2)?1:0;I.b1.userData.led.visible=I.b2.userData.led.visible=!!b},
   cam:(c,dt)=>{let tp,lk,k;if(c.li===2){k='i1';tp=new T.Vector3(I.H.x+2.5,I.H.y+1.9,I.H.z-.3);lk=new T.Vector3(I.H.x+.2,I.H.y+.45,I.H.z)}else if(c.li===3){k='i2';tp=new T.Vector3(I.p2.x+.3,I.p2.y+1.9,I.p2.z+2.6);lk=new T.Vector3(I.p2.x,I.p2.y+.5,I.p2.z+.2)}else if(c.spk===eb||c.li<0){k='e';tp=new T.Vector3(X+.2,1.7,Z-3.6);lk=new T.Vector3(X+1.5,1.55,Z-8.2)}else{k='p';tp=new T.Vector3(X+3.4,1.8,Z+6.6);lk=new T.Vector3(X+.8,1.5,Z+2.8)}c2Shot(c,k);c2Cam(c,tp,lk,Math.min(1,dt*2.5))},
   done:c2Choice})}
@@ -2571,7 +2574,7 @@ function c2DistAim(){const eb=C2.eb;C2.ph='aim';eb.yaw=Math.PI;TS=.3;C2.t0=perfo
   tick:dt=>{const left=Math.max(0,12-(performance.now()-C2.t0)/1000);$('#snpinfo').textContent='В голову! Осталось '+Math.ceil(left)+' c';if(left<=0&&C2.ph==='aim'){C2.ph='';snpOff();TS=1;c2DistFail()}}})}
 function c2DistWin(){const eb=C2.eb,par=c2E('par'),x=AIR.x,z=AIR.z;eb.ko=1;eb.kt=0;if(eb.c2tool){eb.c2tool.parent&&eb.c2tool.parent.remove(eb.c2tool);eb.c2tool=null}TS=.35;setTimeout(()=>{TS=1},1300);
  if(par&&par!==P){if(par.c2tool){par.c2tool.parent&&par.c2tool.parent.remove(par.c2tool);par.c2tool=null}par.aimG=0;c2Pin(par,x+2.6,0,z-9.4,-2.4)}
- cutscene({title:'',nocast:1,lead:1.6,lines:c2L([['par','Кнопку никто не нажал. Всё, брат.']]),
+ cutscene({title:'',nocast:1,lead:3.2,lines:[],
   cam:(c,dt)=>{let v,k;if(c.li<0){k='a';v={tp:new T.Vector3(x+.3,1.4,z-4.5),lk:new T.Vector3(x+1.5,.4,z-8.2)}}else{k='b';v={tp:new T.Vector3(x+4.6,1.8,z-5.6),lk:new T.Vector3(x+2.6,1.4,z-9.4)}}c2Shot(c,k);c2Cam(c,v.tp,v.lk,Math.min(1,dt*3))},
   done:()=>c2Epi('best')})}
 function c2DistFail(){const eb=C2.eb;eb.yaw=0;c2ParBack();C2.ev=0;
@@ -2678,9 +2681,10 @@ function buildNurgul(cx,cz){slab(cx,cz);const inner=BL-7,F=.2;
  for(const [x,z,c] of [[2.4,3.6,0xf2c230],[2.9,3.3,0x3a8a3a]])box(.5,.32,.4,M(c),kx+x,F,kz+z,false);
  NURG={x:kx,z:kz,x0,x1,z0,z1,H:F+H,cash:{x:cxu,z:czu-.55},buy:{x:cxu,z:czu+.9},door:{x:dx,z:z1+1.2},mot:{x:x1+1.4,z:z1+1.6}};return{x:kx,z:kz}}
 function nurgIn(x,z){return NURG&&CUR.home&&x>NURG.x0&&x<NURG.x1&&z>NURG.z0&&z<NURG.z1}
-function nurgSpawn(){if(!CUR.home||!NURG||isKid())return;const N2=NURG;
+function nurgSpawn(){if(!CUR.home||!NURG)return;const N2=NURG;
  const kc={id:'kylych',name:'Кылыч',col:'#ffd27a',h:1.02,w:1.08,spd:3,jmp:1,hp:60,dmg:1,reach:1,label:true,o:{top:0x15161a,topK:'fleece',sleeve:'long',zip:1,cuff:0x101114,band:0x101114,collar:0x9a9a9a,pants:0x2a2c30,pantsK:'track',shoes:0x1a1a1a,sole:0x444444}};
  if(!HF.kylych)kc.ftex=NPC_FACES[5];const ky=ent(kc,'vipx',N2.cash.x,N2.cash.z,false);ky.pin=new T.Vector3(N2.cash.x,0,N2.cash.z);ky.yaw=0;ky.nurg=1;ents.push(ky);N2.ky=ky;
+ N2.mo=null;if(isKid())return;
  const mc={id:'motiv',name:'Мотиватор',col:'#c8b48a',h:.98,w:.9,spd:2,jmp:1,hp:40,dmg:1,reach:1,label:true,o:{top:0x5a4e3a,topK:'fleece',sleeve:'long',hood:1,cuff:0x3a3226,band:0x3a3226,pants:0x3a3a30,pantsK:'track',shoes:0x2a2420,sole:0x2a2a2a}};
  if(!HF.motiv)mc.ftex=NPC_FACES[2];const mo=ent(mc,'vipx',N2.mot.x,N2.mot.z,false);mo.pin=new T.Vector3(N2.mot.x,.42-mo.m.legL+.03,N2.mot.z);mo.p.copy(mo.pin);mo.sitB=1;mo.yaw=0;if(!N2.cb){const cb=new T.Mesh(new T.BoxGeometry(.6,.4,.45),M(0x8a6a3e));cb.position.set(N2.mot.x,.2,N2.mot.z-.05);ADD(cb);const cp=new T.Mesh(new T.BoxGeometry(.5,.04,.4),M(0xa88a5a));cp.position.set(N2.mot.x+.55,.02,N2.mot.z+.6);ADD(cp);N2.cb=cb}mo.nurg=1;ents.push(mo);N2.mo=mo;N2.mt=4}
 function nurgTick(dt){const N2=NURG;if(!N2||!CUR.home||CS)return;if(N2.ky&&ents.includes(N2.ky)&&P&&nurgIn(P.p.x,P.p.z)&&!(typeof c2Mute==='function'&&c2Mute())){N2.kt=(N2.kt==null?1.5:N2.kt)-dt;if(N2.kt<=0){N2.kt=9+Math.random()*2;N2.ki=((N2.ki==null?Math.floor(Math.random()*KYL_L.length):N2.ki)+1)%KYL_L.length;say(N2.ky,KYL_L[N2.ki],7)}}else if(N2.kt!=null&&P&&!nurgIn(P.p.x,P.p.z))N2.kt=1.5;if(!N2.mo||!ents.includes(N2.mo))return;N2.mt-=dt;if(N2.mt>0)return;N2.mt=6+Math.random()*4;if(!P)return;const px=P.car?CAR.x:P.p.x,pz=P.car?CAR.z:P.p.z;if(Math.hypot(px-N2.mo.p.x,pz-N2.mo.p.z)<22){let t=pick(MOT_L);if(t===N2.ml)t=pick(MOT_L);N2.ml=t;say(N2.mo,t,3.6)}}
