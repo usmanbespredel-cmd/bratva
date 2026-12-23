@@ -185,7 +185,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 77</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 78</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -2551,9 +2551,9 @@ function c2AimShoot(){const eb=C2.eb;C2.ph='aim';
  aimOn({mode:'pistol',zf:30,yaw:Math.atan2(eb.p.x-P.p.x,eb.p.z-P.p.z),pit:.02,info:'Целься в Ебалая и жми ОГОНЬ',tg:()=>[eb],onHit:(e,h)=>{snpOff();c2EndShoot()}})}
 function c2EndShoot(){const eb=C2.eb,x=AIR.x,z=AIR.z,I=C2.ins;C2.ev=0;const par=c2ParBack();
  eb.ko=1;eb.kt=0;eb.aimG=0;TS=.3;setTimeout(()=>{TS=1},1400);
- cutscene({title:'',nocast:1,lead:.2,hold:11.5,lines:c2L([['par','Что мы наделали…']]),
+ cutscene({title:'',nocast:1,lead:.2,hold:10,lines:c2L([['par','Что мы наделали…']]),
   tick:(c,dt)=>{if(!C2.ev&&c.t>.35){C2.ev=1;tone('square',1200,1200,.08,.2)}if(C2.ev===1&&c.t>1.6){C2.ev=2;c2BoomIns();C2.cut=c.t}},
-  cam:(c,dt)=>{let v,k;if(C2.ev<2){k='a';v={tp:new T.Vector3(x+.3,1.4,z-4.5),lk:new T.Vector3(x+1.5,.4,z-8.2)}}else if(c.t-C2.cut<3.8){k='b';v={tp:new T.Vector3(I.H.x+2.5,I.H.y+1.9,I.H.z-.3),lk:new T.Vector3(I.H.x+.2,I.H.y+.45,I.H.z)}}else if(c.t-C2.cut<7.6){k='c';v={tp:new T.Vector3(I.p2.x+.3,I.p2.y+1.9,I.p2.z+2.6),lk:new T.Vector3(I.p2.x,I.p2.y+.5,I.p2.z+.2)}}else{k='d';v={tp:new T.Vector3(par.p.x+1.6,1.7,par.p.z-1.8),lk:new T.Vector3(par.p.x,1.5,par.p.z)}}const sh=c2Shake();v.tp.x+=(Math.random()-.5)*sh;c2Shot(c,k);c2Cam(c,v.tp,v.lk,Math.min(1,dt*3))},
+  cam:(c,dt)=>{let v,k;if(C2.ev<2){k='a';v={tp:new T.Vector3(x+.3,1.4,z-4.5),lk:new T.Vector3(x+1.5,.4,z-8.2)}}else if(c.t-C2.cut<3.8){k='b';v={tp:new T.Vector3(I.H.x+2.5,I.H.y+1.9,I.H.z-.3),lk:new T.Vector3(I.H.x+.2,I.H.y+.45,I.H.z)}}else{k='c';v={tp:new T.Vector3(I.p2.x+.3,I.p2.y+1.9,I.p2.z+2.6),lk:new T.Vector3(I.p2.x,I.p2.y+.5,I.p2.z+.2)}}const sh=c2Shake();v.tp.x+=(Math.random()-.5)*sh;c2Shot(c,k);c2Cam(c,v.tp,v.lk,Math.min(1,dt*3))},
   done:()=>c2EndOv('price','Цена победы','Ебалай убит. Но '+BY[c2R().coma].name+' и '+BY[c2R().wnd].name+' мертвы.')})}
 function c2EndAway(k){const eb=C2.eb,x=AIR.x,z=AIR.z;C2.ev=0;C2.ft0=null;c2ParBack();const free=k==='betray';
  cutscene({title:'',nocast:1,lead:free?.4:.5,lines:free?c2L([['me','Вали. Ещё встретимся.'],[eb,'Обязательно.']]):[],hold:free?23:18.5,
