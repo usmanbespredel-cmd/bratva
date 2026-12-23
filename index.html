@@ -185,7 +185,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 74</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 75</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -194,8 +194,8 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
 </div></section>
 
 <style>#club{padding:0;background:#07080c}#club .wrap{max-width:none;height:100%;display:flex;flex-direction:column}#ccv{flex:1;width:100%;display:block;touch-action:none;cursor:crosshair}#clubEnd{padding:calc(env(safe-area-inset-top) + 40px) 22px;text-align:center}#clubEnd h1{font-size:40px;color:#ff4fe0;margin:0}#clubRes{font-family:"Russo One";font-size:30px;color:var(--sun);margin:18px 0}#clubHint{padding:8px 14px calc(env(safe-area-inset-bottom) + 10px);font-size:13px;color:#8f9bb3;text-align:center}</style>
-<section class="ov" id="setov"><div class="wrap" style="max-width:460px;margin:0 auto;text-align:center"><h2>Настройки</h2><button class="big ghost" id="snd2">Звук: вкл</button><button class="big ghost" id="fps2">Кадры: 60</button><p class="note">120 кадров — только на iPhone с экраном 120 Гц (Pro) и если в Настройках → Safari → Дополнения → Feature Flags выключен «Prefer Page Rendering Updates near 60fps».</p><button class="big ghost" id="rstb">Сбросить сохранение</button><p class="note">Сброс удалит весь прогресс на этом телефоне: деньги, районы, миссии.</p><button class="big" id="setx">Готово</button><p class="note" style="opacity:.55;font-size:11px">Модели девушек: «Low-poly Woman Casual 3» — Razvan Savescu, «Low-poly Girl» — SingleWayArt (Sketchfab, CC-BY 4.0)</p></div></section>
-<section class="ov" id="club"><div class="wrap"><div id="clubPick" hidden style="padding:calc(env(safe-area-inset-top) + 30px) 22px;text-align:center"><h1 class="logo" style="font-size:34px">FANAT <b>KG</b></h1><p class="sub">Во что катаем? 20 секунд, за очки — сомы</p><div style="display:flex;gap:12px;max-width:520px;margin:0 auto"><button class="big" id="pkSnake">Змейка</button><button class="big" id="pkPen" style="background:#1f6fd1">Пенальти Ивану</button></div><button class="big ghost" id="pkOut" style="max-width:520px;margin:6px auto">Выйти</button></div><div id="clubPlay" style="flex:1;display:flex;flex-direction:column"><canvas id="ccv"></canvas><div id="clubHint">Тапай по врагам в окнах — 25 секунд</div></div><div id="clubEnd" hidden><h1>FANAT KG</h1><div id="clubRes"></div><p class="note">Пока вы сидели в клубе, кто-то подъехал к входу…</p><button class="big" id="clubOut">Выйти на улицу</button></div></div></section>
+<section class="ov" id="setov"><div class="wrap" style="max-width:460px;margin:0 auto;text-align:center"><h2>Настройки</h2><button class="big ghost" id="snd2">Звук: вкл</button><button class="big ghost" id="fps2">Кадры: 60</button><button class="big ghost" id="rstb">Сбросить сохранение</button><p class="note">Сброс удалит весь прогресс на этом телефоне: деньги, районы, миссии.</p><button class="big" id="setx">Готово</button><p class="note" style="opacity:.55;font-size:11px">Модели девушек: «Low-poly Woman Casual 3» — Razvan Savescu, «Low-poly Girl» — SingleWayArt (Sketchfab, CC-BY 4.0)</p></div></section>
+<section class="ov" id="club"><div class="wrap"><div id="clubPick" hidden style="padding:calc(env(safe-area-inset-top) + 30px) 22px;text-align:center"><h1 class="logo" style="font-size:34px">FANAT <b>KG</b></h1><p class="sub">Во что катаем? 20 секунд, за очки — сомы</p><div style="display:flex;gap:12px;max-width:520px;margin:0 auto"><button class="big" id="pkSnake">Змейка</button><button class="big" id="pkPen" style="background:#1f6fd1">Пенальти Ивану</button></div><button class="big ghost" id="pkOut" style="max-width:520px;margin:6px auto">Выйти</button></div><div id="clubPlay" style="flex:1;display:flex;flex-direction:column"><canvas id="ccv"></canvas><div id="clubHint">Тапай по врагам в окнах — 25 секунд</div><button class="big" id="pcOut" hidden style="margin:0 14px calc(env(safe-area-inset-bottom) + 12px);width:auto">Выйти на улицу</button></div><div id="clubEnd" hidden><h1>FANAT KG</h1><div id="clubRes"></div><p class="note">Пока вы сидели в клубе, кто-то подъехал к входу…</p><button class="big" id="clubOut">Выйти на улицу</button></div></div></section>
 <section class="ov" id="distov"><div class="wrap"><div class="tabs"><button id="dclose" style="margin-left:auto;background:var(--red)">Закрыть</button></div><h2>Война районов</h2><p class="note">Приехал в чужой район — разбей все компании, тогда на пятак выйдет их босс. Завалишь босса — район ваш, откроется следующий.</p><div id="dlist"></div></div></section>
 <section class="ov" id="bizov"><div class="wrap"><div class="tabs"><button id="bclose" style="margin-left:auto;background:var(--red)">Закрыть</button></div><h2>Открыть бизнес</h2><p class="note">Бизнес приносит сомы, пока ты играешь и даже когда не играешь. Иногда на неё наезжают — тогда приезжай и отбивай.</p><div id="bizlist"></div></div></section>
 <section class="ov" id="endov"><div class="wrap" style="text-align:center;padding-top:40px"><h1 class="logo">ЗАПАД —<br><b>ХОЗЯЕВА ГОРОДА</b></h1><p class="sub">Лесная братва забрала все районы, вытащила своих, отгуляла днюху <span id="endbd">Малька</span> и выиграла стрелу на Иссык-Куле.</p><div class="res" id="endst" style="font-family:'Russo One';color:var(--sun);font-size:20px;margin:20px 0"></div><p class="note">Конец первой части. Дальше — вторая глава.</p><button class="big" id="endok">Продолжить играть</button></div></section>
@@ -228,7 +228,6 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
   <h2>Настройки</h2>
   <button class="big ghost" id="snd">Звук: вкл</button>
   <button class="big ghost" id="fpsb">Кадры: 60</button>
-  <p class="note">120 кадров работает только на iPhone с экраном 120 Гц (модели Pro) и если в Настройках → Safari → Дополнения → Feature Flags выключить «Prefer Page Rendering Updates near 60fps». Телефон при этом греется сильнее.</p>
   <div style="display:none"><button id="gfxb"></button><button id="photob"></button><button id="who"></button></div>
   <p class="note" style="opacity:.45;font-size:11px">3D-модели: машина — Q.SARDOR, BMW E34 — VitalCity3450 (CC BY 4.0)</p>
  </div>
@@ -1216,7 +1215,7 @@ function questText(){if(isKid())return kidQuestText();if(S&&S.replay&&S.replay.m
  const rd=Object.entries(S.biz||{}).find(([d,b])=>b.raid);if(rd)return 'Наезд на бизнес: '+BIZT[S.biz[rd[0]].type].name+' — '+DBY[rd[0]].name;
  {const nh=ents.filter(o=>o.needH);if(nh.length)return 'Отвези в больницу: '+nh.map(o=>o.c.name).join(', ')+' — сядь в машину и подъедь к больнице (красный крест)'}
  if(!st.ivan)return 'Сходи в FANAT KG на Западе';
- if(st.kid&&!st.freed){if(!st.info)return 'Выбей инфу про '+kid.gen+' — компании с метками на Западе (жми «Наехать»): '+(st.infoN|0)+'/2';if(KTR&&KTR.ready)return 'Открой багажник — там '+kid.name;if(CUR.id!==st.where){const w=DBY[st.where];return kid.name+' в багажнике — едь '+({shanghai:'на Шанхай',fuchika:'на Фучику',kyzyl:'на Кызыл-Аскер',karpinka:'на Карпинку'}[st.where]||'в '+w.name)+': садись в машину и жми «Районы»'}return kid.name+' в багажнике — тачка '+dna(st.where)+', раскидай охрану (метка)'}
+ if(st.kid&&!st.freed){if(!st.info)return 'Выбей инфу про '+kid.gen+' — компании с метками на Западе — дай пиздов: '+(st.infoN|0)+'/2';if(KTR&&KTR.ready)return 'Открой багажник — там '+kid.name;if(CUR.id!==st.where){const w=DBY[st.where];return kid.name+' в багажнике — едь '+({shanghai:'на Шанхай',fuchika:'на Фучику',kyzyl:'на Кызыл-Аскер',karpinka:'на Карпинку'}[st.where]||'в '+w.name)+': садись в машину и жми «Районы»'}return kid.name+' в багажнике — тачка '+dna(st.where)+', раскидай охрану (метка)'}
  if(!st.party&&!CUR.home&&!party)return 'Едь обратно на Запад — садись в машину и жми «Районы»';
  if(!st.party){const it=st.items||{},left=PARTY_IT.filter(i=>!it[i.id]);if(left.length)return 'День рождения '+BY[BD()].gen+' — найди на Западе: '+left.map(i=>i.name).join(', ')+' (метки)'+(distHostile()?' · компаний '+DS.beaten+'/'+DS.total:'');return 'День рождения '+BY[BD()].gen+' — иди в парк на Западе'}
  if(capN()===0&&!st.almaz){if(!st.almazP)return 'Братва собирается на пятаке на Западе — заходи внутрь (метка)';return 'Съезди к Алмазу байке за советом — ALMAZ GYM на другом конце Запада (метка)'}
@@ -1468,8 +1467,49 @@ function enterClub(){
  ents.filter(e=>e.ai==='bud'||e===P).forEach(e=>{e.m.root.visible=false});
  const ov=$('#club');ov.classList.add('on');$('#clubEnd').hidden=true;$('#clubPlay').style.display='flex';
  const cvs=$('#ccv'),r=cvs.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);cvs.width=r.width*dp;cvs.height=r.height*dp;
- clubRun=null;clubPick();
+ clubRun=null;MG=null;$('#clubPick').hidden=true;$('#pcOut').hidden=true;$('#clubHint').textContent='Пацаны катают в пабг…';
+ const crew=ents.filter(e=>e===P||(e.ai==='bud'&&!e.ko&&!e.car)).slice(0,4).map(e=>({n:e.c.name,col:'#'+((e.c.o&&e.c.o.top)||0x333333).toString(16).padStart(6,'0'),sk:'#c9a27e'}));
+ clubRun={pc:1,w:cvs.width,h:cvs.height,dp,t:0,last:performance.now(),crew,say:null,sayT:2,fl:crew.map(()=>0),kf:[]};setTimeout(()=>{if(clubRun&&clubRun.pc)$('#pcOut').hidden=false},3500);requestAnimationFrame(pcLoop);
 }
+const PC_L=['Слева кемпер!','Кидай аптечку','Я на крыше, прикрой','Минус один!','Зона сужается, бегом','Кто меня с вышки снял?!','Дай патроны на эмку','Бери машину, едем','Топ-1 берём, пацаны','Он за камнем, добивай'];
+function pcLoop(now){const c=clubRun;if(!c||!c.pc||mode!=='club')return;const dt=Math.min(.05,(now-c.last)/1000);c.last=now;c.t+=dt;const x=$('#ccv').getContext('2d'),W=c.w,H=c.h,dp=c.dp,n=Math.max(1,c.crew.length),t=c.t;
+ const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#120a1e');bg.addColorStop(1,'#05060a');x.fillStyle=bg;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(255,79,224,.18)';x.fillRect(0,H*.08,W,3*dp);x.fillStyle='rgba(95,240,255,.14)';x.fillRect(0,H*.1,W,2*dp);
+ const cw=W/n,mw=Math.min(cw*.86,H*.62),mh=mw*.58,my=H*.16,dy=my+mh+H*.07;
+ x.fillStyle='#1c1d24';x.fillRect(0,dy,W,H*.05);x.fillStyle='#2a2c36';x.fillRect(0,dy,W,3*dp);
+ c.crew.forEach((b,i)=>{const cx=cw*(i+.5),mx=cx-mw/2,ph=i*1.7;
+  x.fillStyle='#0b0b0f';x.fillRect(mx-4*dp,my-4*dp,mw+8*dp,mh+8*dp);x.fillRect(cx-6*dp,my+mh,12*dp,dy-my-mh);
+  x.save();x.beginPath();x.rect(mx,my,mw,mh);x.clip();
+  const sk=x.createLinearGradient(0,my,0,my+mh*.55);sk.addColorStop(0,'#7fb2e0');sk.addColorStop(1,'#d9e6ee');x.fillStyle=sk;x.fillRect(mx,my,mw,mh);
+  const sw=Math.sin(t*.6+ph)*mw*.08;
+  x.fillStyle='#8a9a86';x.beginPath();x.moveTo(mx,my+mh*.52);for(let k=0;k<=8;k++)x.lineTo(mx+mw*k/8,my+mh*(.44+.06*Math.sin(k*1.9+ph))+0);x.lineTo(mx+mw,my+mh);x.lineTo(mx,my+mh);x.fill();
+  x.fillStyle='#6f8a45';x.fillRect(mx,my+mh*.56,mw,mh*.44);
+  for(let k=0;k<3;k++){const hx=mx+((k*.37+ph*.13+sw/mw*.3)%1)*mw,hy=my+mh*.5;x.fillStyle='#7a5a3a';x.fillRect(hx,hy-mh*.12,mw*.09,mh*.12);x.fillStyle='#8e2f25';x.beginPath();x.moveTo(hx-mw*.01,hy-mh*.12);x.lineTo(hx+mw*.045,hy-mh*.2);x.lineTo(hx+mw*.1,hy-mh*.12);x.fill()}
+  for(let k=0;k<2;k++){const tx=mx+mw*(.25+k*.45)+sw*.5,ty=my+mh*.62;x.fillStyle='#2f5a24';x.beginPath();x.arc(tx,ty-mh*.06,mh*.06,0,7);x.fill();x.fillStyle='#4a3320';x.fillRect(tx-mw*.006,ty-mh*.02,mw*.012,mh*.06)}
+  const ex=mx+mw*(.5+.18*Math.sin(t*.9+ph)),ey=my+mh*.55;x.fillStyle='#3d3a30';x.fillRect(ex-mw*.008,ey-mh*.07,mw*.016,mh*.07);x.beginPath();x.arc(ex,ey-mh*.085,mh*.018,0,7);x.fill();
+  x.fillStyle='#2a2a2a';x.beginPath();x.moveTo(mx+mw*.62,my+mh);x.lineTo(mx+mw*.8,my+mh*.7+Math.sin(t*3+ph)*2*dp);x.lineTo(mx+mw*.86,my+mh*.73);x.lineTo(mx+mw*.78,my+mh);x.fill();
+  if(Math.random()<dt*1.4)c.fl[i]=.07;if(c.fl[i]>0){c.fl[i]-=dt;x.fillStyle='rgba(255,210,90,.95)';x.beginPath();x.arc(mx+mw*.8,my+mh*.69,mh*.05,0,7);x.fill();if(Math.random()<.04){c.kf.push({i,s:b.n+' ▸ Enemy_'+(10+Math.floor(Math.random()*89)),t:3})}}
+  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=1.5*dp;const ch=mh*.035;x.beginPath();x.moveTo(mx+mw/2-ch,my+mh/2);x.lineTo(mx+mw/2+ch,my+mh/2);x.moveTo(mx+mw/2,my+mh/2-ch);x.lineTo(mx+mw/2,my+mh/2+ch);x.stroke();
+  x.fillStyle='rgba(0,0,0,.45)';x.fillRect(mx+mw*.03,my+mh*.9,mw*.3,mh*.04);x.fillStyle='#e8e8e8';x.fillRect(mx+mw*.03,my+mh*.9,mw*.3*(.55+.4*Math.abs(Math.sin(t*.2+ph))),mh*.04);
+  x.fillStyle='rgba(0,0,0,.4)';x.fillRect(mx+mw*.82,my+mh*.04,mw*.15,mw*.15);x.fillStyle='#ffd400';x.fillRect(mx+mw*.89,my+mh*.04+mw*.07,3*dp,3*dp);
+  x.fillStyle='#fff';x.font='bold '+(Math.max(8,mh*.06))+'px sans-serif';x.textAlign='left';x.fillText('PUBG · Живых: '+(40-Math.floor(t*.8+i)%35),mx+mw*.03,my+mh*.08);
+  const kf=c.kf.filter(k=>k.i===i);kf.slice(-2).forEach((k,j)=>{x.fillStyle='rgba(0,0,0,.45)';x.fillRect(mx+mw*.03,my+mh*(.13+j*.07),mw*.5,mh*.06);x.fillStyle='#ffdf6a';x.font=(Math.max(7,mh*.045))+'px sans-serif';x.fillText(k.s,mx+mw*.04,my+mh*(.175+j*.07))});
+  x.restore();
+  x.fillStyle='#111';x.fillRect(cx-mw*.28,dy-2*dp,mw*.42,H*.018);x.fillStyle='#1e1e1e';const mo=Math.sin(t*5+ph)*3*dp;x.beginPath();x.ellipse(cx+mw*.26+mo,dy+H*.005,mw*.03,H*.012,0,0,7);x.fill();
+  const sr=Math.min(cw*.3,H*.16),hb=Math.sin(t*2.2+ph)*1.5*dp,hy=dy-sr*.5+hb,sy=hy+sr*.62;
+  x.strokeStyle=b.col;x.lineWidth=sr*.24;x.lineCap='round';const kh=Math.sin(t*14+ph)*1.5*dp;x.beginPath();x.moveTo(cx-sr*.7,sy+sr*.3);x.lineTo(cx-sr*.42,sy+sr*.02+kh);x.moveTo(cx+sr*.7,sy+sr*.3);x.lineTo(cx+sr*.5+mo*.5,sy+sr*.02);x.stroke();
+  x.fillStyle=b.col;x.beginPath();x.ellipse(cx,sy+sr*.25,sr*.82,sr*.45,0,Math.PI,0);x.fill();x.fillRect(cx-sr*.82,sy+sr*.25,sr*1.64,H);
+  x.fillStyle='#202127';x.fillRect(cx-sr*.95,sy+sr*.95,sr*1.9,H);x.fillStyle='#e8112d';x.fillRect(cx-sr*.95,sy+sr*.95,sr*1.9,3*dp);
+  x.fillStyle=b.sk;x.fillRect(cx-sr*.16,hy+sr*.25,sr*.32,sr*.4);x.beginPath();x.ellipse(cx-sr*.36,hy+sr*.04,sr*.07,sr*.11,0,0,7);x.ellipse(cx+sr*.36,hy+sr*.04,sr*.07,sr*.11,0,0,7);x.fill();
+  x.fillStyle='#14110f';x.beginPath();x.ellipse(cx,hy-sr*.02,sr*.35,sr*.38,0,0,7);x.fill();
+  x.strokeStyle='#0a0a0a';x.lineWidth=sr*.07;x.beginPath();x.arc(cx,hy,sr*.4,Math.PI*1.08,Math.PI*1.92);x.stroke();x.fillStyle='#0a0a0a';x.fillRect(cx-sr*.45,hy-sr*.08,sr*.11,sr*.24);x.fillRect(cx+sr*.34,hy-sr*.08,sr*.11,sr*.24);
+  x.fillStyle='#fff';x.font='bold '+(12*dp)+'px Russo One,sans-serif';x.textAlign='center';x.fillText(b.n,cx,H-14*dp)});
+ c.kf.forEach(k=>k.t-=dt);c.kf=c.kf.filter(k=>k.t>0);
+ c.sayT-=dt;if(c.sayT<=0){c.sayT=2.4+Math.random()*1.6;c.say={i:Math.floor(Math.random()*n),s:pick(PC_L),t:2.2}}
+ if(c.say&&c.say.t>0){c.say.t-=dt;const bx=cw*(c.say.i+.5),by=dy+H*.06;x.font='bold '+(13*dp)+'px sans-serif';const tw=x.measureText(c.say.s).width+16*dp;const lx=Math.max(4*dp,Math.min(W-tw-4*dp,bx-tw/2));x.fillStyle='rgba(255,255,255,.95)';x.fillRect(lx,by,tw,22*dp);x.fillStyle='#111';x.textAlign='center';x.fillText(c.say.s,lx+tw/2,by+15*dp)}
+ x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,W,36*dp);x.fillStyle='#ff4fe0';x.font='bold '+(18*dp)+'px Russo One,sans-serif';x.textAlign='left';x.fillText('FANAT KG',12*dp,24*dp);
+ requestAnimationFrame(pcLoop)}
+$('#pcOut').onclick=()=>$('#clubOut').onclick();
 function clubLoop(now){
  const c=clubRun;if(!c||mode!=='club')return;const dt=Math.min(.05,(now-c.last)/1000);c.last=now;c.t-=dt;
  const x=$('#ccv').getContext('2d'),W=c.w,H=c.h;
@@ -1500,8 +1540,7 @@ $('#clubOut').onclick=()=>{
  $('#club').classList.remove('on');clubRun=null;MG=null;mode='walk';
  ents.filter(e=>e.ai==='bud'||e===P).forEach((e,i)=>{e.m.root.visible=true;e.p.set(CLUB.x-1-i*.4,0,CLUB.z-1.5+i*1.1);e.yaw=-Math.PI/2});
  camYaw=-Math.PI/2;
- {const st=ST();if(!isKid()&&!st.ivan&&!st.kid)kidnap(1)}
- setTimeout(()=>spawnIvan(),1200);
+ $('#pcOut').hidden=true;{const st=ST();if(!isKid()&&!st.ivan){if(!st.kid)kidnap(1);setTimeout(()=>spawnIvan(),1200)}}
 };
 
 // ================= МИР / СУЩНОСТИ =================
@@ -1575,7 +1614,7 @@ function girlRig(m){const R=m.rig,G=R.G,L=G.list,Q={};
 function ent(c,ai,x,z,ped){const hp=ai==='me'||ai==='bud'?Math.round(c.hp*2.4*(1+.05*(lv()-1))):c.hp;return{c,ai,p:V(x,z),vy:0,yaw:0,hp,max:hp,atk:0,cd:0,hurt:0,ko:0,kt:0,combo:0,ct:0,heavy:0,walk:0,mv:0,kb:V(0,0),ground:1,say:null,sayT:0,idx:0,m:(c.girl&&GIRLM[c.gm])?buildGirl(c):buildMan(c,ped),stepPh:0,tx:x,tz:z,stuck:0}}
 function clearWorld(){ents.forEach(e=>{scene.remove(e.m.root);if(e.say)e.say.remove()});ents=[];coins.forEach(c=>scene.remove(c.m));coins=[]}
 const SPAWN=[bc(PARK[0]),bc(PARK[1])+15];
-function startGame(){if(S&&S.story&&S.story.c2boom)S.story.c2boom=null;if(S&&S.ride==='nexia'){S.ride='bmw';if(MODELS.bmw&&MODELS.nexia&&CAR)attachRides()}if(S&&S.biz)Object.values(S.biz).forEach(b=>{if(b)b.raid=0});setTimeout(()=>{if(!S||mode==='title'||isKid())return;const st=ST();if(st.ivan&&!st.kid)kidnap()},S&&S.replay&&S.replay.m==='kid'?600:4000);
+function startGame(){if(S&&S.story&&S.story.c2boom)S.story.c2boom=null;if(S&&S.story&&S.story.c2end&&S.story.c2end!=='best'&&typeof c2Reset6==='function')c2Reset6(S.story);if(S&&S.ride==='nexia'){S.ride='bmw';if(MODELS.bmw&&MODELS.nexia&&CAR)attachRides()}if(S&&S.biz)Object.values(S.biz).forEach(b=>{if(b)b.raid=0});setTimeout(()=>{if(!S||mode==='title'||isKid())return;const st=ST();if(st.ivan&&!st.kid)kidnap()},S&&S.replay&&S.replay.m==='kid'?600:4000);
  if(WANT)copsGone();if(RACE){scene.remove(RACE.o.g);scene.remove(RACE.ring);RACE=null}EV=null;evT=isKid()?90:240;PHOTO=0;RST=0;
  storyReset();clearWorld();duel=null;deadT=0;
  const pys=false,sx0=CUR.home?NEX.x:SPAWN[0],sz0=CUR.home?bc(PARK[1])+BL/2-2:SPAWN[1];P=ent(BY[S.me],'me',sx0,sz0);P.yaw=0;ents.push(P);
@@ -2586,10 +2625,13 @@ function c2Epi(k){fadeTo(()=>{const I=C2.ins,r=c2R(),coma=I.coma,wnd=I.wnd,par=c
      done:()=>c2EndOv('best','Лесная братва','Пацаны выжили. Ебалай убит.')})})}})})}
 function c2EndOv(k,title,sub,credits){c2Black(0);let d=$('#c2end');if(!d){d=document.createElement('div');d.id='c2end';d.style.cssText='position:fixed;inset:0;z-index:66;background:#000;transition:opacity 2.5s;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;font-family:system-ui;padding:0 8vw;overflow:hidden';document.body.appendChild(d)}
  const cr=credits?'<div id="c2cr" style="margin-top:18px;height:34vh;overflow:hidden;position:relative;width:100%"><div style="position:absolute;left:0;right:0;animation:c2roll 16s linear forwards;font:600 16px/1.9 system-ui;color:#ddd">ЛЕСНАЯ БРАТВА<br><br>Усман<br>Амир<br>Децл<br>Малёк<br><br>Алмаз байке<br>Рыся<br>Азирет<br>Ебалай<br><br>Запад навсегда</div></div><style>@keyframes c2roll{from{top:100%}to{top:-130%}}</style>':'';
- d.innerHTML='<div style="font:900 15px system-ui;color:#ffd400;letter-spacing:.2em">КОНЦОВКА</div><div style="font:900 40px system-ui;margin:8px 0 10px">'+title+'</div><div style="font:500 18px system-ui;opacity:.92;max-width:560px;line-height:1.4">'+sub+'</div>'+cr+'<button id="c2go" style="margin-top:22px;border:none;border-radius:14px;padding:14px 30px;font:800 17px system-ui;background:#ffd400;color:#111">Дальше</button>';d.style.opacity='0';d.style.display='flex';requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity='1'}));if(k==='best')snd.win&&snd.win();else tone('sine',110,55,3,.2);
- d.querySelector('#c2go').onclick=()=>{d.style.display='none';c2Finish(k)}}
+ const fail=k!=='best';d.innerHTML='<div style="font:900 15px system-ui;color:'+(fail?'#ff4040':'#ffd400')+';letter-spacing:.2em">'+(fail?'МИССИЯ ПРОВАЛЕНА':'КОНЦОВКА')+'</div><div style="font:900 40px system-ui;margin:8px 0 10px">'+title+'</div><div style="font:500 18px system-ui;opacity:.92;max-width:560px;line-height:1.4">'+sub+'</div>'+cr+'<button id="c2go" style="margin-top:22px;border:none;border-radius:14px;padding:14px 30px;font:800 17px system-ui;background:#ffd400;color:#111">'+(fail?'Заново':'Дальше')+'</button>';d.style.opacity='0';d.style.display='flex';requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.opacity='1'}));if(k==='best')snd.win&&snd.win();else tone('sine',110,55,3,.2);
+ d.querySelector('#c2go').onclick=()=>{d.style.display='none';fail?c2Retry():c2Finish(k)}}
+function c2Reset6(st){const R=c2R();st.c2end=0;st.c2=9;st.c2k=0;st.c2boom=null;st.c2out=[R.coma,R.wnd]}
+function c2Retry(){const st=ST();TS=1;snpOff();c2FxClear();if(C2){(C2.ents||[]).forEach(e=>{if(e&&e.c2tool&&e.c2tool.parent)e.c2tool.parent.remove(e.c2tool)})}if(P&&P.c2tool){P.c2tool.parent&&P.c2tool.parent.remove(P.c2tool);P.c2tool=null}c2GunOff(P);if(P){P.kneel=0;P.rifleA=0;P.pushA=0;P.m.root.visible=true}
+ c2Clear();C2=null;if(P){P.pin=null;P.aimG=0;P.sitB=0}c2Reset6(st);save();restartRun();setTimeout(()=>{toast('Миссия провалена. Заново: аэропорт на Карпинке');questUp()},900)}
 function c2Finish(k){const st=ST();st.c2end=k;st.c2=10;st.ends=st.ends||{};st.ends[k]=1;TS=1;snpOff();c2FxClear();if(C2){(C2.ents||[]).forEach(e=>{if(e&&e.c2tool&&e.c2tool.parent)e.c2tool.parent.remove(e.c2tool)})}if(P&&P.c2tool){P.c2tool.parent&&P.c2tool.parent.remove(P.c2tool);P.c2tool=null}c2GunOff(P);if(P){P.kneel=0;P.rifleA=0;P.pushA=0;P.m.root.visible=true}
- c2Clear();C2=null;if(P){P.pin=null;P.aimG=0;P.sitB=0}save();restartRun();setTimeout(()=>{toast(S.replay?'Повтор пройден':'Сюжет пройден. Обе машины в гараже');questUp()},900)}
+ c2Clear();C2=null;if(P){P.pin=null;P.aimG=0;P.sitB=0}save();restartRun();setTimeout(()=>{toast(S.replay?'Повтор пройден':'Сюжет пройден');questUp()},900)}
 // ---- похищение: Децл в багажнике, спец-компании с инфой
 var KTR;
 var DNA={shanghai:'на Шанхае',fuchika:'на Фучике',kyzyl:'на Кызыл-Аскере',karpinka:'на Карпинке'};var dna=id=>DNA[id]||('на '+DBY[id].name);
@@ -3101,10 +3143,11 @@ function stCtx(){if(isKid()||!P||P.ko||duel||P.car)return null;const st=ST();if(
 function storyTick(dt){if(isKid()||!P)return;
  if(RS)rsTick(dt);if(RV)rvTick(dt);if(KQ&&!P.ko)kqTick(dt);if(NQ&&!P.ko&&NQ.ph!=='fight')nqTick(dt);
  stT-=dt;if(stT>0)return;stT=.25;const st=ST();
+ if(S.rysyaP&&!RS&&(st.night||st.final||st.rysya||!(S.cap&&S.cap.fuchika)||(S.replay&&S.replay.m!=='war_fuchika'))){S.rysyaP=0;save()}
  if(S.rysyaP&&!RS&&!NQ&&!RV&&!P.ko&&!P.car&&!rescue&&!duel&&mode==='walk'&&!ents.some(o=>o.ai==='enemy'&&!o.ko)){RSW+=.25;if(RSW>=4){RSW=0;rysyaScene()}}else RSW=0;
  let mk=null;
  if(CUR.home&&!st.final&&capN()>=4&&PY){
-  if(!st.night){if(!NQ){mk=[PY.door.x,PY.door.z,4.6];if(!P.car&&!P.ko&&mode==='walk'&&!party&&!RACE&&!WANT&&!rescue&&pyIn(P.p.x,P.p.z)&&!ents.some(o=>o.ai==='enemy'&&!o.ko))startNight()}}
+  if(!st.night){if(!NQ){mk=[PY.door.x,PY.door.z,4.6];if(!S.rysyaP&&!P.car&&!P.ko&&mode==='walk'&&!party&&!RACE&&!WANT&&!rescue&&pyIn(P.p.x,P.p.z)&&!ents.some(o=>o.ai==='enemy'&&!o.ko))startNight()}}
   else if(!st.rev&&!RV&&(!NQ||NQ.told)){const n=st.rsN|0;if(n<2){const s=RSP[n];mk=[s.x,s.z];const px=P.car?CAR.x:P.p.x,pz=P.car?CAR.z:P.p.z;if(Math.hypot(px-s.x,pz-s.z)<7){st.rsN=n+1;save();if(n===0){sayB(0,'Тут его нет. Дальше ищем',2.6);toast('Рыси тут нет')}else{sayB(0,'И тут нет, сука…',2.4);setTimeout(()=>{sms('utka','Рыся в FANAT KG сидит, в пабг рубится!');questUp()},1800)}questUp()}}else mk=[CLUB.x,CLUB.z]}}
  if(!mk&&CUR.home&&!st.final&&st.party&&capN()===0&&!st.almaz&&PY){if(!st.almazP){mk=[PY.door.x,PY.door.z,4.6];if(!CS&&!P.car&&!P.ko&&mode==='walk'&&pyIn(P.p.x,P.p.z)&&!ents.some(o=>o.ai==='enemy'&&!o.ko))almazTalk()}else if(GYM){mk=[GYM.door.x,GYM.door.z,5];if(ALM&&!CS&&!P.car&&!P.ko&&gymIn(P.p.x,P.p.z))almazMission()}}
  if(!mk&&st.final&&C2MK)mk=C2MK;
@@ -3298,6 +3341,7 @@ function csTrig(dt){if(CS||isKid()||!P||!S||mode!=='walk')return;S.cs=S.cs||{};c
  if(P.car)return;const m=curMis(st);if(!m||CSF[m])return;if(!ents.some(o=>o.ai==='bud'&&!o.ko&&!o.car&&o.p.distanceTo(P.p)<14))return;
  const d=CSM[m];if(!d)return;CSF[m]=1;save();const first=(WAR().find(x=>!(S.cap&&S.cap[x.id]))||{}).name||'';const kidC=st.kid?BY[st.kid]:null;
  const bdi=BD(),oth=bdi==='malek'?'amir':'decl';const ln=d.l.map(([w,t])=>[w==='{oth}'?oth:w==='{oth2}'?(bdi==='malek'?'decl':'usman'):w==='{bd}'?bdi:w,t.replace('{first}',first).replace('{bdg}',BY[bdi].gen)]).map(([w,t])=>[w===S.me?'me':w,t]).filter(([w])=>w==='me'||ents.some(o=>o.ai==='bud'&&o.c.id===w));
+ if(m==='kid'&&kidC){const bb=ents.filter(o=>o.ai==='bud'&&o.c.id!==st.kid).map(o=>o.c.id);if(bb.length){const b0=bb[0],b1=bb[1]||b0;ln.length=0;ln.push([b0,'А где '+kidC.name+'?'],['me','Его увезли. Кто-то за это ответит'],[b1,'Надо выбить инфу у тех, кто на районе крутится'],[b0,'Погнали, никого не жалеем'])}}
  cutscene({title:m==='kid'&&kidC?'Где '+kidC.name+'?':m==='party'?'Днюха '+BY[BD()].gen:d.t,setup:c=>{c.o.ctr=csCircle()},lines:ln})}
 // миссия «Совет Алмаза байке» (перед войной районов)
 function csMap(L){return L.map(([w,t])=>[w===S.me?'me':w,t]).filter(([w])=>typeof w!=='string'||w==='me'||ents.some(o=>o.ai==='bud'&&o.c.id===w))}
