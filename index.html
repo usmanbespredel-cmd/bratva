@@ -185,7 +185,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 96</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 97</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -252,16 +252,16 @@ const KR=[
 KR.forEach(c=>BY[c.id]=c);
 const isKid=()=>!!(S&&BY[S.me]&&BY[S.me].kid);
 const DN=['Децл','Черкаш','Шовчик','Шмецл'];
-const TEASE={usman:['{n}, белые штаны — смелое, бля, решение'],amir:['{n}, тебя девчонки за племянника приняли','{n}, тебе Алмаз байке гантели детские выдал?','{n}, ты в машине как в лимузине, места дохуя']};
-const DECL_BACK=['Да отъебитесь вы','Очень, бля, смешно','Ещё раз скажи — получишь пиздюлей'];
-const MALEK=['Пацаны, кушать хочу','Я спокойный','Погнали уже куда-нибудь'];
+const TEASE={usman:[],amir:[]};
+const DECL_BACK=['Да отъебитесь вы','Заебёте','Сам такой'];
+const MALEK=['Можно сижку','Я спокойный','Го в калик'];
 const LINES={idle:['Подожди','Я вчера до трёх ночи не спал','Кто-нибудь знает, где Тиля?'],car:['Газуй давай','Ровно едем','Бля, опять ямы'],cheer:['Бей его!','Ебашь его!','Давай-давай, сука!','Разнимать не будем'],lose:['Ладно, ты сильнее... сегодня','Я поддавался, бля','Реванш потом'],win:['Хах, слабак','Учись, нахуй','Вставай, братишка'],call:[]};
-const RAGE_L=['Суки, вы чё, ахуели? Кента вырубили!','Всё, пиздец вам, твари!','За брата порвём, нахуй!','Ебашим их, пацаны!','Вы кого тронули, суки?!'];
+const RAGE_L=['Суки, вы чё, ахуели?!','Всё, пиздец вам, твари!','За брата порвём, нахуй!','Ебашим их, пацаны!','Вы кого тронули, суки?!'];
 const GUN_L=['Наа, сука, наа!','Наа, бля!','Получай, сука!','Лежать, нахуй!','Наа, наа, наа!'];
 const EGUN_L=['Стоять, суки, завалю!','Лежать всем, бля!','Щас всех положу!','Стоять, нахуй!'];
-const GIRL_CAR=['Ой, какая машина!','Мальчики, покатаете?','Красивая машинка'];
+const GIRL_CAR=[];
 const GIRL_HI=['Привет, мальчики'];
-const BOY_GIRL=['Садись, красотка, прокатим'];
+const BOY_GIRL=[];
 const pick=a=>a[Math.random()*a.length|0];
 const STANDALONE=true;
 const KEY='lesnaya-bratva-3d-v1';
@@ -1009,13 +1009,16 @@ function loadRides(){if(!T.GLTFLoader)return;const ld=new T.GLTFLoader();
  const first=new Set(['bmw']);try{if(S&&S.ride&&RIDES[S.ride]&&S.ride!=='nexia')first.add(S.ride)}catch(e){}
  for(const id of RIDE_IDS){if(first.has(id))rideLoad(id,ld,true);else RIDEQ.push(id)}}
 var RIDEQ=[],RIDEQ_ON=0;
-function rideLoad(id,ld,warmAll,done){const f=RIDES[id].files,parts=[];let n=0;f.forEach((u,i)=>ld.load(u,gl=>{parts[i]=gl.scene;if(++n===f.length){try{MODELS[id]=RIDES[id].std?prepStd(id,gl.scene):prepRide(id,parts);attachRides();rideWant();if(warmAll)rideWarm();else rideWarmOne(id,done)}catch(e){console.warn('car prep',id,e);done&&done()}}},undefined,e=>{console.warn('car',u,e);done&&done()}))}
+// загрузка машины; если телефон не смог (память/сеть) — пробуем ещё раз, машина не пропадёт
+var RTRY={};function rideLoad(id,ld,warmAll,done){const f=RIDES[id].files,parts=[];let n=0,bad=0;
+ const fail=(e)=>{if(bad)return;bad=1;console.warn('car',id,e);const k=RTRY[id]=(RTRY[id]||0)+1;if(k<=6&&!MODELS[id])setTimeout(()=>rideLoad(id,ld,warmAll,done),1500*k);else done&&done()};
+ f.forEach((u,i)=>ld.load(u,gl=>{if(bad)return;parts[i]=gl.scene;if(++n===f.length){try{MODELS[id]=RIDES[id].std?prepStd(id,gl.scene):prepRide(id,parts);attachRides();rideWant();if(warmAll)rideWarm();else rideWarmOne(id,done)}catch(e){delete MODELS[id];fail(e)}}},undefined,fail))}
 // фоновая догрузка остальных машин: по одной, текстуры на видеокарту — по одной за кадр
 // один раз скачать в фоне вообще все файлы игры (машины, модели миссий, радио) — потом всё работает без интернета
 var CACHEALL=0;function cacheAll(){if(CACHEALL||!('serviceWorker' in navigator)||!navigator.serviceWorker.controller||!Object.keys(AV).length)return;CACHEALL=1;
  const L=Object.keys(AV).map(f=>f+'?h='+AV[f]);let k=0;const next=()=>{if(k>=L.length)return;const u=L[k++];caches.open('lb-assets').then(c=>c.match(u)).then(m=>{if(m){setTimeout(next,30);return}return fetch(u).then(r=>r.arrayBuffer()).catch(()=>{}).then(()=>setTimeout(next,250))}).catch(()=>setTimeout(next,250))};setTimeout(next,1500)}
 var LFAST=0,FL={n:0,t:1,r:0},FLCB=null;
-function rideQueue(){if(RIDEQ_ON||!T.GLTFLoader)return;RIDEQ_ON=1;const ld=new T.GLTFLoader();const next=()=>{const id=RIDEQ.shift();if(!id){try{trLoad()}catch(e){FL.r=1}return}setTimeout(()=>rideLoad(id,ld,false,()=>{FL.n++;setTimeout(next,LFAST?0:150)}),LFAST?0:50)};next()}
+function rideQueue(){if(RIDEQ_ON||!T.GLTFLoader)return;RIDEQ_ON=1;const ld=new T.GLTFLoader();const next=()=>{const id=RIDEQ.shift();if(!id){try{trLoad()}catch(e){FL.r=1}return}setTimeout(()=>rideLoad(id,ld,false,()=>{FL.n++;setTimeout(next,LFAST?120:150)}),LFAST?60:50)};next()}
 function rideWarmOne(id,done){const M0=MODELS[id];if(!M0){done&&done();return}const tex=new Set();[M0.wrap,M0.doorRoot,...(M0.st||[])].forEach(g=>g&&g.traverse(o=>{if(o.isMesh){const m=o.material;(Array.isArray(m)?m:[m]).forEach(mm=>{if(!mm)return;for(const k of['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap','alphaMap'])if(mm[k])tex.add(mm[k])})}}));
  const L=[...tex];const step=()=>{if(LFAST){for(const t of L)try{renderer.initTexture(t)}catch(e){}L.length=0}const t=L.shift();if(t){try{renderer.initTexture(t)}catch(e){}requestAnimationFrame(step);return}
   // шейдеры для этой машины: включаем только её на один проход компиляции
@@ -1275,9 +1278,9 @@ function npcOutfit(){
  o.shoes=pick([0xf0f0f0,0x1c1c20,0x55585e,0x2a2a2a]);o.sole=o.shoes===0xf0f0f0?0xdddddd:pick([0xf2f2f2,0x333333]);
  return o}
 function npcC(){const L=lv();return{id:'npc',name:'',col:'#888',h:.92+Math.random()*.2,w:.9+Math.random()*.4,spd:4+Math.random(),jmp:.95,hp:55+L*9,dmg:6+L*1.1,reach:1.2,o:npcOutfit(),ftex:pick(NPC_FACES)}}
-const NPC_TALK=['Короче, слушай…','Ты видел вчера?','Ха-ха, да ладно','Брат, есть зарядка?','Да ну нафиг','Я тебе говорю','Чё, как сам?','Вечером на Иссык-Куль?','Кто на машине там?','Мне мама звонит'];
+const NPC_TALK=['Прикинь, баля…','Ты видел вчера?','Койсон внатуре','Брат, есть зарядка?','Да ну нафиг','Я тебе говорю','Чё, как сам?','Кто на машине там?','Мне мама звонит'];
 const NPC_REPLY=['Ага','Да-да','Ну ты даёшь','Ха-ха','Не, я пас','Серьёзно?','Давай потом','Поехали'];
-const NPC_SEE=['Э, это кто такие?','Салам, братва','Чё смотришь?','Нормальные пацаны вроде','Здорово, пацаны, уважение'];
+const NPC_SEE=['Западские…','Салам, братва','Салам алейкум','Нормальные пацаны вроде','Здорово, пацаны, уважение'];
 const AGGRO=['Ты чё, сука, попутал?','Пацаны, наших бьют, бля!','Ну всё, пиздец тебе','Э, ты кто такой, нахуй?','Держите его, суку!','Зря ты это, бля'];
 const CALM=['Всё, понял, понял','Хватит, хватит'];
 let GROUPS=[],IVAN=null;
@@ -1308,9 +1311,8 @@ function provoke(t){
  grp.forEach(o=>{o.ai='enemy';o.calmT=0});const sp=grp.find(o=>o!==t)||t;say(sp,pick(AGGRO),2.4);
  {const all=t.gid!=null?ents.filter(o=>o.gid===t.gid&&!o.ko&&o.ai==='enemy').length:grp.length;toast(all>1?'Замес! Их '+all:'Замес!')}snd.horn&&tone('sawtooth',180,90,.25,.08);
 }
-function calm(e){e.ai=e.home?'npc':'ped';e.calmT=0;if(e.c.id==='ivan'){e.home={x:CLUB.x-5,z:CLUB.z+4,yaw:-Math.PI/2}}say(e,e.c.id==='ivan'?'Ладно... ещё увидимся':pick(CALM),2.5)}
-function gunMesh(e){return;// огнестрел только у ГГ
- if(e.gunM)return;const el=e.m.arms[1].el,fa=e.m.faL,g=new T.Group(),bm=mc(0x18181a);
+function calm(e){e.ai=e.home?'npc':'ped';e.calmT=0;if(e.c.id==='ivan'){e.home={x:CLUB.x-5,z:CLUB.z+4,yaw:-Math.PI/2}}if(e.c.id!=='ivan')say(e,pick(CALM),2.5)}
+function gunMesh(e){if(e.gunM)return;const el=e.m.arms[1].el,fa=e.m.faL,g=new T.Group(),bm=mc(0x18181a);
  const br=new T.Mesh(new T.BoxGeometry(.045,.2,.05),bm);br.position.set(0,-fa-.13,.0);g.add(br);const hd=new T.Mesh(new T.BoxGeometry(.04,.05,.11),bm);hd.position.set(0,-fa-.05,-.04);g.add(hd);el.add(g);e.gunM=g;e.gun=1}
 const TRC=[];
 function fire(e,tg,d){const fa=e.m.faL;e.m.root.updateMatrixWorld(true);const mz=e.m.arms[1].el.localToWorld(V(0,-fa-.25,0));const to=tg.p.clone();to.y+=tg.m.legL+tg.m.torL*.5;
@@ -1342,7 +1344,7 @@ function spawnIvan(px,pz){
 }
 
 // ================= ВОЙНА РАЙОНОВ =================
-const HOSTILE_SEE=['Вы с какого района, бля?','Э, Запад тут не ходит, нахуй','Заблудились, пацаны?','Это наш район, съебались отсюда','О, гости пожаловали, суки'];
+const HOSTILE_SEE=['Вы с какого района, бля?','Э, Запад тут не ходит, нахуй','Заблудились, пацаны?','Это наш район, съебались отсюда'];
 const FRIEND_SEE=['Салам, Запад!','Уважение, братва','Всё ровно, пацаны','Здорово, Запад'];
 function warOn(){const st=S&&ST();return !!(st&&(st.final||st.almaz||capN()>0))}
 const distHostile=()=>!CUR.home&&!(S.cap&&S.cap[CUR.id])&&(warOn()||!!(ST().kid&&!ST().freed));
@@ -1362,7 +1364,7 @@ function spawnDistBoss(){
 function captureDist(){S.cap=S.cap||{};S.cap[CUR.id]=1;GROUPS.forEach(g=>{if(g.mk){if(g.mk.parent)g.mk.parent.remove(g.mk);g.mk=null}});S.som+=300;gain(150);save();hud(1);setDistLabel();
  toast(CUR.name+' теперь наш!');snd.lvl();setTimeout(snd.win,600);
  const nx=DIST[CUR.i+1];setTimeout(()=>toast(nx&&!nx.final?'Открыт район: '+nx.name:(ST().rev||ST().final)?'Все районы наши! Боссы забили стрелу на Иссык-Куле':'Все районы наши! Вечером — на пятак, отдохнём'),2600);questUp();if(CUR.id==='fuchika'&&!isKid()){S.rysyaP=1;save()}
- const b=ents.find(o=>o.ai==='bud'&&!o.ko);if(b)say(b,pick(['Район наш!','Запад — сила!','Вот это мы дали']),3)}
+ const b=ents.find(o=>o.ai==='bud'&&!o.ko);if(b)say(b,pick(['Район наш!','Запад — сила!']),3)}
 function fadeTo(fn){const f=$('#fade');f.classList.add('on');setTimeout(()=>{fn();try{warmScene(1)}catch(e){}setTimeout(()=>f.classList.remove('on'),150)},450)}
 function travel(id){
  const D=DBY[id];if(!D||!unlocked(D))return;
@@ -1878,7 +1880,6 @@ function startGame(){if(S&&S.story&&S.story.c2boom)S.story.c2boom=null;if(S&&S.s
  spawnWorld();setDistLabel();
  CAR.x=NEX.x;CAR.z=NEX.z;CAR.yaw=NEX.yaw;CAR.spd=0;CAR.occ=[null,null,null,null];CAR.doors.forEach(d=>{d.open=d.tgt=0});driving=false;engine(false);setBtns(false);
  camYaw=Math.PI;trailYaw=Math.PI;mode='walk';paused=0;hud(1);sqUp(1);document.body.classList.add('ingame');
- setTimeout(()=>{if(ents[1])say(ents[1],'Ну чё, '+P.c.name+', погнали?')},700);
  try{warmScene(1)}catch(e){}
 }
 function indoor(x,z){try{for(const f of [typeof gymIn==='function'&&gymIn,typeof pyIn==='function'&&pyIn,typeof chaiIn==='function'&&chaiIn,typeof nurgIn==='function'&&nurgIn,typeof mosqIn==='function'&&mosqIn])if(f&&f(x,z))return true}catch(e){}return false}
@@ -1928,9 +1929,9 @@ function hit(a,t,f,fd){
  t.hp-=d;t.hurt=.28;t.atk=0;t.kb=f.clone().multiplyScalar(fd?2:a.heavy?9:4.5);
  if(a.heavy){t.vy=5;t.ground=0}
  snd.hit(a.heavy);
- if(t.hp<=0){t.hp=0;t.ko=1;t.kt=0;snd.ko();if(t.rysya){t.dead=1;rysyaDown(t);if(a.ai==='me'||a.ai==='bud')koLine(a)}if(t.ai==='duel'){duel.end=2;duel.win=1}else if(t.ai==='bud'&&!duel){t.needH=1;const o=ents.find(x=>x.ai==='bud'&&!x.ko&&x!==t);if(o)say(o,'Бля, '+t.c.name+' вырубили, суки!',2.6);setTimeout(()=>toast(t.c.name+' в отключке — отвези в больницу'),900);questUp()}else if(t.ai==='me'){if(duel){duel.end=2;duel.win=0}else if(a.boss)say(a,'Вот так в FANAT KG!',2.5)}
-  else if(t.ai==='enemy'){if(a.ai==='me'||a.ai==='bud')koLine(a);if(t.nq){t.dead=1;nightCheck()}if(t.kq){t.dead=1;kqCheck()}if(t.rysya){t.dead=1;rysyaDown(t)}if(t.gid!=null){t.down=1;groupBeaten(t.gid)}if(t.raider)raidCheck();if(t.partyCrash&&party&&ents.filter(o=>o.partyCrash).every(o=>o.ko)){ents.forEach(o=>{if(o.partyCrash)o.partyCrash=0});partyDone()}if(DS.final)finalCheck();if(t.finalBoss){t.dead=1;finalCheck()}if(t.distBoss){t.dead=1;captureDist()}const r=t.boss?100:8;S.som+=r;S.kos=(S.kos|0)+1;gain(t.boss?80:12);if(t.c.id==='ivan'){toast('Иван повержен!');snd.win();say(t,'Ладно... завтра реванш',3);const st=ST();if(party)partyDone();else if(!st.ivan){st.ivan=1;save();kidnap();setTimeout(kidInfoSpawn,1500)}questUp()}else if(t.distBoss){say(t,'Ладно, ваш район... ваш',3)}
-   else if(!ents.some(o=>o.ai==='enemy'&&!o.ko&&o!==t)){toast('Разобрались!');const b=ents.find(o=>o.ai==='bud'&&!o.ko);if(b)say(b,pick(['Красава!','Изи','Вот это замес','Кто следующий?']),2.5)}save()}}
+ if(t.hp<=0){t.hp=0;t.ko=1;t.kt=0;snd.ko();if(t.rysya){t.dead=1;rysyaDown(t);if(a.ai==='me'||a.ai==='bud')koLine(a)}if(t.ai==='duel'){duel.end=2;duel.win=1}else if(t.ai==='bud'&&!duel){t.needH=1;const o=ents.find(x=>x.ai==='bud'&&!x.ko&&x!==t);if(o)say(o,'Бля, '+t.c.name+' вырубили, суки!',2.6);setTimeout(()=>toast(t.c.name+' в отключке — отвези в больницу'),900);questUp()}else if(t.ai==='me'){if(duel){duel.end=2;duel.win=0}}
+  else if(t.ai==='enemy'){if(a.ai==='me'||a.ai==='bud')koLine(a);if(t.nq){t.dead=1;nightCheck()}if(t.kq){t.dead=1;kqCheck()}if(t.rysya){t.dead=1;rysyaDown(t)}if(t.gid!=null){t.down=1;groupBeaten(t.gid)}if(t.raider)raidCheck();if(t.partyCrash&&party&&ents.filter(o=>o.partyCrash).every(o=>o.ko)){ents.forEach(o=>{if(o.partyCrash)o.partyCrash=0});partyDone()}if(DS.final)finalCheck();if(t.finalBoss){t.dead=1;finalCheck()}if(t.distBoss){t.dead=1;captureDist()}const r=t.boss?100:8;S.som+=r;S.kos=(S.kos|0)+1;gain(t.boss?80:12);if(t.c.id==='ivan'){toast('Иван повержен!');snd.win();const st=ST();if(party)partyDone();else if(!st.ivan){st.ivan=1;save();kidnap();setTimeout(kidInfoSpawn,1500)}questUp()}else if(t.distBoss){}
+   else if(!ents.some(o=>o.ai==='enemy'&&!o.ko&&o!==t)){toast('Разобрались!');const b=ents.find(o=>o.ai==='bud'&&!o.ko);if(b)say(b,pick(['Изи','Вот это замес']),2.5)}save()}}
 }
 const pops=[];
 function pop(e,t,col){const d=document.createElement('div');d.className='bub';d.style.cssText='background:none;border:0;color:'+col+';font-family:Russo One;font-size:18px;text-shadow:0 2px 0 #16140f,0 0 4px #16140f';d.textContent=t;$('#bubs').appendChild(d);pops.push({d,p:e.p.clone().add(V(0,0)).setY(e.p.y+e.m.legL+e.m.torL+.6),t:.8})}
@@ -1947,7 +1948,7 @@ function endDuel(){
 }
 let rescue=null,hospBusy=0,BMK=null;
 function admit(list){hospBusy=1;fadeTo(()=>{const H=HOSP;list.forEach((o,i)=>{o.ko=0;o.kt=0;o.needH=0;o.hp=o.max;o.hurt=0;if(!o.car){o.p.set(H.door.x-2+i*2,0,H.door.z+1.5);o.yaw=0}});
- sqUp(1);questUp();toast('Врачи подлатали: '+list.map(o=>o.c.name).join(', '));snd.win();const w=list[0];setTimeout(()=>say(w,pick(['Как новенький, бля!','Спасибо, пацаны','Врачи — красавчики','Всё, я в строю']),3),500);hospBusy=0})}
+ sqUp(1);questUp();toast('Врачи подлатали: '+list.map(o=>o.c.name).join(', '));snd.win();const w=list[0];setTimeout(()=>say(w,pick(['Спасибо, пацаны','Всё, я в строю']),3),500);hospBusy=0})}
 function hospTick(){if(!HOSP||hospBusy||rescue)return;const nh=ents.filter(o=>o.needH);if(!nh.length)return;const dd=(x,z)=>Math.hypot(x-HOSP.door.x,z-HOSP.door.z);
  const inCar=nh.filter(o=>o.car),lying=nh.filter(o=>!o.car&&dd(o.p.x,o.p.z)<22);
  if(inCar.length&&dd(CAR.x,CAR.z)<30&&Math.abs(CAR.spd)<2.5)admit(inCar);else if(lying.length)admit(lying)}
@@ -1967,7 +1968,7 @@ function toHospital(me){fadeTo(()=>{if(me)storyReset(1);const H=HOSP,dx=H?H.door
  ents.filter(o=>o.ai==='enemy'&&!o.ko&&Math.hypot(o.p.x-dx,o.p.z-dz)<40).forEach(calm);
  rescue=null;deadT=0;camYaw=0;trailYaw=0;hud(1);sqUp(1);questUp();
  toast(me?'Пацаны довезли тебя в больницу. Ты как новый':'Всех подлатали в больнице');
- const b=ents.find(o=>o.ai==='bud');if(b)setTimeout(()=>say(b,me?pick(['Ну ты нас напугал, бля','С тебя шаурма, братан','Живой, сука, живой!']):pick(['Как новенький!','Спасибо, пацаны','Врачи — красавчики']),3),600)})}
+ const b=ents.find(o=>o.ai==='bud');if(b)setTimeout(()=>say(b,me?pick(['Ну ты нас напугал, бля']):pick(['Как новенький!','Спасибо, пацаны']),3),600)})}
 function unstuck(e,dt,ux,uz){if(e.ai==='ped')return[ux,uz];if(e.hitWall){e.stk=(e.stk||0)+dt;e.hitWall=0}else e.stk=Math.max(0,(e.stk||0)-dt*.5);if(e.stk>.35&&!(e.sideT>0)){e.sideT=1;e.sideD=Math.random()<.5?-1:1;e.stk=0}if(e.sideT>0){e.sideT-=dt;const a=e.sideD*1.35,c=Math.cos(a),s2=Math.sin(a);return[ux*c-uz*s2,ux*s2+uz*c]}return[ux,uz]}
 function moveTo(e,tx,tz,spd,dt){const dx=tx-e.p.x,dz=tz-e.p.z,d=Math.hypot(dx,dz);if(d<.15){e.mv=0;return d}const s=Math.min(d,spd*dt);const [ux,uz]=unstuck(e,dt,dx/d,dz/d);e.p.x+=ux*s;e.p.z+=uz*s;turn(e,Math.atan2(ux,uz),dt);e.mv=Math.min(1,spd/5);return d}
 function turn(e,y,dt){let a=y-e.yaw;while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;e.yaw+=a*Math.min(1,dt*12)}
@@ -2031,8 +2032,8 @@ function update(dt){
    if(d<.8||e.stuck>2){const t=sideTarget(e);e.tx=t[0];e.tz=t[1];e.stuck=0}
    if(e.pal&&e.pal.lead===e&&e.pal.p.distanceTo(e.p)>3)e.mv=0;else moveTo(e,e.tx,e.tz,e.c.walkSpd||1.8,dt);}
    if(e.hitWall){e.stuck+=dt;e.hitWall=0}
-   if(e.girl&&!pyQuiet()){const now=performance.now();if(!e.sayT&&now-(e.cmp||0)>25000){const dc=Math.hypot(CAR.x-e.p.x,CAR.z-e.p.z);if(dc<8&&(P.car||Math.hypot(P.p.x-CAR.x,P.p.z-CAR.z)<12)&&Math.random()<dt*1.2){e.cmp=now;say(e,pick(GIRL_CAR),3);const b=ents.find(o=>(o.ai==='bud'||o===P)&&!o.ko&&o!==e);if(b)setTimeout(()=>say(b,pick(BOY_GIRL),2.6),1500)}else if(P.p.distanceTo(e.p)<3&&Math.random()<dt*.5){e.cmp=now;say(e,pick(GIRL_HI),2.5)}}}
-   else if(!e.sayT&&!pyQuiet()&&P.p.distanceTo(e.p)<2.2&&Math.random()<dt*.4)say(e,pick(['Салам!','Здорово, братва','Шумные какие','Куда идёте?']),2.5);
+   if(e.girl&&!pyQuiet()){const now=performance.now();if(!e.sayT&&now-(e.cmp||0)>25000){const dc=Math.hypot(CAR.x-e.p.x,CAR.z-e.p.z);if(GIRL_CAR.length&&dc<8&&(P.car||Math.hypot(P.p.x-CAR.x,P.p.z-CAR.z)<12)&&Math.random()<dt*1.2){e.cmp=now;say(e,pick(GIRL_CAR),3);const b=ents.find(o=>(o.ai==='bud'||o===P)&&!o.ko&&o!==e);if(b&&BOY_GIRL.length)setTimeout(()=>say(b,pick(BOY_GIRL),2.6),1500)}else if(P.p.distanceTo(e.p)<3&&Math.random()<dt*.5){e.cmp=now;say(e,pick(GIRL_HI),2.5)}}}
+   else if(!e.sayT&&!pyQuiet()&&P.p.distanceTo(e.p)<2.2&&Math.random()<dt*.4)say(e,pick(['Салам!','Здорово, братва']),2.5);
   }
   // физика
   e.vy-=24*dt;e.p.y+=e.vy*dt;const gy=groundAt(e);
@@ -2143,12 +2144,12 @@ function banter(){if(GYM&&!P.car&&gymIn(P.p.x,P.p.z))return;if(GCH.q.length||((P
   if(dc.ai==='bud')setTimeout(()=>say(dc,pick(DECL_BACK),3),2300);return}
  if(!(P.car||P.seat)||Math.random()<.5){const all=[P,...ents.filter(o=>o.ai==='bud'&&!o.ko&&!o.c.kid)].filter(o=>!o.sayT);const dc2=all.find(o=>o.c.id==='decl'),ml=all.find(o=>o.c.id==='malek'),oth=x=>pick(all.filter(o=>o!==x));
   if(all.length>1&&Math.random()<.35){const D=[];
-   if(dc2)D.push([[dc2,'Короче, мне мама сказала в десять дома быть'],[oth(dc2),'Тебе двадцать лет'],[dc2,'Ну и что']]);
+   if(dc2)D.push([[dc2,'Мне мама сказала в 11 дома быть'],[oth(dc2),'Тебе 23'],[dc2,'Ну и что']]);
    if(ml)D.push([[oth(ml),'Малёк, ты зачем так много ешь?'],[ml,'Расту'],[oth(ml),'Куда ещё?']]);
-   {const a1=pick(all),a2=oth(a1);D.push([[a1,'Мне вчера кто-то звонил с незнакомого'],[a2,'Не бери, это коллекторы']]);D.push([[a1,'Слышал, на Шанхае опять движуха'],[a2,'Пусть сами разбираются']])}
+   {const a1=pick(all),a2=oth(a1);D.push([]);D.push([[a1,'Слышал, на Шанхае опять движуха'],[a2,'Пусть сами разбираются']])}
    const dl=pick(D);dl.forEach(([e,t],k)=>setTimeout(()=>{if(e&&ents.includes(e))say(e,t,2.6)},k*2700));return}}
  const b=ents.filter(o=>o.ai==='bud'&&!o.sayT&&!o.ko);if(!b.length)return;const w=pick(b);
- say(w,w.car?pick(LINES.car):w.c.kid?pick(KID_LINES):w.c.id==='malek'?pick(MALEK):w.c.id==='decl'&&Math.random()<.3?'Чё вы всё время ржёте?':pick(LINES.idle),3)}
+ say(w,w.car?pick(LINES.car):w.c.kid?pick(KID_LINES):w.c.id==='malek'?pick(MALEK):pick(LINES.idle),3)}
 let folT=2;function autoCall(){if(!P||P.car||P.ko||rescue||duel||mode!=='walk')return;ents.forEach(o=>{if(o.ai!=='bud'||o.pin||o.ko||o.car||o.seat||o.p.distanceTo(P.p)<28)return;o.p.x=P.p.x-Math.sin(P.yaw)*8+(Math.random()-.5)*3;o.p.z=P.p.z-Math.cos(P.yaw)*8+(Math.random()-.5)*3;if(blocked(o.p.x,o.p.z,.5)){o.p.x=P.p.x+(Math.random()-.5)*2;o.p.z=P.p.z+(Math.random()-.5)*2}o.p.y=P.p.y;o.vy=0})}
 function call(){snd.ui();say(P,'Пацаны, сюда!',1.5);ents.filter(o=>o.ai==='bud').forEach(o=>{if(o.p.distanceTo(P.p)>20){o.p.x=P.p.x-Math.sin(P.yaw)*8;o.p.z=P.p.z-Math.cos(P.yaw)*8}})}
 
@@ -2571,10 +2572,10 @@ function c2TrunkScene(v,lines,after){fadeTo(()=>{const par=c2E('par'),L2=((RIDES
   cam:(c,dt)=>{const [cx,cz]=toW(1.2,-L2-5.2),[lx,lz]=toW(0,-L2+.3);c2Cam(c,new T.Vector3(cx,3.5,cz),new T.Vector3(lx,.9,lz),Math.min(1,dt*2))},
   done:()=>{[P,par].forEach(e=>{if(e){e.pushA=0}});ents.filter(o=>o.ai==='bud'||o===P).forEach(c2Unpin);rmEnt(v);after()}})})}
 // ---------- миссия 1: «Отметить»
-const C2_PARTY=[['me','Ну всё, пацаны. Весь город наш.'],['par','Шанхай, Фучика, Кызыл-Аскер, Карпинка… кто бы мог подумать.'],['wnd','Я всегда говорил, что потянем.'],['coma','Пацаны, я с утра не ел. Может, отметим?'],['par','Погнали в чайхану, плов возьмём.'],['me','Сегодня я угощаю.']];
-const C2_EAT=[[2,'me','За Запад, пацаны!'],[6,'par','За братву! Весь город наш'],[10,'coma','Чтоб так всегда было'],[14,'wnd','Плов сегодня — огонь, отвечаю'],[18,'par','Помните, как всё начиналось? Пятак и диван с мусорки'],[22,'coma','Ещё по лагману — и я счастливый человек']];
+const C2_PARTY=[['me','Ну всё, пацаны. Весь город наш.'],['par','Все районы наши, прикиньте'],['wnd','Пздц, мы лесная братва внатуре'],['coma','Го пожрём, хули теперь'],['par','Го в чайхану, плов возьмём'],['me','{PAY} башляет']];
+const C2_EAT=[[2,'me','За Запад, пацаны!'],[6,'par','За братву! Весь город наш'],[14,'wnd','Пловчик имба'],[22,'coma','Баля, не лезет уже']];
 function c2Start(){const st=ST();c2New('party');c2NoGirls();const inCar=!!P.car;let C=null;
- if(!cutscene({title:'Запад · вернулись с Иссык-Куля',nocast:inCar?1:0,lines:c2L(C2_PARTY),setup:()=>{if(!inCar)C=csCircle()},cam:(c,dt)=>{if(inCar){const a=CAR.yaw+.9+c.t*.05;c2Cam(c,new T.Vector3(CAR.x+Math.sin(a)*6.5,2,CAR.z+Math.cos(a)*6.5),new T.Vector3(CAR.x,1,CAR.z),Math.min(1,dt*2));return}const s=c.spk&&!c.spk.car?c.spk:P,cc=C||{x:P.p.x,z:P.p.z};let dx=s.p.x-cc.x,dz=s.p.z-cc.z,l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;c2Cam(c,new T.Vector3(cc.x-dx*1.7+dz*.9,1.62,cc.z-dz*1.7-dx*.9),new T.Vector3(s.p.x,s.p.y+1.45,s.p.z),Math.min(1,dt*2.5))},done:()=>{st.c2=1;save();questUp();toast('Едем в чайхану отмечать — метка')}}))C2=null}
+ if(!cutscene({title:'Запад · вернулись с Иссык-Куля',nocast:inCar?1:0,lines:c2L(C2_PARTY.map(([w,x])=>[w,x.replace('{PAY}',S.me==='decl'?'Амир':'Децл')])),setup:()=>{if(!inCar)C=csCircle()},cam:(c,dt)=>{if(inCar){const a=CAR.yaw+.9+c.t*.05;c2Cam(c,new T.Vector3(CAR.x+Math.sin(a)*6.5,2,CAR.z+Math.cos(a)*6.5),new T.Vector3(CAR.x,1,CAR.z),Math.min(1,dt*2));return}const s=c.spk&&!c.spk.car?c.spk:P,cc=C||{x:P.p.x,z:P.p.z};let dx=s.p.x-cc.x,dz=s.p.z-cc.z,l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;c2Cam(c,new T.Vector3(cc.x-dx*1.7+dz*.9,1.62,cc.z-dz*1.7-dx*.9),new T.Vector3(s.p.x,s.p.y+1.45,s.p.z),Math.min(1,dt*2.5))},done:()=>{st.c2=1;save();questUp();toast('Едем в чайхану отмечать — метка')}}))C2=null}
 function c2EatCs(){const sd=ents.filter(o=>o.seat&&o.seat.chai);const cx=sd.reduce((a,o)=>a+o.p.x,0)/(sd.length||1),cz=sd.reduce((a,o)=>a+o.p.z,0)/(sd.length||1);
  const ok=cutscene({title:'Чайхана',setup:c=>{c.o.ctr={x:cx,z:cz}},lines:c2L([['me','Оо, ништяк порции тут'],['par','Ну всё, епта, весь город наш'],['coma','Теперь страшно будем двигаться'],['wnd','Плов, базару нет, достойный'],['par','Тут повар узбек — чётко делает'],['me','Счёт закроем и погнали в пятак, обсудить надо пару темок']]),
   done:()=>{const st=ST();C2.ph='';C2.eat=0;st.c2=2;save();pyStand();c2Hint()}});
@@ -2618,7 +2619,7 @@ function c2AzSpawn(){const [x,z]=stFree(bc(1),bc(2),BL/2+2,BL/2+5);const a=c2Ent
 function c2AzTick(dt){const a=C2.azE;if(!a||!ents.includes(a)||a.ko)return;
  if(!C2.fight){if(!P.car&&Math.hypot(P.p.x-a.p.x,P.p.z-a.p.z)<12){C2.fight=1;C2.crew.forEach(e=>{if(ents.includes(e)&&!e.ko){e.ai='enemy';e.crew=1;e.calmT=0}});c2Say(a,'Э, Запад? Пацаны, держите их — я щас!',2.6);a.ai='meat';c2SayB(0,'Азирет! Стоять, сука!',2.2)}return}
  a.mv=0;turn(a,Math.atan2(P.p.x-a.p.x,P.p.z-a.p.z),dt*.6);
- C2.yell=(C2.yell||0)-dt;if(C2.yell<=0){C2.yell=3.5;c2Say(a,pick(['Отстаньте!','Я ничего не знаю!','Пацаны, ну вы чё?!','Мама!','Я не при делах!']),1.6)}}
+ C2.yell=(C2.yell||0)-dt;if(C2.yell<=0){C2.yell=3.5;c2Say(a,pick(['Отстаньте!','Я ничего не знаю!','Пацаны, ну вы чё?!','Я не при делах!']),1.6)}}
 function c2Trunk(){const a=C2.azE;(C2.crew||[]).forEach(rmEnt);c2TrunkScene(a,[['par','Давай, залазь, сука!'],[a,'Пацаны, не надо, я ничё не знаю!'],['me','Ноги подогни.']],()=>{C2.azE=null;ST().c2=5;save();questUp();toast('Азирет в багажнике. Садись в машину → карта районов → Лес')})}
 function c2Ctx(){if(!C2||!P||P.car||P.ko||CS)return null;if(ST().c2===7&&ST().c2k&&CUR.id==='karpinka'&&!P.pin&&C2.ph!=='roof'&&Math.hypot(P.p.x-KRP.lx,P.p.z-KRP.lz)<2.8)return{t:'Залезть на крышу',f:c2Climb};const a=C2.azE;if(a&&a.ko&&ents.includes(a)&&a.p.distanceTo(P.p)<2.6)return{t:'В багажник',f:c2Trunk};return null}
 // ---------- лес
@@ -2662,8 +2663,8 @@ function c2Almaz(){if(!GYM||!ALM)return;const st=ST();C2.ph='almaz';C2.op=0;cons
   cam:(c,dt)=>{const s=c.spk||ALM;let tp,lk;const sx=Math.sign(GYM.cx-ax)||1;if(c.li===2){tp=new T.Vector3(ax+sx*1.3,1.9,az+fz*1.5);lk=new T.Vector3(ax,1,az+fz*1.2)}else{const mz=az+fz*1.3;tp=new T.Vector3(ax+sx*3.4,1.85,mz+(s===ALM?fz*.9:-fz*.9));lk=new T.Vector3(ax,1.4,s===ALM?az+fz*.8:mz)}
    c2Cam(c,tp,lk,Math.min(1,dt*2.2))},
   done:()=>{[P,par,wnd,ALM].forEach(c2Unpin);c2Clear();st.rifle=1;st.c2=7;save();questUp();toast('Винтовка у тебя. Следующая миссия — «Стрелка на Карпинке»')}})}
-const C2_ANGRY=['Суки, завалю всех','Отомстим за {m}, отвечаю','{M}, держись, братан','Кто-то за это ответит','Я их из-под земли достану','Не прощу, бля. Никогда','Найдём — порвём','{M} бы щас пошутил какую-нибудь хуйню…','Пусть только попадутся','Это не по понятиям — машину минировать'];
-const C2_ANGRY2=['За {d} тоже ответят','{D} бы сейчас сказал: «я же говорил»…','Двое нас — и хватит'];
+const C2_ANGRY=['Суки, завалю всех','Отомстим за {m}, отвечаю','{M}, держись, братан','Кто-то за это ответит','Я их из-под земли достану','Найдём — порвём','{M} бы щас пошутил какую-нибудь хуйню…','Пусть только попадутся','Это не по понятиям — машину минировать'];
+const C2_ANGRY2=['За {d} тоже ответят','Двое нас — и хватит'];
 function c2Mood(dt,st){const n=st.c2|0;if(n<4||CS)return;C2.mt=(C2.mt==null?20:C2.mt)-dt;if(C2.mt>0)return;C2.mt=28+Math.random()*22;const r=c2R(),M=BY[r.coma],D=BY[r.wnd];
  let L=C2_ANGRY.slice();if(n>=8)L=L.concat(C2_ANGRY2);let t=pick(L).replace('{m}',M.gen||M.name).replace('{M}',M.name).replace('{d}',D.gen||D.name).replace('{D}',D.name);
  const cand=[P,...ents.filter(o=>o.ai==='bud'&&!o.ko)].filter(o=>!o.pin);const e=pick(cand);if(e)c2Say(e,t,3)}
@@ -2765,11 +2766,11 @@ function c2KrpTalk(){const eb=C2.eb,X=KRP.mx,Z=KRP.mz,rc=C2.rc;let bub=0;
   done:c2KrpFight})}
 function c2KrpFight(){C2.ph='snp';C2.ft=0;C2.al.forEach(e=>{c2Unpin(e);if(e.ai==='bud')e.c2ai='bud';e.ai='ally'});C2.foes.forEach(e=>{c2Unpin(e);e.ai='enemy';e.calmT=0});
  aimOn({mode:'sniper',zf:12,yaw:Math.atan2(KRP.mx-P.p.x,KRP.mz-P.p.z),pit:.27,tg:()=>C2.foes,onHit:(e,h,d)=>{if(e.inv){e.hurt=.35;e.kb=d.clone().multiplyScalar(3);snd.hit(1);return}hit(P,e,d,9999);SNP.kills++;smoke(e.p.x,1.2,e.p.z,1,0,0,false)},tick:dt=>{const down=C2.foes.filter(e=>e!==C2.eb&&(e.ko||!ents.includes(e))).length;$('#snpinfo').textContent=''}});
- questUp();toast('Тяни экран где угодно — целиться. Синяя кнопка — прицел, красная — огонь');c2Say(c2E('par'),'Началось! Работай, брат!',2.5)}
+ questUp();toast('Тяни экран где угодно — целиться. Синяя кнопка — прицел, красная — огонь')}
 function c2KrpTick(dt){if(C2.ph!=='snp'||CS)return;C2.ft+=dt;const down=C2.foes.filter(e=>e!==C2.eb&&(e.ko||!ents.includes(e))).length;if((SNP&&SNP.kills>=6)||down>=8||C2.ft>75)c2KrpShot()}
 function c2KrpShot(){C2.ph='krp2';snpOff();const wnd=c2E('wnd'),par=c2E('par'),eb=C2.eb,ry=C2.ry,rc=C2.rc;C2.shot=0;C2.go=0;eb.ai='vipx';
  const [dx,dz]=[rc.position.x-1.3,rc.position.z+.1];
- cutscene({title:'',nocast:1,nolbl:1,lead:.8,lines:c2L([['par',(wnd===P?'МЕНЯ ПОРЕЗАЛИ!':(BY[c2R().wnd].gen||BY[c2R().wnd].name).toUpperCase()+' ПОРЕЗАЛИ!')],[eb,'Валим, Рыся, валим!']]),
+ cutscene({title:'',nocast:1,nolbl:1,lead:.8,lines:c2L([...(wnd===P?[]:[['par',(BY[c2R().wnd].gen||BY[c2R().wnd].name).toUpperCase()+' ПОРЕЗАЛИ!']]),[eb,'Валим, Рыся, валим!']]),
   tick:(c,dt)=>{if(!C2.shot&&c.t>.5){C2.shot=1;tone('sine',160,40,.3,.5);noise('highpass',2600,900,.12,.7,1);if(wnd&&wnd!==P){wnd.ai='vipx';c2Pin(wnd,wnd.p.x,0,wnd.p.z,wnd.yaw);wnd.ko=1;wnd.kt=0}TS=.4;setTimeout(()=>{TS=1},1200)}
    if(c.li>=1){if(ents.includes(eb)&&!C2.go){eb.pin=null;if(moveTo(eb,dx,dz,4.6,dt)<.8){C2.go=1;rmEnt(eb)}}else{C2.go=1;const sp=Math.min(16,(C2.sp=(C2.sp||0)+dt*8));rc.position.z+=sp*dt;c2InCar(ry,rc)}
     C2.foes.forEach(e=>{if(e!==eb&&ents.includes(e)&&!e.ko){e.ai='vipx';moveTo(e,e.p.x+(e.p.x-KRP.mx+.1)*3,e.p.z+30,6,dt)}})}},
@@ -2784,13 +2785,13 @@ function c2KrpAfter(){const st=ST(),r=c2R(),par=c2E('par'),wnd=c2E('wnd');C2.far
   cam:(c,dt)=>{const s=c.spk||P;c2Cam(c,new T.Vector3(X+3,1.75,Z-3.2),new T.Vector3(s.p.x,1.45,s.p.z),Math.min(1,dt*2))},
   done:()=>{[P,par].forEach(c2Unpin);st.c2out=[r.coma,r.wnd];st.c2=8;st.c2k=0;save();c2Clear();C2.ph='';questUp();toast('Едем на Фучику — искать Рысю')}})}
 // ---------- миссия 5: «Рыся»
-const C2_TIPS=['Рыся? Видел, к гаражам побежал…','Рыся ваш у ларька сигареты брал. Вон туда пошёл'];
+const C2_TIPS=['Рыся? Вот туда шёл','Рыся в ту сторону пошёл'];
 function c2FuSetup(){if(C2.fu)return;C2.fu=1;C2.tips=[];C2.tipN=C2.tipN|0;for(let i=0;i<2;i++){const [x,z]=stFree(bc([1,3,2][i]),bc([1,2,3][i]),BL/2+2,BL/2+4);const c=npcC();c.name='Местный';c.label=true;const e=c2Ent(c,'vip',x,z,true);C2.tips.push(e)}}
 function c2FuTick(dt){if(C2.ph==='ryrun'){c2RyRun(dt);return}
  const t=C2.tips[C2.tipN];if(!t){if(!C2.ryE){const [x,z]=stFree(bc(2),bc(1),BL/2+2,BL/2+5);const r=c2Ent(RYSYA(),'vip',x,z,false);C2.ryE=r;C2.ph='ry0'}const r=C2.ryE;C2MK=[r.p.x,r.p.z,2.6];
-  if(C2.ph==='ry0'&&!P.car&&Math.hypot(P.p.x-r.p.x,P.p.z-r.p.z)<10){C2.ph='ryrun';r.ai='meat';r.hp=r.max=110;c2Say(r,'Пацаны… я не при делах! Не бейте!',2.4)}return}
+  if(C2.ph==='ry0'&&!P.car&&Math.hypot(P.p.x-r.p.x,P.p.z-r.p.z)<10){C2.ph='ryrun';r.ai='meat';r.hp=r.max=110;c2Say(r,'Вот ваше истинное лицо…',2.4)}return}
  if(!ents.includes(t))return;C2MK=[t.p.x,t.p.z,2.6];if(!P.car&&Math.hypot(P.p.x-t.p.x,P.p.z-t.p.z)<3){c2Say(t,C2_TIPS[C2.tipN],3.4);C2.tipN++;questUp()}}
-function c2RyRun(dt){const r=C2.ryE;if(!r||!ents.includes(r))return;C2MK=[r.p.x,r.p.z,r.ko?1.4:2.6];if(r.ko){if(!CS&&!C2.bs){C2.bs=1;C2.ph='base';c2TrunkScene(r,[['par','В багажник его.'],[r,'Пацаны, ну мы же друзья!'],['me','Были друзья.']],()=>{C2.ryE=null;fadeTo(c2Base)})}return}if(r.hurt>0){r.mv=0;return}
+function c2RyRun(dt){const r=C2.ryE;if(!r||!ents.includes(r))return;C2MK=[r.p.x,r.p.z,r.ko?1.4:2.6];if(r.ko){if(!CS&&!C2.bs){C2.bs=1;C2.ph='base';c2TrunkScene(r,[['par','В багажник его.'],[r,'Пацаны, ну мы же друзья!'],['me','Какие нахуй друзья, бля']],()=>{C2.ryE=null;fadeTo(c2Base)})}return}if(r.hurt>0){r.mv=0;return}
  r.mv=0;turn(r,Math.atan2(P.p.x-r.p.x,P.p.z-r.p.z),dt*.6);
  C2.yell=(C2.yell||0)-dt;if(C2.yell<=0){C2.yell=3.2;c2Say(r,pick(['Отвалите!','Я ничего не знаю!','Пацаны, ну мы же друзья!','А-а-а!']),1.6)}}
 function c2Saw(){const g=new T.Group(),o=M(0xe0661a),bk=M(0x1b1b1d),mt=new T.MeshPhongMaterial({color:0xa8adb3,shininess:70});
@@ -2806,7 +2807,7 @@ function c2Base(){const par=c2E('par');C2.ph='base';const x=STU.x+20,y=STU.y,z=S
  c2Pin(P,x+1.4,y,z+1.7,-2.5);if(par){c2Pin(par,x-1.3,y,z+1.7,2.5);const sw=c2Saw();sw.position.set(0,-par.m.faL-.08,.12);sw.rotation.x=-Math.PI/2;par.m.arms[1].el.add(sw);par.c2tool=sw;par.aimG=1}
  const so=c2Solder();so.position.set(0,-P.m.faL-.05,0);so.rotation.x=Math.PI;P.m.arms[1].el.add(so);P.c2tool=so;P.aimG=1;C2.sw=0;
  const fin=()=>{C2.ph='morning';c2Blood(3200,()=>{[P,par].forEach(e=>{c2Unpin(e);if(e&&e.c2tool){e.c2tool.parent&&e.c2tool.parent.remove(e.c2tool);e.c2tool=null}});rmEnt(r);c2Clear();c2Morning()})};
- cutscene({title:'Подвал',nocast:1,lead:1,slow:1.15,lines:c2L([[r,'Пацаны! Пацаны, вы чё?! Отпустите!'],['par','Где Ебалай?'],[r,'Не знаю я! Отвечаю!'],[r,'ААААА БЛЯЯ НЕ РЕЖЬТЕ АААА!'],[r,'Ебалай улетает! Он уже в аэропорту на Карпинке!'],['me','Ну всё, что надо выяснили. Кончаем его.'],[r,'НЕЕЕЕТ!']]),
+ cutscene({title:'Подвал',nocast:1,lead:1,slow:1.15,lines:c2L([[r,'Пацаны! Пацаны, вы чё?! Отпустите!'],['par','Где Ебалай?'],[r,'Не знаю я! Отвечаю!'],[r,'ААААА БЛЯЯ НЕ РЕЖЬТЕ АААА!'],[r,'Ладно, ладно! Ебалай улетает, он уже в аэропорту на Карпинке'],['me','Ну всё, что надо выяснили. Кончаем его.'],[r,'НЕЕЕЕТ!']]),
   tick:(c,dt)=>{if(c.li===3&&!C2.sw){C2.sw=1;c2snd.saw(10);c2snd.scream();setTimeout(c2snd.scream,900);C2SH=.6;c2Black(1)}if(c.li===4&&C2.sw===1){C2.sw=2;c2Black(0)}if(c.li===6&&C2.sw===2){C2.sw=3;c2Black(1);c2snd.saw(14);c2snd.cut();setTimeout(c2snd.scream,150);setTimeout(c2snd.scream,1300)}r.yaw+=Math.sin(c.t*1.3)*.004},
   cam:(c,dt)=>{const sh=c2Shake();let tp,lk,k;if(c.li<0||c.spk===r){k='r';tp=new T.Vector3(x+3.3+(Math.random()-.5)*sh,y+1.35,z-.4);lk=new T.Vector3(x,y+1.05,z)}else{k='w';tp=new T.Vector3(x+3.4,y+2.1,z-2.9);lk=new T.Vector3(x,y+1.1,z+1)}c2Shot(c,k);c2Cam(c,tp,lk,Math.min(1,dt*3))},
   done:fin})}
@@ -2952,7 +2953,7 @@ function c2Gib(e,fy,cx,cz,hx,hz){if(!e)return;const o=e.c.o||{},sk=0xd2a47c,top=
 function c2Fly(c,dt,t0){const p=AIRPL;if(!p||c.t<t0)return;const u=c.t-t0;p.position.x+=Math.min(40,6+u*9)*dt;if(u>4){p.position.y+=(u-4)*4*dt;p.rotation.z=Math.min(.22,(u-4)*.06)}}
 function c2Epi(k){fadeTo(()=>{const I=C2.ins,r=c2R(),coma=I.coma,wnd=I.wnd,par=c2E('par');I.b1.visible=I.b2.visible=false;c2FxClear();
  const P2=I.p2;coma.ko=0;c2GunOff(P);if(par)par.m.root.visible=true;
- const best=k==='best';const lines=best?[[coma,'Пацаны… я чё, проспал всё?'],['par','Проспал, брат. Мы тебе всё расскажем.']]:[['par','Главное — все живые.'],['me','А Ебалай… ещё встретимся.']];
+ const best=k==='best';const lines=best?[[coma,'Пацаны… я чё, проспал всё?'],['par','Да. Мы тебе всё расскажем']]:[['par','Все живые'],['me','А Ебалай… ещё встретимся.']];
  const sy=(e,top)=>top-e.m.legL+.03;
  if(best){coma.ko=1;coma.kt=1;c2Pin(P,I.H.x-1.3,I.H.y,I.H.z+.6,Math.PI/2+.4);if(par)c2Pin(par,I.H.x+1.3,I.H.y,I.H.z+.6,-Math.PI/2-.4);P.aimG=0}
  else{P.aimG=0;wnd.ko=0;c2Pin(wnd,P2.x-.6,sy(wnd,P2.y+.6),P2.z+.05,0);wnd.sitB=1;c2Pin(P,P2.x+.6,sy(P,P2.y+.6),P2.z+.05,0);P.sitB=1;if(par)c2Pin(par,P2.x+1.8,P2.y,P2.z+1.4,-2.5);if(coma){c2Pin(coma,P2.x-1.8,P2.y,P2.z+1.4,2.5);coma.ko=0}}
@@ -2960,7 +2961,7 @@ function c2Epi(k){fadeTo(()=>{const I=C2.ins,r=c2R(),coma=I.coma,wnd=I.wnd,par=c
   cam:(c,dt)=>{const ctr=best?{x:I.H.x,y:I.H.y,z:I.H.z}:P2;c2Cam(c,new T.Vector3(ctr.x+.4,ctr.y+1.8,ctr.z+2.6),new T.Vector3(ctr.x,ctr.y+.9,ctr.z),Math.min(1,dt*2))},
   done:()=>{if(!best)return c2EndOv('alive','Живые','Все живы. Ебалай улетел — но он ещё вернётся.');
    fadeTo(()=>{[coma,wnd,P,par].forEach(e=>{if(e){e.ko=0;e.sitB=0}});c2Pin(wnd,P2.x-.6,sy(wnd,P2.y+.6),P2.z+.05,0);wnd.sitB=1;c2Pin(coma,P2.x+.6,sy(coma,P2.y+.6),P2.z+.05,0);coma.sitB=1;c2Pin(P,P2.x+1.9,P2.y,P2.z-.1,-1.9);if(par)c2Pin(par,P2.x-1.9,P2.y,P2.z-.1,1.9);let pf=0;
-    cutscene({title:'Пятак · вечер',nocast:1,lines:c2L([['wnd','Ну чё, кальян?'],['coma','Только я крайний.'],['par','Лесная братва, епта.']]),tick:(c,dt)=>{pf-=dt;if(pf<=0){pf=2.5;smoke(P2.x+1.8,P2.y+.9,P2.z+.6,2,0,0,false)}},
+    cutscene({title:'Пятак · вечер',nocast:1,lines:c2L([['wnd','Ну чё, погнали на район выскочим?'],['coma','Ты сначала оклемайся'],['par','Лесная братва, ёпта!!']]),tick:(c,dt)=>{pf-=dt;if(pf<=0){pf=2.5;smoke(P2.x+1.8,P2.y+.9,P2.z+.6,2,0,0,false)}},
      cam:(c,dt)=>c2Cam(c,new T.Vector3(P2.x+.3,P2.y+2.3,P2.z+2.85),new T.Vector3(P2.x,P2.y+.85,P2.z),Math.min(1,dt*2)),
      done:()=>c2EndOv('best','Лесная братва','Пацаны выжили. Ебалай убит.')})})}})})}
 function c2EndOv(k,title,sub,credits){c2Black(0);let d=$('#c2end');if(!d){d=document.createElement('div');d.id='c2end';d.style.cssText='position:fixed;inset:0;z-index:66;background:#000;transition:opacity 2.5s;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;font-family:system-ui;padding:0 8vw;overflow:hidden';document.body.appendChild(d)}
@@ -3017,7 +3018,7 @@ function kidTrunkCtx(){if(!KTR||!KTR.ready||!P||P.car||P.ko||CS)return null;cons
 function kidTrunkOpen(){const K=KTR;if(!K)return;K.ready=0;const cp=K.cp,[rx,rz]=K.rear,[ix,iz]=K.inn,yaw=K.yaw;
  cp.ai='vipx';cp.m.root.visible=true;cp.ko=1;cp.kt=1;cp.yaw=yaw+Math.PI;const lo0=lieOff(cp);cp.pin=new T.Vector3(ix-lo0.x,.66,iz-lo0.z);cp.p.copy(cp.pin);
  const b=ents.find(o=>o.ai==='bud'&&!o.ko);P.yaw=Math.atan2(ix-P.p.x,iz-P.p.z);snd.doorOpen&&snd.doorOpen();
- cutscene({title:'',nocast:1,lead:.6,lines:[[cp,'Бля, наконец-то! Я там чуть не задохнулся!'],[b||P,'Живой? Погнали домой, братан.']],
+ cutscene({title:'',nocast:1,lead:.6,lines:[[cp,'Бля, наконец-то! Я там чуть не задохнулся!'],[b||P,'Ты чё не орал, когда похищали, ёпта']],
   tick:(c,dt)=>{if(c.t>1.4&&c.t<3.2){const k=(c.t-1.4)/1.8;if(k<.45){cp.ko=1;cp.kt=1;cp.yaw=yaw+Math.PI;const lo=lieOff(cp);cp.pin.set(ix-lo.x,.66,iz-lo.z)}else{const u=(k-.45)/.55;cp.ko=0;cp.kt=1;cp.yaw=yaw+Math.PI;cp.pin.set(ix+(rx-ix)*u,.2*(1-u)+Math.sin(u*Math.PI)*.45,iz+(rz-iz)*u)}}else if(c.t>=3.2){cp.ko=0;cp.pin.set(rx,0,rz)}},
   cam:(c,dt)=>{const dx=Math.sin(yaw),dz=Math.cos(yaw),px=-dz,pz=dx;c2Cam(c,new T.Vector3(rx-dx*3.8+px*2.2,2.3,rz-dz*3.8+pz*2.2),new T.Vector3(rx+dx*.6,.9,rz+dz*.6),Math.min(1,dt*2))},
   done:()=>{cp.pin=null;KTR=null;freeKid()}})}
@@ -3028,7 +3029,7 @@ function kidTick(dt){kidT-=dt;if(kidT>0||!S||isKid())return;kidT=1;const st=ST()
 var NURG;var HF={kylych:1,motiv:1,zoloto:1};
 var NURG_IT=[['Сушняк (сухарики)',20,15],['Семечки',15,10],['Газировка',30,20],['Сникерс',25,25],['Сигареты',60,0]];
 var KYL_L=['Мурун бул жерде дүкөн жок эле, жөн эле талаа болчу. Азыр бүт район Кылычты тааныйт.','Мотиваторду көрдүңбү? Ал мурун спортчу болчу. Жашоо ушундай, балам.','Аялым айтат: «Кылыч, дүкөндү жап, үйгө кел». Мен айтам: «Анда сигаретти ким сатат?»','Жаштар азыр телефондон башын көтөрбөйт. Биз жаш кезде короодо таңга чейин футбол ойночубуз.','Бир жолу бир жигит келип: «Байке, бир сигарет бериңизчи, эртең акча алып келем» деди. Ошол эртең он жылдан бери келе элек.','Кечээ эле бирөө «сушняк» деп сурады. Сушняк эмне экенин билбей, кургак нан берип жибердим.'];
-var MOT_L=['Подкиньте денег, братья…','Зря я вас мотивировал, что ли? Дайте денег','Умираю от голода, пацаны…','Братан, на хлеб не хватает','Я ж вас мотивировал! Помните? Скиньтесь','Десять сомчиков, и я снова мотивирую','Не проходи мимо, брат…'];
+var MOT_L=['Подкиньте денег, пж','Я же мотиватор!','Умираю от голода, пацаны…','Братан, на хлеб не хватает','Зря я вёл инстаграм…','10 сом на насвай, пж','Не проходи мимо'];
 function buildNurgul(cx,cz){slab(cx,cz);const inner=BL-7,F=.2;
  {const s=inner/2-1;for(let k=0;k<2;k++){const o=(k?1:-1)*(s/2+1);building(cx+o,cz-6,s,inner-12,10+k*12)}}
  const kx=cx+5,kz=cz+11,W=7.4,D=5.4,H=3.4,x0=kx-W/2,x1=kx+W/2,z0=kz-D/2,z1=kz+D/2,wm=M(0xf3f1ea),bl=M(0x2a63b8);
@@ -3053,7 +3054,7 @@ function nurgSpawn(){if(!CUR.home||!NURG)return;const N2=NURG;
  if(!HF.motiv)mc.ftex=NPC_FACES[2];const mo=ent(mc,'vipx',N2.mot.x,N2.mot.z,false);mo.pin=new T.Vector3(N2.mot.x,.42-mo.m.legL+.03,N2.mot.z);mo.p.copy(mo.pin);mo.sitB=1;mo.yaw=0;if(!N2.cb){const cb=new T.Mesh(new T.BoxGeometry(.6,.4,.45),M(0x8a6a3e));cb.position.set(N2.mot.x,.2,N2.mot.z-.05);ADD(cb);const cp=new T.Mesh(new T.BoxGeometry(.5,.04,.4),M(0xa88a5a));cp.position.set(N2.mot.x+.55,.02,N2.mot.z+.6);ADD(cp);N2.cb=cb}mo.nurg=1;ents.push(mo);N2.mo=mo;N2.mt=4}
 function nurgTick(dt){const N2=NURG;if(!N2||!CUR.home||CS)return;if(N2.ky&&ents.includes(N2.ky)&&P&&nurgIn(P.p.x,P.p.z)&&!(typeof c2Mute==='function'&&c2Mute())){N2.kt=(N2.kt==null?1.5:N2.kt)-dt;if(N2.kt<=0){N2.kt=9+Math.random()*2;N2.ki=((N2.ki==null?Math.floor(Math.random()*KYL_L.length):N2.ki)+1)%KYL_L.length;say(N2.ky,KYL_L[N2.ki],7)}}else if(N2.kt!=null&&P&&!nurgIn(P.p.x,P.p.z))N2.kt=1.5;if(!N2.mo||!ents.includes(N2.mo))return;N2.mt-=dt;if(N2.mt>0)return;N2.mt=6+Math.random()*4;if(!P)return;const px=P.car?CAR.x:P.p.x,pz=P.car?CAR.z:P.p.z;if(Math.hypot(px-N2.mo.p.x,pz-N2.mo.p.z)<22){let t=pick(MOT_L);if(t===N2.ml)t=pick(MOT_L);N2.ml=t;say(N2.mo,t,3.6)}}
 function nurgCtx(){const N2=NURG;if(!N2||!CUR.home||!P||P.car||P.ko||CS)return null;
- if(N2.mo&&ents.includes(N2.mo)&&Math.hypot(P.p.x-N2.mo.p.x,P.p.z-N2.mo.p.z)<2.4)return{t:'Дать Мотиватору 10 сом',f:()=>{if((S.som|0)<10){say(N2.mo,'Сам пустой? Эх, братан…',2.4);return}S.som-=10;save();hud(1);say(N2.mo,pick(['Спасибо, брат! Мотивирую бесплатно: ты лучший!','Вот это я понимаю — братва!','Дай бог здоровья! Иди, побеждай!']),3)}};
+ if(N2.mo&&ents.includes(N2.mo)&&Math.hypot(P.p.x-N2.mo.p.x,P.p.z-N2.mo.p.z)<2.4)return{t:'Дать Мотиватору 10 сом',f:()=>{if((S.som|0)<10){return}S.som-=10;save();hud(1)}};
  if(N2.ky&&Math.hypot(P.p.x-N2.buy.x,P.p.z-N2.buy.z)<1.8)return{t:'Купить у Кылыча',f:nurgMenu};return null}
 function nurgMenu(){let d=$('#nurgm');if(!d){d=document.createElement('div');d.id='nurgm';d.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-family:system-ui';document.body.appendChild(d)}
  const draw=()=>{d.innerHTML='<div style="background:#fff;border-radius:18px;padding:18px 18px 14px;width:min(340px,86vw);box-shadow:0 10px 30px rgba(0,0,0,.4)"><div style="font:900 20px system-ui;color:#2a63b8">НУРГУЛ</div><div style="font:600 14px system-ui;color:#555;margin:2px 0 12px">У тебя: '+(S.som|0)+' сом</div>'+NURG_IT.map((it,i)=>'<button data-i="'+i+'" style="display:flex;justify-content:space-between;width:100%;border:none;border-radius:12px;padding:12px 14px;margin:6px 0;font:700 16px system-ui;background:#f1f3f6;color:#111"><span>'+it[0]+'</span><span>'+it[1]+' с</span></button>').join('')+'<button id="nurgx" style="width:100%;border:none;border-radius:12px;padding:11px;margin-top:6px;font:800 15px system-ui;background:#2a63b8;color:#fff">Уйти</button></div>';
@@ -3066,11 +3067,11 @@ function zolOn(){return !!(S&&S.replay&&S.replay.m==='zolotoy')}
 function zolQuest(){const st=ST();if(st.zol)return '';return CUR.id==='kyzyl'?'Старый знакомый: найди Золотого (метка)':'Навести старого знакомого — едь на Кызыл-Аскер'}
 function zolTick(dt){if(!zolOn()||!P){ZOL=null;return}const st=ST();if(st.zol)return;if(CUR.id!=='kyzyl'){ZOL=null;return}
  if(!ZOL||!ents.includes(ZOL.e)){const [x,z]=stFree(bc(2),bc(3),BL/2+2,BL/2+4);const e=ent(ZOL_C(),'meat',x,z,false);e.yaw=Math.PI;ents.push(e);ZOL={e,said:0}}
- const e=ZOL.e;C2MK=[e.p.x,e.p.z,e.ko?1.4:2.6];if(!e.ko){e.mv=0;turn(e,Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z),dt*.6);if(!ZOL.said&&!P.car&&Math.hypot(P.p.x-e.p.x,P.p.z-e.p.z)<9){ZOL.said=1;say(e,'О, Амир… ты чё такой злой?',3);setTimeout(()=>say(P,'Ну здравствуй, Золотой.',2.6),1500)}return}
+ const e=ZOL.e;C2MK=[e.p.x,e.p.z,e.ko?1.4:2.6];if(!e.ko){e.mv=0;turn(e,Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z),dt*.6);if(!ZOL.said&&!P.car&&Math.hypot(P.p.x-e.p.x,P.p.z-e.p.z)<9){ZOL.said=1;say(e,'О, Амир, кандай?',3);setTimeout(()=>say(P,'Жакшы, котогум',2.6),1500)}return}
  if(!CS&&!ZOL.cs){ZOL.cs=1;setTimeout(zolScene,900)}}
 function zolScene(){const e=ZOL.e,yaw=Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z);e.pin=e.p.clone();e.ai='vipx';e.ko=1;e.kt=1;
  const hx=-Math.sin(e.yaw),hz=-Math.cos(e.yaw),mx=e.p.x+hx*.75,mz=e.p.z+hz*.75;let fx=mx-hz*1.55,fz=mz+hx*1.55;if(blocked(fx,fz,.4)){fx=mx+hz*1.55;fz=mz-hx*1.55}P.pin=new T.Vector3(fx,0,fz);P.p.copy(P.pin);P.yaw=Math.atan2(mx-fx,mz-fz);const TGX=mx,TGZ=mz;let dt0=0,on=0;const drops=[];const dm=new T.MeshBasicMaterial({color:0xf2d23a,transparent:true,opacity:.85});const dg=new T.SphereGeometry(.045,5,4);
- cutscene({title:'Кызыл-Аскер',nocast:1,lead:.6,hold:0,slow:1.35,lines:[[P,'Ну что, Золотой… давно не виделись.'],[e,'Амир… ну ты чё…'],[P,'Это тебе за всё хорошее.'],[e,'Койчу! Койчу-у!'],[e,'Койчу, Амир, койчу!']],
+ cutscene({title:'Кызыл-Аскер',nocast:1,lead:.6,hold:0,slow:1.35,lines:[[P,'Кандай, эу, серебряный'],[e,'Еба, Амир, сенби'],[P,'На радной, лови волну'],[e,'Койчу! Койчу-у!'],[e,'Койчу, Амир, койчу!']],
   tick:(c,dt)=>{if(c.li>=2&&!on){on=1}if(on&&(c.o.endT==null||c.t<c.o.endT)){dt0-=dt;while(dt0<=0){dt0+=.025;const m=new T.Mesh(dg,dm);const hip=P.p.y+P.m.legL*.98,sx=P.p.x+Math.sin(P.yaw)*.22,sz=P.p.z+Math.cos(P.yaw)*.22;m.position.set(sx,hip,sz);const tx=TGX+(Math.random()-.5)*.35,tz=TGZ+(Math.random()-.5)*.35,T0=.42;drops.push({m,v:new T.Vector3((tx-sx)/T0,(.25-hip+11*T0*T0/2)/T0,(tz-sz)/T0),t:0});scene.add(m)}if(Math.random()<dt*6)noise('bandpass',2400,2000,.25,.05,2)}
    for(let i=drops.length-1;i>=0;i--){const q=drops[i];q.t+=dt;q.v.y-=11*dt;q.m.position.addScaledVector(q.v,dt);if(q.m.position.y<.2||q.t>.8){scene.remove(q.m);drops.splice(i,1)}}if(c.li===4&&!c.o.endT){c.o.endT=c.t+6.5;c.o.hold=c.t+7.5}},
   cam:(c,dt)=>{const sx=(P.p.x+TGX)/2,sz=(P.p.z+TGZ)/2;if(!c.cp){for(const a of [P.yaw+Math.PI/2,P.yaw-Math.PI/2,P.yaw+Math.PI*.75,P.yaw-Math.PI*.75,P.yaw+Math.PI,P.yaw]){const x=sx+Math.sin(a)*4.6,z=sz+Math.cos(a)*4.6;if(!blocked(x,z,.6)&&!segBlocked(sx,sz,x,z)){c.cp=[x,z];break}}c.cp=c.cp||[sx+3.3,sz+3.3]}c2Cam(c,new T.Vector3(c.cp[0],2.1,c.cp[1]),new T.Vector3(sx,.75,sz),Math.min(1,dt*2))},
@@ -3281,7 +3282,8 @@ function trLoadOne(ld,k,f,li,done){ld.load(f,gl=>{const sc=gl.scene;const env=tr
   sc.traverse(o=>{if(o.isMesh){const m=o.material;if(m.map)m.map.encoding=T.LinearEncoding;if(m.isMeshStandardMaterial){m.envMap=env;m.envMapIntensity=.55}
    if(m.name==='GLASS'){o.material=new T.MeshStandardMaterial({name:'GLASS',color:0x0a0c10,metalness:.2,roughness:.05,envMap:env,envMapIntensity:1.2,transparent:true,opacity:.94})}o.castShadow=false;o.receiveShadow=false}});
   try{trWheelMerge(sc);trBodyMerge(sc)}catch(e){console.error(e)}
-  const ex=(sc.children[0]&&sc.children[0].userData)||sc.userData||{};(TRLIB[k]||(TRLIB[k]={}))[li?'lo':'hi']={sc,ex};trWarm(sc,()=>{trSpawnAll();pkFlush();done()})},undefined,()=>{(TRLIB[k]||(TRLIB[k]={}))[li?'lo':'hi']={bad:1};done()})}
+  const ex=(sc.children[0]&&sc.children[0].userData)||sc.userData||{};(TRLIB[k]||(TRLIB[k]={}))[li?'lo':'hi']={sc,ex};trWarm(sc,()=>{trSpawnAll();pkFlush();done()})},undefined,()=>{const q='tr'+k+li;TRTRY[q]=(TRTRY[q]||0)+1;if(TRTRY[q]<=3){setTimeout(()=>trLoadOne(ld,k,f,li,done),2000*TRTRY[q]);return}(TRLIB[k]||(TRLIB[k]={}))[li?'lo':'hi']={bad:1};done()})}
+var TRTRY={};
 function trWarm(sc,cb){const tex=new Set();sc.traverse(o=>{if(o.isMesh){const m=o.material;for(const q of['map','normalMap','roughnessMap','metalnessMap','emissiveMap','aoMap'])if(m[q])tex.add(m[q])}});const L=[...tex];
  const step=()=>{if(LFAST){for(const t of L)try{renderer.initTexture(t)}catch(e){}L.length=0}const t=L.shift();if(t){try{renderer.initTexture&&renderer.initTexture(t)}catch(e){}requestAnimationFrame(step);return}cb()};if(LFAST)step();else requestAnimationFrame(step)}
 function trReady(k){const L=TRLIB[k];if(!L||!L.hi||L.hi.bad)return false;if(trFiles()[k][1]&&!L.lo)return false;return true}
@@ -3545,7 +3547,7 @@ function kalAdm(dt){const d=Math.hypot(P.p.x-KAL.cx,P.p.z-KAL.cz);let a=KAL.admE
  if(!a&&d<55&&!CS){const c=npcC();c.noLbl=1;a=KAL.admE=ent(c,'vip',KAL.adm.x,KAL.adm.z,false);a.yaw=0;a.kadm=1;ents.push(a)}
  else if(a&&d>75&&!CS){rmEnt(a);KAL.admE=null;return}
  if(!a)return;a.p.x=KAL.adm.x;a.p.z=KAL.adm.z;a.mv=0;
- const inside=kalIn(P.p.x,P.p.z)||kalTer(P.p.x,P.p.z);if(inside&&!KAL.inT&&!P.car){KAL.inT=1;setTimeout(()=>{if(KAL&&KAL.admE&&!P.seat)say(KAL.admE,pick(['Салам, братья! Проходите, садитесь','О, Запад пришёл! Кабинка свободна','Ассаламу алейкум! Кальянчик, шашлык?','Добро пожаловать, для своих лучшие места']),2.8)},400)}else if(!inside&&!(P.seat&&P.seat.kal))KAL.inT=0}
+ const inside=kalIn(P.p.x,P.p.z)||kalTer(P.p.x,P.p.z);if(inside&&!KAL.inT&&!P.car){KAL.inT=1;setTimeout(()=>{if(KAL&&KAL.admE&&!P.seat)say(KAL.admE,pick(['Салам, братья! Проходите, садитесь','О, Запад пришёл! Кабинка свободна','Ассаламу алейкум! Кальянчик, шашлык?']),2.8)},400)}else if(!inside&&!(P.seat&&P.seat.kal))KAL.inT=0}
 function kalTick(dt){foodTick();if(!KAL||!CUR.home||!P)return;KAL.puffT=Math.max(0,KAL.puffT-dt);kalAdm(dt);
  // если игрок встал (джойстиком/ударом) — встают все из кальянной
  if(!P.seat||!P.seat.kal){if(kalSeated().length)kalSeated().forEach(o=>{if(o!==P){const s=o.seat;o.seat=null;o.sitB=0;o.p.set(s.sx,.2,s.sz);o.vy=0}});KAL.talk=null;return}
