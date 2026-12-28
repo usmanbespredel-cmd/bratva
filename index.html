@@ -185,7 +185,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 87</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 88</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -781,7 +781,7 @@ const MODELS={};let PROP=null;
 const RIDES={
  nexia:{n:'Машина',v:'машину',files:['nexia-a.glb','nexia-d.glb','nexia-b.glb','nexia-c.glb'],len:4.6,merge:1,mark:/^redglass$/,markFront:false,hl:1,rim:{src:/^(material|black)$/,anc:/^TireProcedural$/},doors:{f:[-.22,.76],r:[-.9,-.22],y:[.3,1.36],x:.5}},
  g63:{n:'Гелик',v:'Гелик',files:['car-g63.glb'],std:1,scl:[1.08,1.08,1.08],rim:0x2c2c2e,gauge:{c:[.24,1.454,.71],n:[0,.28,-.96],w:.755,h:.13,cw:1024,ch:176,st:'amgw'},snd:{g:1.9,f:1.05,lp:1.6,t1:'sawtooth',t2:'square',pop:1},eye:[.45,1.72,-.1],sy:.88,fy:0,dx:1.38,seats:[[.45,.12],[-.45,.12],[.45,-.9],[-.45,-.9],[-.05,-.9],[.05,-.9]]},
- lexus:{n:'Лексус',v:'Лексус',files:['car-lexus.glb'],std:1,scl:[1.08,1,1],paint:{c:0x141518,m:.45,r:.2,e:.8},eye0:1,gauge:{c:[.40,1.0047,.8068],n:[0,.36,-.93],w:.31,h:.088,cw:768,ch:218,st:'lx2'},hide:['CLUSTER','RING'],screen:{mat:'SCREEN',uv:[.0197,.5382,.8282,.8414],fv:1,cw:1024,ch:384,st:'lexus'},snd:{g:.55,f:1.25,lp:.7,t1:'triangle',t2:'sawtooth'},eye:[.42,1.28,-.06],sy:.42,fy:0,dx:1.3,seats:[[.42,.02],[-.42,.02],[.42,-1.02],[-.42,-1.02],[-.05,-1.02],[.05,-1.02]]},
+ lexus:{n:'Лексус',v:'Лексус',files:['car-lexus.glb'],std:1,glow:.42,scl:[1.08,1,1],paint:{c:0x141518,m:.45,r:.2,e:.8},eye0:1,gauge:{c:[.40,1.0047,.8068],n:[0,.36,-.93],w:.31,h:.088,cw:768,ch:218,st:'lx2'},hide:['CLUSTER','RING'],screen:{mat:'SCREEN',uv:[.0197,.5382,.8282,.8414],fv:1,cw:1024,ch:384,st:'lexus'},snd:{g:.55,f:1.25,lp:.7,t1:'triangle',t2:'sawtooth'},eye:[.42,1.28,-.06],sy:.42,fy:0,dx:1.3,seats:[[.42,.02],[-.42,.02],[.42,-1.02],[-.42,-1.02],[-.05,-1.02],[.05,-1.02]]},
  lada:{n:'Приора',v:'Приору',files:['car-priora.glb'],std:1,gauge:{c:[.347,.991,.79],n:[0,.3,-.95],w:.34,h:.155,ch:233,st:'vaz2'},snd:{g:.75,f:1.15,lp:1.1,t1:'sawtooth',t2:'square'},eye:[.31,1.28,-.06],sy:.4,fy:0,dx:1.3,seats:[[.41,.02],[-.41,.02],[.39,-.85],[-.39,-.85],[-.05,-.85],[.05,-.85]]},
  bmw:{n:'BMW',v:'BMW',files:['bmw-a.glb','bmw-b.glb'],len:5.2,merge:1,dlen:4.75,sx:1.07,mark:/^headlight$/,markFront:true,rim:{src:/^(tire|blt|disk\.|disk_paint)/,anc:/^bbs_tex/,axle:1,pca:/^disk\./,tire:1},doors:{f:[-.155,.8],r:[-1.05,-.155],y:[.24,1.14],x:.5}}};
 const BMWSPEC={n:'BMW',v:'BMW',col:0x0a0a0c,price:0,max:46.6,acc:1.26,brk:1.26,pw:17.8,top:47.3};
@@ -806,6 +806,8 @@ function prepStd(id,sc){const cfg=RIDES[id],car=sc.getObjectByName('car')||sc,ex
   if(m0.isMeshStandardMaterial){m=m0;lin(m.map);lin(m.emissiveMap);m.envMap=RENV;m.envMapIntensity=nm==='PAINT'?.9:.6;
    if(nm==='PAINT'){m.roughness=Math.min(m.roughness,.4);if(cfg.paint){const P=cfg.paint;m=new T.MeshPhysicalMaterial({color:P.c,metalness:P.m,roughness:P.r,clearcoat:1,clearcoatRoughness:.04,envMap:RENV,envMapIntensity:P.e||1.2,side:m0.side,normalMap:m0.normalMap||null})}}m.needsUpdate=true}
   else{m=new T.MeshPhongMaterial({color:m0.color?m0.color.getHex():0x888888,map:lin(m0.map)||null,side:m0.side})}
+  if(/^HLENS/.test(nm)){m=new T.MeshPhongMaterial({color:0xffffff,transparent:true,opacity:.14,shininess:140,specular:0xffffff,depthWrite:false,side:m0.side})}
+  else if(cfg.glow&&!/^(PAINT|CLUSTER|SCREEN|RING)$/.test(nm)&&'emissive' in m){if(m.map){m.emissive=new T.Color(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=cfg.glow}else{const c=m.color;m.emissive=new T.Color(c.r*cfg.glow+.05,c.g*cfg.glow+.05,c.b*cfg.glow+.052);m.emissiveIntensity=1}m.needsUpdate=true}
   m.name=nm;cache.set(m0,m);return m};
  const fix=g=>g.traverse(o=>{if(o.isMesh){o.material=conv(o);o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true}});
  const body=car.getObjectByName('body');if(body){fix(body);wrap.add(body)}
@@ -2057,9 +2059,9 @@ function placeCam(dt){
  const inCar=P.car&&(P.car.ph==='in'||P.car.ph==='close');
  if(inCar&&FPA){fpCam(dt);return}
  if(inCar){tgt.set(CAR.x,1.4,CAR.z);if(Math.abs(CAR.spd)>1&&!drag){let a=CAR.yaw+Math.PI-camYaw;while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;camYaw+=a*Math.min(1,dt*2.5)}}else tgt.set(P.p.x,P.p.y+1.55,P.p.z);
- const inPy=!inCar&&PY&&CUR.home&&pyIn(P.p.x,P.p.z);const inG=!inCar&&!inPy&&gymIn(P.p.x,P.p.z)&&CUR.home;const inN=!inCar&&nurgIn(P.p.x,P.p.z);const inM=!inCar&&!inN&&mosqIn(P.p.x,P.p.z);let dist=inCar?8.6:inN?2.6:(inPy||inG||inM)?3.4:7;const dir=tmp.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
+ const inPy=!inCar&&PY&&CUR.home&&pyIn(P.p.x,P.p.z);const inG=!inCar&&!inPy&&gymIn(P.p.x,P.p.z)&&CUR.home;const inN=!inCar&&nurgIn(P.p.x,P.p.z);const inM=!inCar&&!inN&&mosqIn(P.p.x,P.p.z);let dist=inCar?((PY&&CUR.home&&pyIn(CAR.x,CAR.z)&&CAR.x>PY.cx+4.5)?5.6:8.6):inN?2.6:(inPy||inG||inM)?3.4:7;const dir=tmp.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
  for(let s=.6;s<=dist;s+=.3){const x=tgt.x+dir.x*s,y=tgt.y+dir.y*s,z=tgt.z+dir.z*s;let hitB=false;for(const b of BOXES){if(b.h>2.5&&y<b.h+.2&&x>b.x0-.3&&x<b.x1+.3&&z>b.z0-.3&&z<b.z1+.3){hitB=true;break}}if(hitB){dist=Math.max(1.5,s-.4);break}}
- cpos.set(tgt.x+dir.x*dist,tgt.y+dir.y*dist,tgt.z+dir.z*dist);if(inPy){cpos.y=Math.min(cpos.y,PY.H-.15);const lo=P.p.x<PY.cx+4.5;cpos.x=Math.max(lo?PY.cx-9.05:PY.cx+4.85,Math.min(lo?PY.cx+4.15:PY.cx+PY_E-.45,cpos.x));cpos.z=Math.max(PY.cz-6.05,Math.min(PY.cz+6.05,cpos.z))}else if(inCar&&PY&&CUR.home&&pyIn(CAR.x,CAR.z))cpos.y=Math.min(cpos.y,PY.H-.15);
+ cpos.set(tgt.x+dir.x*dist,tgt.y+dir.y*dist,tgt.z+dir.z*dist);if(inPy){cpos.y=Math.min(cpos.y,PY.H-.15);const lo=P.p.x<PY.cx+4.5;cpos.x=Math.max(lo?PY.cx-9.05:PY.cx+4.85,Math.min(lo?PY.cx+4.15:PY.cx+PY_E-.45,cpos.x));cpos.z=Math.max(PY.cz-6.05,Math.min(PY.cz+6.05,cpos.z))}else if(inCar&&PY&&CUR.home&&pyIn(CAR.x,CAR.z)){cpos.y=Math.min(cpos.y,PY.H-.15);if(CAR.x>PY.cx+4.5){cpos.x=Math.max(PY.cx+4.85,Math.min(PY.cx+PY_E-.45,cpos.x));cpos.z=Math.max(PY.cz-6.05,Math.min(PY.cz+6.05,cpos.z))}}
  if(inM){cpos.y=Math.min(cpos.y,MOSQ.H-.3);cpos.x=Math.max(MOSQ.x0+.3,Math.min(MOSQ.x1-.3,cpos.x));cpos.z=Math.max(MOSQ.z0+.3,Math.min(MOSQ.z1+1.2,cpos.z))}
  if(inN){const cl=()=>{cpos.y=Math.min(cpos.y,NURG.H-.25);cpos.x=Math.max(NURG.x0+.35,Math.min(NURG.x1-.35,cpos.x));cpos.z=Math.max(NURG.z0+.35,Math.min(NURG.z1-.35,cpos.z))};cl();if(Math.hypot(cpos.x-tgt.x,cpos.z-tgt.z)<1.6){const ta=Math.atan2(NURG.x-tgt.x,(NURG.z0+NURG.z1)/2-.6-tgt.z);let da=ta-camYaw;da=Math.atan2(Math.sin(da),Math.cos(da));camYaw+=da*Math.min(1,dt*5)}}
  if(!inCar&&CHAI&&CUR.home&&chaiIn(P.p.x,P.p.z)){cpos.y=Math.min(cpos.y,4.25);cpos.x=Math.max(CHAI.x0+.4,Math.min(CHAI.x1-.4,cpos.x));cpos.z=Math.max(CHAI.z0+.4,Math.min(CHAI.z1-.4,cpos.z))}
@@ -2129,7 +2131,7 @@ let FPSS=60;try{FPSS=+localStorage.getItem('lesnaya-bratva-fps')===120?120:60}ca
 let CULL=62,shadowTick=0,FPS30=true,FPSMIN=23,fpsAcc=0;
 function applyGfx(){
  const lo=GFX==='low',hi=false;
- renderer.setPixelRatio(lo?1:Math.min(devicePixelRatio||1,1.3));
+ renderer.setPixelRatio(lo?1:Math.min(devicePixelRatio||1,1.5));
  const sh=!lo;if(renderer.shadowMap.enabled!==sh){renderer.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}})}
  sun.castShadow=sh;const ms=hi?1536:1024;if(sun.shadow.mapSize.x!==ms){sun.shadow.mapSize.set(ms,ms);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  renderer.shadowMap.autoUpdate=false;CULL=lo?42:58;FPS30=FPSS<120;FPSMIN=FPSS===40?23:FPSS===60?14:0;try{localStorage.setItem('lesnaya-bratva-fps',FPSS)}catch(e){}{const t='Кадры: '+FPSS+(FPSS===120?' (плавнее)':'');const fb=$('#fpsb');if(fb)fb.textContent=t;const f2=$('#fps2');if(f2)f2.textContent=t}
