@@ -185,7 +185,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 88</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 89</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -514,10 +514,11 @@ function parkedCar(c){const m=PCC[c]||(PCC[c]=new T.MeshPhongMaterial({color:c,s
  for(const [wx,wz] of [[.8,1.3],[-.8,1.3],[.8,-1.3],[-.8,-1.3]]){const w=new T.Mesh(PCG.wheel,PCM.tire);w.rotation.z=Math.PI/2;w.position.set(wx,.33,wz);g.add(w);const h=new T.Mesh(PCG.hub,PCM.hub);h.rotation.y=Math.sign(wx)*Math.PI/2;h.position.set(wx*1.15,.33,wz);g.add(h)}
  for(const sd of[-1,1]){const a=new T.Mesh(PCG.lamp,PCM.hl);a.position.set(sd*.55,.68,2.24);g.add(a);const b=new T.Mesh(PCG.lamp,PCM.tl);b.position.set(sd*.55,.74,-2.2);g.add(b)}
  return g}
-function buildCity(D){buildCity0(D);const ws=new T.Vector3();CITY.traverse(o=>{if(o.isMesh){o.receiveShadow=true;const p=o.geometry&&o.geometry.type;let cr=0;for(let q=o;q&&q!==CITY;q=q.parent)if(q.userData.car){cr=1;break}o.castShadow=cr&&!(p==='PlaneGeometry'||p==='CircleGeometry')&&!o.isInstancedMesh&&!o.userData.noSh;if(o.castShadow){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(ws);if(o.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z)<.35)o.castShadow=false}}});
+var LAMPS=[],CITYOK=0,KAL=null,KALB=[1,3];
+function buildCity(D){buildCity0(D);if(CITYOK){try{cityExtras(D)}catch(e){console.error(e)}try{trCity()}catch(e){console.error(e)}}const ws=new T.Vector3();CITY.traverse(o=>{if(o.isMesh){o.receiveShadow=true;const p=o.geometry&&o.geometry.type;let cr=0;for(let q=o;q&&q!==CITY;q=q.parent)if(q.userData.car){cr=1;break}o.castShadow=cr&&!(p==='PlaneGeometry'||p==='CircleGeometry')&&!o.isInstancedMesh&&!o.userData.noSh;if(o.castShadow){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(ws);if(o.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z)<.35)o.castShadow=false}}});
  CITY.updateMatrixWorld(true);const live=new Set();BAGS.forEach(b=>{if(b.piv&&b.piv.parent)live.add(b.piv.parent)});if(PY&&PY.hk)live.add(PY.hk);const fr=o=>{if(live.has(o)||o.userData.live)return;if(o!==CITY)o.matrixAutoUpdate=false;o.children.forEach(fr)};fr(CITY)}
 let HOSP=null,LAKET=null,PY=null,GYM=null,PYM=0,SMK=[],SMKT=null;
-function buildCity0(D){HOSP=null;MOSQ=null;AIRP=null;NURG=null;SHOPS=null;PY=null;GYM=null;CHAI=null;if(typeof CHF!=='undefined'&&CHF){scene.remove(CHF.g);CHF=null}
+function buildCity0(D){cpReset();LAMPS=[];KAL=null;HOSP=null;MOSQ=null;AIRP=null;NURG=null;SHOPS=null;PY=null;GYM=null;CHAI=null;if(typeof CHF!=='undefined'&&CHF){scene.remove(CHF.g);CHF=null}
  scene.remove(CITY);CITY.traverse(o=>{if(o.geometry)o.geometry.dispose()});CITY=new T.Group();scene.add(CITY);
  BOXES.length=0;GRND.length=0;BAGS=[];CLUB={x:9999,z:9999};seed=D.seed;
  ground.material=D.ground?M(D.ground):MAT.grass2;
@@ -559,22 +560,24 @@ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
  else if(D.home&&i===2&&j===4){buildNurgul(cx,cz)}
  else if(D.style!=='west'){distBlock(D,cx,cz)}
  else{
-  slab(cx,cz);
+  slab(cx,cz);const isK=D.home&&i===KALB[0]&&j===KALB[1],kn=CITY.children.length,kb=BOXES.length;
   const lots=rnd()<.25?1:rnd()<.6?2:4,inner=BL-7;
   if(lots===1){const h=14+rnd()*34;building(cx,cz,inner,inner,h)}
   else if(lots===2){const v=rnd()<.5,s=inner/2-1;for(let k=0;k<2;k++){const h=8+rnd()*30;const o=(k?1:-1)*(s/2+1);v?building(cx+o,cz,s,inner,h):building(cx,cz+o,inner,s,h)}}
   else{const s=inner/2-1.2;for(let a=0;a<2;a++)for(let b=0;b<2;b++){if(rnd()<.18){tree(cx+(a?1:-1)*(s/2+1),cz+(b?1:-1)*(s/2+1));continue}building(cx+(a?1:-1)*(s/2+1.2),cz+(b?1:-1)*(s/2+1.2),s,s,6+rnd()*26)}}
+  // на этом квартале вместо домов — кальянная (случайные числа уже прокручены, остальной город не меняется)
+  if(isK){while(CITY.children.length>kn){const o=CITY.children[CITY.children.length-1];CITY.remove(o);if(o.geometry)o.geometry.dispose()}BOXES.length=kb;KAL=buildKal(cx,cz)}
  }
- // фонари по углам квартала
- for(const [a,b] of [[-1,-1],[1,1]])lampPost(cx+a*(BL/2-1),cz+b*(BL/2-1));
+ // фонари вдоль дорог (модель)
+ for(const sd of[-1,1]){const lz=cz+sd*(BL/2-.75),lx=cx+((i+j)%2?6:-6);cpPlace('lamp',lx,.2,lz,.88,1);BOXES.push({x0:lx-.15,x1:lx+.15,z0:lz-.15,z1:lz+.15,h:5.5});LAMPS.push([lx,lz])}
 }
 // машины вдоль дорог
-for(let k=0;k<34;k++){const i=Math.floor(rnd()*(N+1)),along=-HALF+8+rnd()*(TOT-16),horiz=rnd()<.5,side=rnd()<.5?-1:1;const c=-HALF+RW/2+i*(BL+RW)+side*(RW/2-1.6);const x=horiz?along:c,z=horiz?c:along;
+for(let k=0;k<34;k++){const i=Math.floor(rnd()*(N+1)),along=-HALF+8+rnd()*(TOT-16),horiz=rnd()<.5,side=rnd()<.5?-1:1;const c=-HALF+RW/2+i*(BL+RW)+side*(RW/2+1.25);const x=horiz?along:c,z=horiz?c:along;if(LAMPS.some(l=>Math.hypot(l[0]-x,l[1]-z)<3.5))continue;
  if(Math.abs(x)<RW&&Math.abs(z)<RW)continue;
  {let ix=false;for(let q=0;q<=N;q++)if(Math.abs(along-(-HALF+RW/2+q*(BL+RW)))<RW/2+3.5)ix=true;if(k%3===2||ix)continue}
  if(Math.hypot(x-NEX.x,z-NEX.z)<10)continue;
  const g=parkedCar(pick(CARC));
- g.position.set(x,0,z);if(horiz)g.rotation.y=Math.PI/2;ADD(g);
+ g.position.set(x,.2,z);if(horiz)g.rotation.y=Math.PI/2;ADD(g);
  const hw=horiz?2.1:.9,hd=horiz?.9:2.1;BOXES.push({x0:x-hw,x1:x+hw,z0:z-hd,z1:z+hd,h:1.7})}
 }
 // ================= РАЙОНЫ =================
@@ -997,7 +1000,7 @@ function takeProp(id){id=id||propNear();if(!id)return;const q=propPos(id);if(!q)
  CAR.x=q.x;CAR.z=q.z;CAR.yaw=q.yaw;CAR.spd=0;CAR.st=0;CAR.y=PROPS[id].g.position.y;delete S.park[id];S.ride=id;rideSet(id);save();propTick();enterCar()}
 // машину взорвали во 2-й главе: до конца сюжета её нет, пересаживаемся на другую
 function rideLose(){const st=ST();const id=CUR_RIDE;if(!id||id==='nexia')return;st.carLost=id;if(S.park)delete S.park[id];const nx=RIDE_IDS.find(k=>k!==id&&MODELS[k]);if(nx){S.ride=nx;rideSet(nx)}save();propTick()}
-const CAR=buildNexia();loadRides();loadGirls();
+const CAR=buildNexia();loadRides();loadGirls();CITYOK=1;try{cityExtras(CUR);trCity();cpLoad();trLoad()}catch(e){console.error(e)}
 const SEATS=[{x:.36,z:.1,d:0},{x:-.36,z:.1,d:1},{x:.36,z:-.78,d:2},{x:-.36,z:-.78,d:3},{x:-.02,z:-.78,d:3},{x:.02,z:-.78,d:2}];
 const toW=(lx,lz)=>[CAR.x+lx*Math.cos(CAR.yaw)+lz*Math.sin(CAR.yaw),CAR.z-lx*Math.sin(CAR.yaw)+lz*Math.cos(CAR.yaw)];
 const doorPt=i=>{const s=SEATS[i],k=rideCfg().scl||[1,1,1];return[Math.sign(s.x)*(rideCfg().dx||1.28)*k[0],s.z-.06]};
@@ -1500,18 +1503,14 @@ function buildPyatak(cx0,cz){slab(cx0,cz);PY_OX=-7;PY_E=24.5;const cx=cx0+PY_OX,
  const poster={x:X(.6),z:Z(6.2),done:0};
  // диваны
  const sofaM=M(0x2a2a2e),cush=M(0x3c3c44);
- const sofa=(x,z,len,rot)=>{const g=new T.Group();const base=new T.Mesh(new T.BoxGeometry(len,.32,.95),sofaM);base.position.y=.36;g.add(base);const ct=new T.Mesh(new T.BoxGeometry(len-.1,.12,.85),cush);ct.position.set(0,.58,.04);g.add(ct);
-  const bk=new T.Mesh(new T.BoxGeometry(len,.75,.25),sofaM);bk.position.set(0,.75,-.38);g.add(bk);for(const s of[-1,1]){const a=new T.Mesh(new T.BoxGeometry(.22,.62,.95),sofaM);a.position.set(s*(len/2-.11),.5,0);g.add(a)}
-  g.position.set(X(x),.2,Z(z));g.rotation.y=rot;ADD(g);const c=Math.abs(Math.cos(rot))>.5,hw=(c?len:.95)/2,hd=(c?.95:len)/2;BOXES.push({x0:X(x)-hw,x1:X(x)+hw,z0:Z(z)-hd,z1:Z(z)+hd,h:.8});return g};
+ // диван-модель: спинка у модели по -x, сиденье смотрит в +x; длинный — из двух секций
+ const sofa=(x,z,len,rot)=>{const g=new T.Group();g.position.set(X(x),.2,Z(z));g.rotation.y=rot;ADD(g);const th=-Math.PI/2;
+  if(len>4){for(const s of[-1,1])cpAttach('sofa',g,s*1.03,0,.0,th,1,o=>{o.userData.side=s;o.rotation.order='ZYX';o.traverse(q=>q.userData.live=1);sofaBrkApply(g)})}
+  else cpAttach('sofa',g,0,0,0,th,[1,1,len/2.05*.82],o=>o.traverse(q=>{if(g.userData.live)q.userData.live=1}));const c=Math.abs(Math.cos(rot))>.5,hw=(c?len:.95)/2,hd=(c?.95:len)/2;BOXES.push({x0:X(x)-hw,x1:X(x)+hw,z0:Z(z)-hd,z1:Z(z)+hd,h:.8});return g};
  // кальян
  const sofaL=sofa(-6.7,5.75,4.6,Math.PI);sofaL.traverse(o=>o.userData.live=1);sofa(-8.75,2.6,3.2,Math.PI/2);
  box(1.8,.42,1.1,wood,X(-6.3),.2,Z(3.7),true);
- const hk=new T.Group();hk.position.set(X(-6.3),.62,Z(3.7));ADD(hk);
- {const gl=new T.MeshPhongMaterial({color:0x1d6b4a,shininess:120,specular:0x88ffcc,transparent:true,opacity:.85});const v=new T.Mesh(new T.SphereGeometry(.2,14,10),gl);v.scale.y=1.15;v.position.y=.22;hk.add(v);
-  const gold=new T.MeshPhongMaterial({color:0xc9a24a,shininess:90,specular:0xffeeaa});const st=new T.Mesh(new T.CylinderGeometry(.03,.045,.7,8),gold);st.position.y=.75;hk.add(st);
-  const tr=new T.Mesh(new T.CylinderGeometry(.2,.2,.03,16),gold);tr.position.y=1.0;hk.add(tr);const bw=new T.Mesh(new T.CylinderGeometry(.09,.06,.14,10),M(0x8a3b1e));bw.position.y=1.1;hk.add(bw);
-  const coal=new T.Mesh(new T.BoxGeometry(.06,.04,.06),new T.MeshBasicMaterial({color:0xff5a1a}));coal.position.set(.02,1.19,0);hk.add(coal);const c2=coal.clone();c2.position.set(-.03,1.19,.03);hk.add(c2);
-  for(const [a,ex,ez] of [[0,-.9,1.4],[1,-1.7,-.7]]){const V3=(a,b,c)=>new T.Vector3(a,b,c),cv=new T.CatmullRomCurve3([V3(0,.55,0),V3(ex*.35,.75,ez*.3),V3(ex*.75,.35,ez*.7),V3(ex,.25,ez)]);const tb=new T.Mesh(new T.TubeGeometry(cv,16,.022,5),M(a?0x1a1a1a:0x6b1414));hk.add(tb)}}
+ const hk=new T.Group();hk.position.set(X(-6.3),.62,Z(3.7));ADD(hk);cpAttach('hookah',hk,0,0,0,0,1);
  // телик
  box(.5,.6,2.6,dark,X(-9.1),.2,Z(-3.4),true);
  const tvc=document.createElement('canvas');tvc.width=192;tvc.height=108;const tvt=new T.CanvasTexture(tvc);
@@ -1535,9 +1534,9 @@ function buildPyatak(cx0,cz){slab(cx0,cz);PY_OX=-7;PY_E=24.5;const cx=cx0+PY_OX,
  const GS=[];{const n=5,st=(GW-4)/(n-1);for(let i=0;i<n;i++)GS.push({x:X(4.65+2+i*st),z:Z(.9)})}
  for(const g of GS){const ln=new T.Mesh(new T.PlaneGeometry(.12,5.6),new T.MeshBasicMaterial({color:0xd8c200}));ln.rotation.x=-Math.PI/2;ln.position.set(g.x+2,.226,g.z);ADD(ln)}
  const lampM=new T.MeshBasicMaterial({color:0xfff6d8});for(const [x,z] of [[-6.5,3.5],[-6.5,-3.4],[0,2],[0,-3],...GS.map(g=>[g.x-X(0),1])]){const l=new T.Mesh(new T.BoxGeometry(1.4,.05,.22),lampM);l.position.set(X(x),H+.15,Z(z));ADD(l)}
- const SH=.85,seats={hook:[[-8.4,1.65,Math.PI/2],[-8.4,2.6,Math.PI/2],[-8.4,3.55,Math.PI/2],[-8.3,5.4,Math.PI],[-7.25,5.4,Math.PI],[-6.2,5.4,Math.PI],[-5.15,5.4,Math.PI]],tv:[[-5.45,-4.45,-Math.PI/2],[-5.45,-3.75,-Math.PI/2],[-5.45,-3.05,-Math.PI/2],[-5.45,-2.35,-Math.PI/2]]};
+ const SH=.79,seats={hook:[[-8.4,1.65,Math.PI/2],[-8.4,2.6,Math.PI/2],[-8.4,3.55,Math.PI/2],[-8.3,5.4,Math.PI],[-7.25,5.4,Math.PI],[-6.2,5.4,Math.PI],[-5.15,5.4,Math.PI]],tv:[[-5.45,-4.45,-Math.PI/2],[-5.45,-3.75,-Math.PI/2],[-5.45,-3.05,-Math.PI/2],[-5.45,-2.35,-Math.PI/2]]};
  for(const k in seats)seats[k]=seats[k].map(([x,z,y])=>({x:X(x),z:Z(z),yaw:y,top:SH,zone:k}));
- return{cx,cz,H,roof,poster,seats,hook:{x:X(-6.3),z:Z(3.7),y:1.82},tv:{c:tvc,t:tvt,ft:0,x:X(-9.2),z:Z(-3.4)},gym:{x:X(1.6),z:Z(3.9)},gar:{x:X(GC),z:Z(-10),px:GS[GS.length-1].x,pz:Z(.9),px2:GS[0].x,slots:GS},door:{x:X(-3),z:Z(-7.5)},gymT:0,puffT:0,hk,sofaL}}
+ return{cx,cz,H,roof,poster,seats,hook:{x:X(-6.3),z:Z(3.7),y:1.57},tv:{c:tvc,t:tvt,ft:0,x:X(-9.2),z:Z(-3.4)},gym:{x:X(1.6),z:Z(3.9)},gar:{x:X(GC),z:Z(-10),px:GS[GS.length-1].x,pz:Z(.9),px2:GS[0].x,slots:GS},door:{x:X(-3),z:Z(-7.5)},gymT:0,puffT:0,hk,sofaL}}
 function pyPoster(){const p=PY.poster;if(p.done)return;p.done=1;const ids=[['amir',-1.2,.32,.62],['decl',-.4,.32,.62],['usman',.4,.32,.62],['malek',1.2,.32,.62],['utka',-.4,-.42,.46],['kolya',.4,-.42,.46]];
  for(const [id,ox,oy,h] of ids){const m=new T.Mesh(new T.PlaneGeometry(h*.78,h),new T.MeshBasicMaterial({map:faceTex(id),transparent:true}));m.rotation.y=Math.PI;m.position.set(p.x-ox,2.2+oy,p.z-.01);ADD(m)}}
 function pyIn(x,z){return PY&&x>PY.cx-9.5&&x<PY.cx+PY_E&&z>PY.cz-6.5&&z<PY.cz+6.5}
@@ -1553,13 +1552,13 @@ function pySit(zone){if(!PY)return;if(zone==='hook'&&isKid()){toast('Мелки�
   const st=Math.max(0,Math.min(ni-pi,n-L.length));L.forEach((o,k)=>{const s=ch[st+k];if(s)take(o,s)});
   camYaw=P.yaw;camPitch=.32;toast(zone==='hook'?'Жми «Затянуться». Двинь джойстик — встанешь':'Смотрим бокс. Двинь джойстик — встанешь');
   const b=ents.find(o=>o.seat&&o!==P);if(b)setTimeout(()=>say(b,pick(zone==='hook'?HOOK_L:TV_L),2.8),900)})}
-function pyStand(){ents.filter(o=>o.seat).forEach(o=>{const s=o.seat,k=s.chai?-.75:1.05;o.seat=null;o.sitB=0;o.eat=0;o.p.set(s.x+Math.sin(s.yaw)*k,s.chai?.5:.2,s.z+Math.cos(s.yaw)*k);o.vy=0})}
+function pyStand(){ents.filter(o=>o.seat).forEach(o=>{const s=o.seat,k=s.chai?-.75:1.05;o.seat=null;o.sitB=0;o.eat=0;if(s.sx!==undefined)o.p.set(s.sx,.2,s.sz);else o.p.set(s.x+Math.sin(s.yaw)*k,s.chai?.5:.2,s.z+Math.cos(s.yaw)*k);o.vy=0})}
 function pyPuff(){if(!P.seat||PY.puffT>0)return;PY.puffT=2.4;snd.gurgle&&snd.gurgle();
  const h=PY.hook;smoke(h.x,h.y-.6,h.z,3,0,0,false);
  setTimeout(()=>{if(!P.seat)return;const f=fwd(P.yaw);smoke(P.p.x+f.x*.25,P.p.y+P.m.legL+P.m.torL+.25,P.p.z+f.z*.25,9,f.x,f.z,true);
   const b=ents.find(o=>o.seat&&o!==P&&!o.sayT);if(b&&Math.random()<.6)setTimeout(()=>say(b,pick(HOOK_L),2.6),700)},1100)}
 function pyCtx(){if(!PY||!CUR.home||P.ko||duel)return null;
- if(P.seat)return P.seat.zone==='hook'?{t:PY.puffT>0?'Кайфуем…':'Затянуться',f:pyPuff}:{t:'Встать',f:pyStand};
+ if(P.seat)return P.seat.kal?kalSeatCtx():P.seat.zone==='hook'?{t:PY.puffT>0?'Кайфуем…':'Затянуться',f:pyPuff}:{t:'Встать',f:pyStand};
  if(P.car)return null;
  if(!pyIn(P.p.x,P.p.z))return null;
  if(PY.gymT>0)return{t:'Качаемся…',f:()=>{}};
@@ -1590,7 +1589,7 @@ function pyTick(dt){smkTick(dt);propTick();if(!PY||!CUR.home){if(P&&P.seat)pySta
  PY.puffT=Math.max(0,PY.puffT-dt);
  if(P.seat){const m=Math.hypot(J.x+(kb.r-kb.l),J.y+(kb.d-kb.u));if(m>.45||P.hurt>0||P.ko)pyStand();
   else if(!CS){if(P.seat.zone==='hook'&&Math.random()<dt*.5)smoke(PY.hook.x,PY.hook.y,PY.hook.z,1,0,0,false);
-   if(Math.random()<dt*.07){const b=pick(ents.filter(o=>o.seat&&o!==P&&!o.sayT));if(b&&!P.seat.chai)say(b,pick(P.seat.zone==='hook'?HOOK_L:TV_L),2.6)}
+   if(Math.random()<dt*.07){const b=pick(ents.filter(o=>o.seat&&o!==P&&!o.sayT));if(b&&!P.seat.chai&&!P.seat.kal)say(b,pick(P.seat.zone==='hook'?HOOK_L:TV_L),2.6)}
    if(P.seat.zone==='hook'&&Math.random()<dt*.12){const b=pick(ents.filter(o=>o.seat&&o!==P));if(b){const f=fwd(b.yaw);smoke(b.p.x+f.x*.25,b.p.y+b.m.legL+b.m.torL+.25,b.p.z+f.z*.25,6,f.x,f.z,true)}}}}
  if(PY.gymT>0){PY.gymT-=dt;P.crouch=Math.abs(Math.sin((4-PY.gymT)*2.6))*.85;P.mv=0;if(PY.gymT<=0){P.crouch=0;toast('Покачался. Красава')}}}
 function buildClub(cx,cz){
@@ -1783,7 +1782,7 @@ function blocked(x,z,r){for(const b of BOXES)if(x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<
 function collide(e,r){
  for(const b of BOXES){if(e.p.y>b.h-.05)continue;const cx=Math.max(b.x0,Math.min(e.p.x,b.x1)),cz=Math.max(b.z0,Math.min(e.p.z,b.z1));let dx=e.p.x-cx,dz=e.p.z-cz;const d2=dx*dx+dz*dz;
   if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2);e.p.x=cx+dx/d*r;e.p.z=cz+dz/d*r}else{const l=e.p.x-b.x0,rr=b.x1-e.p.x,t=e.p.z-b.z0,bb=b.z1-e.p.z,m=Math.min(l,rr,t,bb);if(m===l)e.p.x=b.x0-r;else if(m===rr)e.p.x=b.x1+r;else if(m===t)e.p.z=b.z0-r;else e.p.z=b.z1+r}e.hitWall=1}}
- for(const [cx,cz] of [...carCirc(),...propCirc()]){const dx=e.p.x-cx,dz=e.p.z-cz,d=Math.hypot(dx,dz),rr=r+.85;if(d<rr&&e.p.y<1.3){e.p.x=cx+dx/(d||.01)*rr;e.p.z=cz+dz/(d||.01)*rr;e.hitWall=1}}
+ for(const [cx,cz] of [...carCirc(),...propCirc(),...trCirc()]){const dx=e.p.x-cx,dz=e.p.z-cz,d=Math.hypot(dx,dz),rr=r+.85;if(d<rr&&e.p.y<1.3){e.p.x=cx+dx/(d||.01)*rr;e.p.z=cz+dz/(d||.01)*rr;e.hitWall=1}}
  e.p.x=Math.max(-LIM,Math.min(LIM,e.p.x));e.p.z=Math.max(-LIM,Math.min(LIM,e.p.z));
 }
 function groundAt(e){let gy=0;if(!e.car)for(const b of GRND)if(e.p.x>b.x0&&e.p.x<b.x1&&e.p.z>b.z0&&e.p.z<b.z1)gy=Math.max(gy,b.h);for(const b of BOXES){if(b.h<2&&e.p.x>b.x0&&e.p.x<b.x1&&e.p.z>b.z0&&e.p.z<b.z1&&e.p.y>=b.h-.3)gy=Math.max(gy,b.h)}return gy}
@@ -1881,7 +1880,7 @@ function update(dt){
  if(E.a&&ctxA)ctxA.f();
  pCd-=dt;finalWaves(dt);if(LAKET&&CUR.final){LAKET.offset.x+=dt*.012;LAKET.offset.y+=dt*.006}copTick(dt);raceTick(dt);homeTick(dt);eventTick(dt);eventNear();kidTick(dt);dayNight(dt);fwTick(dt);pyTick(dt);
  if(P.mv>.3){let a=P.yaw-trailYaw;while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;trailYaw+=a*Math.min(1,dt*1.2)}
- carUpdate(dt);
+ carUpdate(dt);try{trTick(dt)}catch(e){console.error(e)}
  for(const e of ents){
   if(e.sayT>0){e.sayT-=dt;if(e.sayT<=0){e.sayT=0;e.say.style.display='none'}}
   if(e.pin){e.p.copy(e.pin);e.vy=0;e.mv=0;e.ground=1;e.kb.set(0,0,0);if(e.ko)e.kt+=dt;continue}
@@ -1948,7 +1947,7 @@ function update(dt){
  if(P.ko&&!duel)rescueTick(dt);
  for(let i=TRC.length-1;i>=0;i--){TRC[i].t-=dt;if(TRC[i].t<=0){TRC[i].o.forEach(o=>{scene.remove(o);o.geometry.dispose()});TRC.splice(i,1)}}
  // сюжет
- partyTick(dt);if(DS.chk)DS.chk();replayTick(dt);storyTick(dt);c2Tick(dt);kidTick(dt);zolTick(dt);nurgTick(dt);mosqTick(dt);gymTick(dt);girlTick(dt);girlChat(dt);chaiTick(dt);csTick(dt);csTrig(dt);
+ partyTick(dt);if(DS.chk)DS.chk();replayTick(dt);storyTick(dt);c2Tick(dt);kidTick(dt);zolTick(dt);nurgTick(dt);mosqTick(dt);gymTick(dt);kalTick(dt);girlTick(dt);girlChat(dt);chaiTick(dt);csTick(dt);csTrig(dt);
  if(!isKid()&&S.biz&&Object.keys(S.biz).length&&!party&&!CUR.final&&!RACE&&!NQ){raidT=999;if(0){raidT=520+Math.random()*380;const ks=Object.keys(S.biz).filter(k=>!S.biz[k].raid);if(ks.length){const k=pick(ks);S.biz[k].raid=1;save();sms('Продавец','Брат, на '+BIZT[S.biz[k].type].name.toLowerCase()+' ('+DBY[k].name+') наехали! Приезжай');questUp();if(CUR.id===k)spawnRaid()}}}
  for(const it of ITEMG){it.m.rotation.y+=dt*1.5}
  // разговоры компаний
@@ -2013,7 +2012,7 @@ function animate(e,t){
 // ---- действия
 let ctxA=null,ctxT='';
 function ctxUpdate(){
- let a=null;const pc=pyCtx(),kc=pc?null:gymCtx()||chaiCtx()||c2Ctx()||kidTrunkCtx()||nurgCtx()||mosqCtx()||girlCtx()||(isKid()?kidCtx():stCtx());
+ let a=null;const pc=pyCtx(),kc=pc?null:gymCtx()||chaiCtx()||kalCtx()||c2Ctx()||kidTrunkCtx()||nurgCtx()||mosqCtx()||girlCtx()||(isKid()?kidCtx():stCtx());
  if(pc)a=pc;
  else if(kc)a=kc;
  
@@ -2059,12 +2058,13 @@ function placeCam(dt){
  const inCar=P.car&&(P.car.ph==='in'||P.car.ph==='close');
  if(inCar&&FPA){fpCam(dt);return}
  if(inCar){tgt.set(CAR.x,1.4,CAR.z);if(Math.abs(CAR.spd)>1&&!drag){let a=CAR.yaw+Math.PI-camYaw;while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;camYaw+=a*Math.min(1,dt*2.5)}}else tgt.set(P.p.x,P.p.y+1.55,P.p.z);
- const inPy=!inCar&&PY&&CUR.home&&pyIn(P.p.x,P.p.z);const inG=!inCar&&!inPy&&gymIn(P.p.x,P.p.z)&&CUR.home;const inN=!inCar&&nurgIn(P.p.x,P.p.z);const inM=!inCar&&!inN&&mosqIn(P.p.x,P.p.z);let dist=inCar?((PY&&CUR.home&&pyIn(CAR.x,CAR.z)&&CAR.x>PY.cx+4.5)?5.6:8.6):inN?2.6:(inPy||inG||inM)?3.4:7;const dir=tmp.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
+ const inPy=!inCar&&PY&&CUR.home&&pyIn(P.p.x,P.p.z);const inG=!inCar&&!inPy&&gymIn(P.p.x,P.p.z)&&CUR.home;const inK=!inCar&&kalIn(P.p.x,P.p.z);const inN=!inCar&&nurgIn(P.p.x,P.p.z);const inM=!inCar&&!inN&&mosqIn(P.p.x,P.p.z);let dist=inCar?((PY&&CUR.home&&pyIn(CAR.x,CAR.z)&&CAR.x>PY.cx+4.5)?5.6:8.6):inN?2.6:(inPy||inG||inM||inK)?3.4:7;const dir=tmp.set(Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),Math.cos(camYaw)*Math.cos(camPitch));
  for(let s=.6;s<=dist;s+=.3){const x=tgt.x+dir.x*s,y=tgt.y+dir.y*s,z=tgt.z+dir.z*s;let hitB=false;for(const b of BOXES){if(b.h>2.5&&y<b.h+.2&&x>b.x0-.3&&x<b.x1+.3&&z>b.z0-.3&&z<b.z1+.3){hitB=true;break}}if(hitB){dist=Math.max(1.5,s-.4);break}}
  cpos.set(tgt.x+dir.x*dist,tgt.y+dir.y*dist,tgt.z+dir.z*dist);if(inPy){cpos.y=Math.min(cpos.y,PY.H-.15);const lo=P.p.x<PY.cx+4.5;cpos.x=Math.max(lo?PY.cx-9.05:PY.cx+4.85,Math.min(lo?PY.cx+4.15:PY.cx+PY_E-.45,cpos.x));cpos.z=Math.max(PY.cz-6.05,Math.min(PY.cz+6.05,cpos.z))}else if(inCar&&PY&&CUR.home&&pyIn(CAR.x,CAR.z)){cpos.y=Math.min(cpos.y,PY.H-.15);if(CAR.x>PY.cx+4.5){cpos.x=Math.max(PY.cx+4.85,Math.min(PY.cx+PY_E-.45,cpos.x));cpos.z=Math.max(PY.cz-6.05,Math.min(PY.cz+6.05,cpos.z))}}
  if(inM){cpos.y=Math.min(cpos.y,MOSQ.H-.3);cpos.x=Math.max(MOSQ.x0+.3,Math.min(MOSQ.x1-.3,cpos.x));cpos.z=Math.max(MOSQ.z0+.3,Math.min(MOSQ.z1+1.2,cpos.z))}
  if(inN){const cl=()=>{cpos.y=Math.min(cpos.y,NURG.H-.25);cpos.x=Math.max(NURG.x0+.35,Math.min(NURG.x1-.35,cpos.x));cpos.z=Math.max(NURG.z0+.35,Math.min(NURG.z1-.35,cpos.z))};cl();if(Math.hypot(cpos.x-tgt.x,cpos.z-tgt.z)<1.6){const ta=Math.atan2(NURG.x-tgt.x,(NURG.z0+NURG.z1)/2-.6-tgt.z);let da=ta-camYaw;da=Math.atan2(Math.sin(da),Math.cos(da));camYaw+=da*Math.min(1,dt*5)}}
  if(!inCar&&CHAI&&CUR.home&&chaiIn(P.p.x,P.p.z)){cpos.y=Math.min(cpos.y,4.25);cpos.x=Math.max(CHAI.x0+.4,Math.min(CHAI.x1-.4,cpos.x));cpos.z=Math.max(CHAI.z0+.4,Math.min(CHAI.z1-.4,cpos.z))}
+ if(inK){cpos.y=Math.min(cpos.y,KAL.H-.15);cpos.x=Math.max(KAL.x0+.35,Math.min(KAL.x1-.35,cpos.x));cpos.z=Math.max(KAL.z0+.35,Math.min(KAL.z1-.35,cpos.z))}
  if(inG){cpos.y=Math.min(cpos.y,GYM.H-.15);cpos.x=Math.max(GYM.x0+.35,Math.min(GYM.x1-.35,cpos.x));cpos.z=Math.max(GYM.z0+.35,Math.min(GYM.z1-.35,cpos.z))}
  camera.position.lerp(cpos,FPSN?1:Math.min(1,dt*10));FPSN=0;if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*1.5)}camera.lookAt(tgt);
 }
@@ -2218,32 +2218,18 @@ function buildMosque(cx,cz){slab(cx,cz);const F=.2,W=M(0xf3f0e8),CR=M(0xe4dccb),
  for(const [x,z] of [[4.5,13],[-4.5,13]])bench(cx+x,cz+z,1);
  for(const z of[5,12])for(const s of[-1,1]){const p=new T.Mesh(new T.CylinderGeometry(.06,.08,3,6),MAT.lamp||DW);p.position.set(cx+s*2.2,F+1.5,cz+z);ADD(p);const l=new T.Mesh(new T.SphereGeometry(.22,8,6),new T.MeshBasicMaterial({color:0xfff2c8}));l.position.set(cx+s*2.2,F+3.1,cz+z);ADD(l)}
  return{x:cx,z:cz}}
-function buildGas(cx,cz){slab(cx,cz);const F=.2,CON=M(0xb9b9b4),WH=M(0xf4f4f2),RD=M(0xd2232a),DK=M(0x22242a),YL=M(0xf2c230);
- const ap=new T.Mesh(new T.PlaneGeometry(BL-1,BL-1),CON);ap.rotation.x=-Math.PI/2;ap.position.set(cx,F+.012,cz);ADD(ap);
- for(let k=-3;k<=3;k++){const l=new T.Mesh(new T.PlaneGeometry(.12,BL-4),M(0xa5a5a0));l.rotation.x=-Math.PI/2;l.position.set(cx+k*5,F+.016,cz);ADD(l)}
- // навес
- const ccx=cx-2,ccz=cz+5;box(19,.9,12,WH,ccx,F+5.2,ccz,false);box(19.2,.38,12.2,RD,ccx,F+5.5,ccz,false);
- const sgc=new T.Mesh(new T.PlaneGeometry(8,.8),new T.MeshBasicMaterial({map:signT2([['АЗС  ЗАПАД',68,'#ffffff']],'#d2232a','#fff',512,64)}));sgc.position.set(ccx,F+5.68,ccz+6.18);ADD(sgc);const sgc2=sgc.clone();sgc2.rotation.y=-Math.PI/2;sgc2.position.set(ccx-9.68,F+5.68,ccz);ADD(sgc2);
- for(const [x,z] of [[-5,-3],[5,-3],[-5,3],[5,3]]){const lp=new T.Mesh(new T.PlaneGeometry(2.6,.5),new T.MeshBasicMaterial({color:0xfafcff}));lp.rotation.x=Math.PI/2;lp.position.set(ccx+x,F+5.13,ccz+z);ADD(lp)}
- for(const [x,z] of [[-6.5,-3],[6.5,-3],[-6.5,3],[6.5,3]]){box(.55,5.2,.55,WH,ccx+x,F,ccz+z,true);box(.6,.6,.6,RD,ccx+x,F+.9,ccz+z,false)}
- // острова с колонками
- for(const iz of[-3,3]){box(9,.22,1.3,M(0x8c8c88),ccx,F,ccz+iz,true);box(9.1,.05,1.4,YL,ccx,F+.22,ccz+iz,false);
-  for(const px of[-2.6,2.6]){const x=ccx+px,z=ccz+iz;box(1,1.9,.6,WH,x,F+.27,z,false);box(1.02,.5,.62,RD,x,F+1.9,z,false);
-   for(const s of[-1,1]){const d=new T.Mesh(new T.PlaneGeometry(.62,.36),new T.MeshBasicMaterial({map:signT2([['92 · 95 · ДТ',40,'#7dff9a']],'#0b0f12','#7dff9a',256,64)}));d.position.set(x,F+1.45,z+s*.311);if(s<0)d.rotation.y=Math.PI;ADD(d);
-    const h=new T.Mesh(new T.TorusGeometry(.32,.03,5,10,Math.PI*1.2),DK);h.position.set(x+.42,F+1.0,z+s*.34);h.rotation.y=Math.PI/2;ADD(h);const nz=new T.Mesh(new T.BoxGeometry(.08,.22,.12),DK);nz.position.set(x+.42,F+1.3,z+s*.36);ADD(nz)}}
-  for(const s of[-1,1]){const b=new T.Mesh(new T.CylinderGeometry(.09,.09,.9,6),YL);b.position.set(ccx+s*4.3,F+.67,ccz+iz);ADD(b)}}
- // магазин
- const sx=cx+3,sz=cz-10;box(13,3.8,7,WH,sx,F,sz,true);box(13.3,.6,7.3,RD,sx,F+3.8,sz,false);
- {const g=new T.Mesh(new T.PlaneGeometry(9,2.4),new T.MeshPhongMaterial({color:0x7fb2d6,shininess:90,transparent:true,opacity:.82}));g.position.set(sx-1,F+1.4,sz+3.56);ADD(g);const d=new T.Mesh(new T.PlaneGeometry(1.6,2.5),M(0x3a4048));d.position.set(sx+4.6,F+1.25,sz+3.56);ADD(d);
-  const s=new T.Mesh(new T.PlaneGeometry(7,.55),new T.MeshBasicMaterial({map:signT2([['МАРКЕТ 24',48,'#ffffff']],'#d2232a','#fff',512,64)}));s.position.set(sx,F+4.1,sz+3.72);ADD(s)}
- box(.7,1,.6,M(0x2f6fcf),sx-5.5,F,sz+4.2,true);box(1.4,1.6,.7,M(0xe8e8e8),sx+6.2,F,sz+4.1,true);
+function buildGas(cx,cz){slab(cx,cz);const F=.2,RD=M(0xd2232a);
+ // модель заправки (масштаб .74, развёрнута на 180°: магазин у края города)
+ cpPlace('gas',cx,F+.012,cz,Math.PI,1);
+ const W=(x,z)=>[cx-x*.74,cz-z*.74];
+ const bx=(x0,z0,w,d,h)=>{const [x,z]=W(x0,z0),hw=w*.74/2,hd=d*.74/2;BOXES.push({x0:x-hw,x1:x+hw,z0:z-hd,z1:z+hd,h})};
+ bx(-9.57,.73,9.3,19.2,4.2);
+ for(const ix of[4.72,15.6])for(const iz of[-2.8,2.8])bx(ix,iz,1.25,2.1,1.8);
+ for(const ix of[4.74,15.61])bx(ix,0,2.94,15.2,.3);
  // стела с ценами
  {const px=cx+15,pz=cz+15;box(.35,6,.35,M(0x6b6f78),px,F,pz,true);const pn=new T.Mesh(new T.BoxGeometry(2.6,4,.35),RD);pn.position.set(px,F+5.4,pz);ADD(pn);
   const tx=signT2([['АЗС',46,'#ffffff'],['АИ-92   68.50',30,'#ffe58a'],['АИ-95   76.90',30,'#ffe58a'],['ДТ        82.00',30,'#ffe58a']],'#b51c22','#fff',256,320);
   for(const s of[-1,1]){const f=new T.Mesh(new T.PlaneGeometry(2.3,3.6),new T.MeshBasicMaterial({map:tx}));f.position.set(px,F+5.4,pz+s*.18);if(s<0)f.rotation.y=Math.PI;ADD(f)}}
- // воздух/вода, урны
- box(.5,1.2,.4,M(0x2c6fd1),cx-14,F,cz-12,true);for(const [x,z] of [[ccx-4.3,ccz],[ccx+4.3,ccz]]){const u=new T.Mesh(new T.CylinderGeometry(.25,.22,.7,8),M(0x3a5a3a));u.position.set(x,F+.35,z);ADD(u)}
- {const g=parkedCar(0x8a9aa8);g.position.set(ccx+2.6,0,ccz+.2);g.rotation.y=Math.PI/2;ADD(g);BOXES.push({x0:ccx+.35,x1:ccx+4.85,z0:ccz+.2-.9,z1:ccz+.2+.9,h:1.4})}
  return{x:cx,z:cz}}
 // ---------- чайхана
 
@@ -2999,6 +2985,292 @@ function fpCam(dt){const s=FPS,dy=camYaw-s.cy,dp=camPitch-s.cp;s.cy=camYaw;s.cp=
  camera.position.copy(e);camera.lookAt(t)}
 (function(){const b=document.getElementById('fpvb');if(b)b.onclick=()=>{FPV=FPV?0:1;b.classList.toggle('act',!!FPV);if(snd&&snd.ui)snd.ui();if(FPV)fpLoad()}})();
 
+// ================= ГОРОД: пропы, светофоры, трафик =================
+// Библиотека моделей пропов (грузится один раз), размещение через инстансинг
+var CLIB,CPL,CPATT,TRLIB,TRCARS,TRBUS,TRON,BENCHG,BENCHP,TLI,TLT,BUSR,STOPS,_tv,_tfr,_tpm;
+function cpInit(){if(CLIB)return;TLT=TLT||0;CLIB={};CPL={};CPATT=[];TRLIB={};TRCARS=[];BENCHP=[];STOPS=[];_tv=new T.Vector3();_tfr=new T.Frustum();_tpm=new T.Matrix4()}
+function cpFiles(){return{tlight:'p-tlight.glb',lamp:'p-lamp.glb',dump:'p-dumpster.glb',stop:'p-busstop.glb',gas:'p-gas.glb',hookah:'p-hookah.glb',sofa:'p-sofa.glb',table:'p-table.glb',
+ g_flat:'p-g-flat.glb',g_incline:'p-g-incline.glb',g_decline:'p-g-decline.glb',g_lat:'p-g-lat.glb',g_fly:'p-g-fly.glb',g_shoulder:'p-g-shoulder.glb',g_dip:'p-g-dip.glb',g_arc:'p-g-arc.glb',g_dbstand:'p-g-dbstand.glb',g_rack:'p-g-rack.glb',g_legpress:'p-g-legpress.glb',g_tread:'p-g-tread.glb',g_tower:'p-g-tower.glb',g_dummy:'p-g-dummy.glb',g_dummyT:'p-g-dummyt.glb',g_bar:'p-g-bar.glb',g_bbfloor:'p-g-bbfloor.glb'}}
+function cpLoad(){cpInit();if(!T.GLTFLoader)return;const ld=new T.GLTFLoader();
+ const CF=cpFiles();for(const k in CF)ld.load(CF[k],gl=>{const sc=gl.scene;const parts=[];sc.updateMatrixWorld(true);
+  sc.traverse(o=>{if(o.isMesh){const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);const m=o.material;if(m.map)m.map.encoding=T.LinearEncoding;if(m.isMeshStandardMaterial){m.envMap=window.RENV||null;m.envMapIntensity=.35}parts.push({g,m})}});
+  CLIB[k]={parts,scene:sc};cpFlush()},undefined,()=>{CLIB[k]={parts:[],scene:null,bad:1}})}
+// размещение: kind, x,y,z, yaw, scale(число или [sx,sy,sz])
+function cpPlace(k,x,y,z,yaw,s){cpInit();(CPL[k]||(CPL[k]=[])).push([x,y,z,yaw||0,s||1])}
+// прикрепить одиночную модель к группе (когда загрузится)
+function cpAttach(k,grp,x,y,z,yaw,s,cb){CPATT.push({k,grp,x,y,z,yaw:yaw||0,s:s||1,cb,done:0})}
+function cpReset(){cpInit();CPL={};CPATT=[]}
+function cpFlush(){cpInit();if(!CITY)return;
+ for(const k in CPL){const L=CPL[k];if(!L||!L.length||L.done)continue;const lib=CLIB[k];if(!lib)continue;L.done=1;if(lib.bad)continue;
+  const o=new T.Object3D();for(const p of lib.parts){const im=new T.InstancedMesh(p.g,p.m,L.length);L.forEach((q,i)=>{o.position.set(q[0],q[1],q[2]);o.rotation.set(0,q[3],0);const s=q[4];if(Array.isArray(s))o.scale.set(s[0],s[1],s[2]);else o.scale.setScalar(s);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.instanceMatrix.needsUpdate=true;im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;im.userData.cp=1;CITY.add(im)}}
+ for(const a of CPATT){if(a.done)continue;const lib=CLIB[a.k];if(!lib)continue;a.done=1;if(lib.bad||!a.grp)continue;const g=new T.Group();
+  for(const p of lib.parts){const m=new T.Mesh(p.g,p.m);m.castShadow=false;m.receiveShadow=true;g.add(m)}g.position.set(a.x,a.y,a.z);g.rotation.y=a.yaw;if(Array.isArray(a.s))g.scale.set(a.s[0],a.s[1],a.s[2]);else g.scale.setScalar(a.s);a.grp.add(g);g.updateMatrixWorld(true);if(a.cb)try{a.cb(g)}catch(e){}}}
+// ---------- склейка простых коробок в одну геометрию с цветами вершин (лавочки)
+function mergeBoxes(list){const P=[],N=[],C=[],I=[];for(const [w,h,d,x,y,z,col] of list){const g=new T.BoxGeometry(w,h,d);g.translate(x,y,z);const p=g.attributes.position,n=g.attributes.normal,b=P.length/3;const c=new T.Color(col);for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(c.r,c.g,c.b)}const ix=g.index.array;for(const v of ix)I.push(v+b);g.dispose()}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);return g}
+function benchGeo(){if(BENCHG)return BENCHG;const W=0x8a5a32,Wd=0x6e4626,K=0x26282c;const L=[];for(let k=0;k<4;k++)L.push([2.2,.05,.13,0,.48,-.2+k*.14,k%2?W:Wd]);for(let k=0;k<3;k++)L.push([2.2,.12,.05,0,.62+k*.15,-.3,k%2?W:Wd]);
+ for(const s of[-1,1]){L.push([.08,.48,.08,s*.95,.24,.2,K]);L.push([.08,.95,.08,s*.95,.47,-.3,K]);L.push([.08,.06,.56,s*.95,.46,-.04,K]);L.push([.08,.06,.45,s*.95,.72,.0,K])}
+ BENCHG=mergeBoxes(L);return BENCHG}
+function benchPlace(x,z,yaw){cpInit();BENCHP.push([x,z,yaw]);BOXES.push({x0:x-1.15,x1:x+1.15,z0:z-1.15,z1:z+1.15,h:.55,bench:1})}
+function benchFlush(){if(!BENCHP.length)return;const im=new T.InstancedMesh(benchGeo(),new T.MeshLambertMaterial({vertexColors:true}),BENCHP.length);const o=new T.Object3D();BENCHP.forEach((b,i)=>{o.position.set(b[0],.2,b[1]);o.rotation.set(0,b[2],0);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.frustumCulled=false;im.receiveShadow=true;CITY.add(im)}
+// ---------- дороги
+function RCX(i){return -HALF+RW/2+i*(BL+RW)}var LANE=2.7,STOPL=10;
+// ---------- светофоры: фазы
+function tlPhase(i,j,t){const o=((i*7+j*11)%27);const q=((t+o)%27+27)%27;if(q<10)return['g','r'];if(q<12.5)return['y','r'];if(q<13.5)return['r','r'];if(q<23.5)return['r','g'];if(q<26)return['r','y'];return['r','r']}
+// ax: 'v' (едет вдоль z) или 'h' (вдоль x)
+function tlState(i,j,ax){const p=tlPhase(i,j,TLT);return ax==='v'?p[0]:p[1]}
+function buildLights(){TLI=null;const poles=[];const H=RW/2+.75;
+ for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const cx=RCX(i),cz=RCX(j);
+  // подъезд с юга (едут +z по вертикальной): справа -x, стоит у угла (-H,-H), смотрит на -z
+  const ap=[[cx-H,cz-H,Math.PI,'v'],[cx+H,cz+H,0,'v'],[cx+H,cz-H,Math.PI/2,'h'],[cx-H,cz+H,-Math.PI/2,'h']];
+  for(const [x,z,yaw,ax] of ap){
+   // нет дороги, откуда ехать к этому светофору — не ставим
+   const inb=(ax==='v'?(yaw===Math.PI?j>0:j<N):(yaw===Math.PI/2?i<N:i>0));if(!inb)continue;
+   poles.push({x,z,yaw,ax,i,j});cpPlace('tlight',x,.2,z,yaw,1);BOXES.push({x0:x-.18,x1:x+.18,z0:z-.18,z1:z+.18,h:3.6})}}
+ const n=poles.length;if(!n)return;const geo=new T.CircleGeometry(.105,12);const mk=c=>{const m=new T.InstancedMesh(geo,new T.MeshBasicMaterial({color:0xffffff}),n);m.frustumCulled=false;m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);CITY.add(m);return m};
+ const L={r:mk(),y:mk(),g:mk()};const o=new T.Object3D();const yy={r:3.37,y:3.0,g:2.63};
+ poles.forEach((p,k)=>{for(const c of['r','y','g']){const lx=-.2,lz=.27;const s=Math.sin(p.yaw),co=Math.cos(p.yaw);o.position.set(p.x+lx*co+lz*s,.2+yy[c],p.z-lx*s+lz*co);o.rotation.set(0,p.yaw,0);o.updateMatrix();L[c].setMatrixAt(k,o.matrix)}});
+ for(const c in L)L[c].instanceMatrix.needsUpdate=true;TLI={poles,L,t:0};tlPaint()}
+function TLCOL(c){return c==='r'?[1,.12,.08]:c==='y'?[1,.72,.05]:[.15,1,.35]}
+function tlPaint(){if(!TLI)return;const {poles,L}=TLI;poles.forEach((p,k)=>{const st=tlState(p.i,p.j,p.ax);for(const c of['r','y','g']){const on=st===c;const b=TLCOL(c);const f=on?1:.12;L[c].instanceColor.setXYZ(k,b[0]*f,b[1]*f,b[2]*f)}});for(const c in L)L[c].instanceColor.needsUpdate=true}
+// ---------- городские постройки (вызывается в конце buildCity0)
+function cityExtras(D){cpInit();BENCHP=[];STOPS=[];BUSR=null;
+ if(D.style==='beach'||D.style==='forest')return;
+ buildLights();
+ const home=!!D.home;let s=D.seed*7+3;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ // лавочки вдоль тротуаров: на Западе ~16, в других втрое меньше
+ const nb=home?16:5;let tries=0,placed=0;while(placed<nb&&tries<200){tries++;const i=Math.floor(r()*N),j=Math.floor(r()*N);if(home&&((i===4&&j===4)||(i===0&&j===4)||(i===4&&j===0)||(i===PARK[0]&&j===PARK[1])))continue;
+  const cx=-HALF+RW+BL/2+i*(BL+RW),cz=-HALF+RW+BL/2+j*(BL+RW);const side=Math.floor(r()*4),off=(r()-.5)*16,e=BL/2-1.3;
+  const [x,z,yaw]=side===0?[cx+off,cz-e,Math.PI]:side===1?[cx+off,cz+e,0]:side===2?[cx-e,cz+off,-Math.PI/2]:[cx+e,cz+off,Math.PI/2];
+  if(blocked(x,z,1.4))continue;if(BENCHP.some(b=>Math.hypot(b[0]-x,b[1]-z)<12))continue;benchPlace(x,z,yaw);placed++}
+ // мусорки во дворах Запада
+ if(home){let nd=0;tries=0;while(nd<6&&tries<120){tries++;const i=Math.floor(r()*N),j=Math.floor(r()*N);if((i===4&&j===4)||(i===0&&j===4)||(i===4&&j===0)||(i===PARK[0]&&j===PARK[1])||(i===CLUBB[0]&&j===CLUBB[1]))continue;
+   const cx=-HALF+RW+BL/2+i*(BL+RW),cz=-HALF+RW+BL/2+j*(BL+RW);const sx=r()<.5?-1:1,sz=r()<.5?-1:1;const x=cx+sx*(BL/2-2.4),z=cz+sz*(BL/2-5.5);
+   if(blocked(x,z,1.2))continue;cpPlace('dump',x,.2,z,sx>0?Math.PI/2:-Math.PI/2,1);BOXES.push({x0:x-.5,x1:x+.5,z0:z-1,z1:z+1,h:1.2});nd++}}
+ // автобус: маршрут по кругу Запада с остановками
+ if(home){const a=1,b=4;BUSR={a,b};
+  const stopAt=(ax,ri,dir,s0)=>{const x0=ax==='v'?RCX(ri):s0,z0=ax==='v'?s0:RCX(ri);const R=trRight(ax,dir);const off=RW/2+1.5;const x=x0+R[0]*off,z=z0+R[1]*off;const yaw=Math.atan2(-R[0],-R[1]);
+   if(blocked(x,z,.8))return;cpPlace('stop',x,.2,z,yaw,1);BOXES.push({x0:x-1.6,x1:x+1.6,z0:z-1.6,z1:z+1.6,h:2.5,stop:1});STOPS.push({ax,ri,dir,s:s0})};
+  stopAt('v',a,-1,(RCX(2)+RCX(3))/2);stopAt('h',a,1,(RCX(2)+RCX(3))/2);stopAt('v',b,1,(RCX(1)+RCX(2))/2);stopAt('h',b,-1,(RCX(3)+RCX(4))/2)}
+ benchFlush();lampGlow();cpFlush()}
+// правая сторона направления движения (единичный вектор в xz)
+function trRight(ax,dir){return ax==='v'?[-dir,0]:[0,dir]}
+// ================= ТРАФИК =================
+function trModels(){return[{k:'sonata',f:'t-sonata.glb',col:0xf2f2f0},{k:'sonata',f:'t-sonata.glb',col:0xe8741c},{k:'jazz',f:'t-jazz.glb',col:0x7fc4f0},{k:'kia',f:'t-kia.glb',col:0x2a2d33},{k:'mazda',f:'t-mazda.glb',col:0x7a1626},{k:'prius',f:'t-prius.glb',col:0xb8bcc2},{k:'taxi',f:'t-taxi.glb',col:null},{k:'kia',f:'t-kia.glb',col:0xd8dadc}]}
+function trLoad(){cpInit();if(!T.GLTFLoader)return;const ld=new T.GLTFLoader();const fs=[...new Set(trModels().map(m=>m.f)),'t-bus.glb'];
+ for(const f of fs)ld.load(f,gl=>{const sc=gl.scene;sc.traverse(o=>{if(o.isMesh){const m=o.material;if(m.map)m.map.encoding=T.LinearEncoding;if(m.isMeshStandardMaterial){m.envMap=window.RENV||null;m.envMapIntensity=m.name==='PAINT'?.9:.4}if(m.name==='GLASS'){o.material=new T.MeshPhongMaterial({color:0x07080a,shininess:110,specular:0x6a7078,transparent:true,opacity:.93})}o.castShadow=false;o.receiveShadow=false}});
+  try{trWheelMerge(sc)}catch(e){console.error(e)}
+  TRLIB[f]={sc,ex:(sc.children[0]&&sc.children[0].userData)||sc.userData||{}};trSpawnAll()},undefined,()=>{TRLIB[f]={bad:1}})}
+// машина = {g,wheels[],L,W,ax,ri,dir,s,off,v,turn,...}
+function trMake(spec){const lib=TRLIB[spec.f];if(!lib||lib.bad)return null;const g=lib.sc.clone(true);const ex=lib.ex;const wheels=[];
+ g.traverse(o=>{if(/^w[0-3]$/.test(o.name))wheels.push(o);if(o.isMesh&&o.material&&o.material.name==='PAINT'&&spec.col!=null){o.material=o.material.clone();o.material.color.setHex(spec.col)}});
+ const car={g,wheels,L:ex.len||4.8,W:ex.width||2,wr:ex.wr||.35,v:0,off:0,offT:0,wait:0,dent:0,honk:0,stopT:0,spec};g.visible=false;scene.add(g);return car}
+function trSpawnAll(){if(!TRON)return;const want=CUR.home?8:3;
+ const need=trModels().slice(0,want);for(let k=0;k<need.length;k++){if(TRCARS[k])continue;const c=trMake(need[k]);if(!c)continue;TRCARS[k]=c;trRespawn(c,true)}
+ if(CUR.home&&!TRBUS&&TRLIB['t-bus.glb']&&!TRLIB['t-bus.glb'].bad){const g=TRLIB['t-bus.glb'].sc.clone(true);scene.add(g);TRBUS={g,wheels:[],L:11.6,W:2.6,v:0,off:0,wait:0,bus:1,dent:0,honk:0,stopT:0};trBusStart(TRBUS)}}
+function trClear(){for(const c of TRCARS)if(c&&c.g&&c.g.parent)c.g.parent.remove(c.g);TRCARS=[];if(TRBUS&&TRBUS.g.parent)TRBUS.g.parent.remove(TRBUS.g);TRBUS=null}
+// новый город — переставить трафик
+function trCity(){cpInit();trClear();TRON=!(CUR.final||CUR.hide||CUR.style==='beach'||CUR.style==='forest');TLT=0;if(TRON)trSpawnAll()}
+function trPos(c){if(c.turn){return c.turn.p}const x=c.ax==='v'?RCX(c.ri):c.s,z=c.ax==='v'?c.s:RCX(c.ri);const R=trRight(c.ax,c.dir),lo=LANE-(c.off||0);return[x+R[0]*lo,z+R[1]*lo]}
+function trYaw(ax,dir){return ax==='v'?(dir>0?0:Math.PI):(dir>0?Math.PI/2:-Math.PI/2)}
+function trBusy(){if(CS||RACE||WANT||C2||C2EV||KQ||NQ||RV||EV||ESC||GAI||party||duel||SNP)return true;if(GYM&&GYM.on)return true;
+ for(const e of ents)if(e.ai==='enemy'&&!e.ko&&Math.hypot(e.p.x-P.p.x,e.p.z-P.p.z)<55)return true;return false}
+function trPlayerXZ(){if(!P)return[0,0];return P.car?[CAR.x,CAR.z]:[P.p.x,P.p.z]}
+// поставить машину в случайное место (далеко от игрока, вне кадра)
+function trRespawn(c,first){const [px,pz]=trPlayerXZ();const busy=trBusy();
+ for(let t=0;t<60;t++){const ax=Math.random()<.5?'v':'h',ri=Math.floor(Math.random()*(N+1)),dir=Math.random()<.5?1:-1;const k=Math.floor(Math.random()*N);const s=(RCX(k)+RCX(k+1))/2+(Math.random()-.5)*20;
+  c.ax=ax;c.ri=ri;c.dir=dir;c.s=s;c.turn=null;c.off=0;const [x,z]=trPos(c);const d=Math.hypot(x-px,z-pz);if(d<(busy?75:first?25:55))continue;
+  if(!first&&trSeen(x,z))continue;if(trAll().some(o=>o!==c&&o.act&&Math.hypot(trPos(o)[0]-x,trPos(o)[1]-z)<14))continue;
+  c.v=6;c.act=1;c.g.visible=true;c.next=null;trPlace(c);return true}
+ c.act=0;c.g.visible=false;return false}
+function trAll(){const a=TRCARS.filter(Boolean);if(TRBUS)a.push(TRBUS);return a}
+function trSeen(x,z){_tpm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);_tfr.setFromProjectionMatrix(_tpm);return _tfr.containsPoint(_tv.set(x,1,z))&&Math.hypot(x-camera.position.x,z-camera.position.z)<160}
+function trBusStart(b){b.ax='v';b.ri=BUSR?BUSR.a:1;b.dir=-1;b.s=(RCX(3)+RCX(4))/2;b.turn=null;b.v=0;b.act=1;b.g.visible=true;b.nextStop=-1;trPlace(b)}
+// выбор манёвра на перекрёстке k (индекс поперечной дороги)
+function trChoose(c,k){const opts=[];const sN=k+c.dir;if(sN>=0&&sN<=N)opts.push('s','s');
+ for(const tn of['r','l']){const nd=trTurnDir(c,tn);const nax=c.ax==='v'?'h':'v';// новая дорога = k, новое положение = RCX(c.ri), нужно чтобы впереди был перекрёсток
+  const ni=c.ri+nd;if(ni>=0&&ni<=N)opts.push(tn)}
+ if(c.bus&&BUSR){const a=BUSR.a,b=BUSR.b;const corner=(k===a||k===b)&&(c.ri===a||c.ri===b);return corner?'r':'s'}
+ return opts.length?opts[Math.floor(Math.random()*opts.length)]:'s'}
+function trTurnDir(c,tn){// новое направление
+ if(c.ax==='v')return tn==='r'?-c.dir:c.dir;return tn==='r'?c.dir:-c.dir}
+// следующий перекрёсток впереди
+function trNextK(c){for(let k=0;k<=N;k++){const d=(RCX(k)-c.s)*c.dir;if(d>-RW/2+.01){let best=null;for(let q=0;q<=N;q++){const dd=(RCX(q)-c.s)*c.dir;if(dd>-RW/2+.01&&(best===null||dd<(RCX(best)-c.s)*c.dir))best=q}return best}}return null}
+// начать поворот: кривая Безье от входа в перекрёсток до выхода
+function trBeginTurn(c,k,tn){const ci=c.ax==='v'?RCX(c.ri):RCX(k),cj=c.ax==='v'?RCX(k):RCX(c.ri);// центр перекрёстка
+ const p0=trPos(c);const nax=c.ax==='v'?'h':'v',nd=tn==='s'?c.dir:trTurnDir(c,tn),nri=tn==='s'?c.ri:k;
+ const ns=(nax==='v'?(c.ax==='v'?0:RCX(c.ri)):(c.ax==='h'?0:RCX(c.ri)));
+ let exit;if(tn==='s'){exit={ax:c.ax,ri:c.ri,dir:c.dir,s:RCX(k)+c.dir*(RW/2+.2)}}else{const along=c.ax==='v'?ci:cj;exit={ax:nax,ri:k,dir:nd,s:(c.ax==='v'?ci:cj)+nd*(RW/2+.2)}}
+ const R1=trRight(exit.ax,exit.dir);const ex=exit.ax==='v'?RCX(exit.ri):exit.s,ez=exit.ax==='v'?exit.s:RCX(exit.ri);const p2=[ex+R1[0]*LANE,ez+R1[1]*LANE];
+ let p1;if(tn==='s')p1=[(p0[0]+p2[0])/2,(p0[1]+p2[1])/2];else{const f0=c.ax==='v'?[0,c.dir]:[c.dir,0];// точка пересечения полос
+  if(c.ax==='v')p1=[p0[0],p2[1]];else p1=[p2[0],p0[1]]}
+ const len=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])+Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);c.turn={p0,p1,p2,u:0,len:len*.92,exit,p:p0.slice(),yaw:trYaw(c.ax,c.dir)};c.off=0}
+function trTurnStep(c,ds){const t=c.turn;t.u=Math.min(1,t.u+ds/t.len);const u=t.u,a=(1-u)*(1-u),b=2*u*(1-u),q=u*u;t.p=[a*t.p0[0]+b*t.p1[0]+q*t.p2[0],a*t.p0[1]+b*t.p1[1]+q*t.p2[1]];
+ const dx=2*(1-u)*(t.p1[0]-t.p0[0])+2*u*(t.p2[0]-t.p1[0]),dz=2*(1-u)*(t.p1[1]-t.p0[1])+2*u*(t.p2[1]-t.p1[1]);if(Math.hypot(dx,dz)>1e-4)t.yaw=Math.atan2(dx,dz);
+ if(u>=1){const e=t.exit;c.ax=e.ax;c.ri=e.ri;c.dir=e.dir;c.s=e.s;c.turn=null;c.next=null}}
+function trPlace(c){const [x,z]=trPos(c);const yaw=c.turn?c.turn.yaw:trYaw(c.ax,c.dir);c.x=x;c.z=z;c.yaw=yaw;c.g.position.set(x,0,z);c.g.rotation.y=yaw}
+// препятствие впереди: расстояние до ближайшего (люди, машина игрока, другие машины)
+function trAhead(c){const fx=Math.sin(c.yaw),fz=Math.cos(c.yaw),hl=c.L/2;let best=99,who=null;
+ const test=(x,z,rad,o)=>{const dx=x-c.x,dz=z-c.z;const along=dx*fx+dz*fz-hl;if(along<-hl*.3||along>14)return;const lat=Math.abs(-dx*fz+dz*fx);if(lat<c.W/2+rad+.35){if(along<best){best=along;who=o}}};
+ for(const e of ents){if(e.car||e.ko&&e.ai!=='enemy'&&false)continue;if(e.p.y>3)continue;test(e.p.x,e.p.z,.45,e)}
+ if(P.car||CAR.spd!==undefined){const L=(rideCfg().len||5)/2;for(const o of[-L*.6,0,L*.6])test(CAR.x+Math.sin(CAR.yaw)*o,CAR.z+Math.cos(CAR.yaw)*o,1,'car')}
+ for(const id of RIDE_IDS){if(!propOn(id))continue;const q=propPos(id);if(q)test(q.x,q.z,1.2,'prop')}
+ for(const o of trAll()){if(o===c||!o.act)continue;const L=o.L/2;for(const s of[-L*.7,0,L*.7])test(o.x+Math.sin(o.yaw)*s,o.z+Math.cos(o.yaw)*s,o.W/2-.2,o)}
+ return[best,who]}
+function trSignal(c){// дистанция до стоп-линии, если надо стоять
+ if(c.turn)return 99;const k=trNextK(c);if(k===null)return 99;const dc=(RCX(k)-c.s)*c.dir;const d=dc-STOPL-c.L/2;if(d<-1.2)return 99;
+ const i=c.ax==='v'?c.ri:k,j=c.ax==='v'?k:c.ri;const st=tlState(i,j,c.ax);if(st==='g')return 99;if(st==='y'&&d<5)return 99;return Math.max(0,d)}
+function trTick(dt){cpInit();if(!TRON||mode!=='walk'||paused)return;TLT+=dt;if(TLI){TLI.t-=dt;if(TLI.t<=0){TLI.t=.3;tlPaint()}}
+ const busy=trBusy();const [px,pz]=trPlayerXZ();
+ for(const c of trAll()){if(!c.act){if(!c.bus&&Math.random()<dt*.5)trRespawn(c,false);continue}
+  // уезжаем от миссий/драк: невидимые рядом машины убираем
+  const dP=Math.hypot(c.x-px,c.z-pz);
+  if(!c.bus&&(dP>190||(busy&&dP<60&&!trSeen(c.x,c.z)))){trRespawn(c,false);continue}
+  // целевая скорость
+  let vt=c.bus?8:10.5;const [ob,who]=trAhead(c);const sig=trSignal(c);let stopD=Math.min(ob-1.2,sig);
+  if(busy&&!c.bus&&dP<70&&dP>45){// не въезжать в зону миссии
+   const ahead=((px-c.x)*Math.sin(c.yaw)+(pz-c.z)*Math.cos(c.yaw))>0;if(ahead)stopD=Math.min(stopD,dP-48)}
+  // остановка автобуса
+  if(c.bus&&!c.turn){for(let q=0;q<STOPS.length;q++){const s=STOPS[q];if(s.ax===c.ax&&s.ri===c.ri&&s.dir===c.dir&&q!==c.lastStop){const d=(s.s-c.s)*c.dir;if(d>-.5&&d<40){stopD=Math.min(stopD,Math.max(0,d));if(d<.6&&c.v<.5){c.wait+=dt;if(c.wait>6){c.lastStop=q;c.wait=0}}}}}}
+  if(stopD<30)vt=Math.min(vt,Math.max(0,Math.sqrt(Math.max(0,2*5*Math.max(0,stopD)))));
+  // объезд человека, стоящего на дороге
+  if(who&&who!=='car'&&who!=='prop'&&who.p&&ob<6&&c.v<1.5&&!c.turn){c.stopT+=dt;if(c.stopT>2.2&&!c.offT){const clear=!trAll().some(o=>o!==c&&o.act&&o.ax===c.ax&&o.ri===c.ri&&o.dir!==c.dir&&(o.s-c.s)*c.dir>-6&&(o.s-c.s)*c.dir<30);if(clear){c.offT=4.5;}}
+   if(c.stopT>1.2&&!c.honk){c.honk=1;trHorn(c)}}else if(ob>8){c.stopT=0;c.honk=0}
+  if(c.offT>0){c.offT-=dt;c.off=Math.min(LANE*1.9,c.off+dt*2.2);if(ob<6&&who&&who.p){vt=Math.max(vt,3)}}else if(c.off>0)c.off=Math.max(0,c.off-dt*1.6);
+  if(c.offT>0&&ob<2.2)vt=Math.min(vt,1.5);
+  if(c.hold>0){c.hold-=dt;vt=0}
+  const acc=vt>c.v?2.8:7.5;c.v+=Math.sign(vt-c.v)*Math.min(Math.abs(vt-c.v),acc*dt);if(c.v<0)c.v=0;
+  const ds=c.v*dt;
+  if(c.turn)trTurnStep(c,ds);else{c.s+=c.dir*ds;const k=trNextK(c);if(k!==null){const dc=(RCX(k)-c.s)*c.dir;if(!c.next||c.next.k!==k)c.next={k,tn:trChoose(c,k)};if(dc<=RW/2){c.off=0;c.offT=0;trBeginTurn(c,k,c.next.tn)}}
+   if(Math.abs(c.s)>HALF-1){if(c.bus)trBusStart(c);else trRespawn(c,false);continue}}
+  trPlace(c);{const dc=Math.hypot(c.x-camera.position.x,c.z-camera.position.z);c.g.visible=dc<135}
+  // колёса
+  const spin=ds/(c.wr||.35);for(const w of c.wheels)w.rotation.x+=spin;
+  // столкновение с машиной игрока
+  if(P.car&&!c.bus||P.car&&c.bus)trHitCar(c,dt)}
+}
+function trHorn(c){const d=Math.hypot(c.x-camera.position.x,c.z-camera.position.z);if(d>45)return;const v=.09*Math.max(0,1-d/45);tone('square',410,405,.32,v);tone('square',520,515,.32,v*.8)}
+// удар машины игрока о городскую машину: оттолкнуть, вмятина
+function trHitCar(c,dt){const L=(rideCfg().len||5)/2;const fx=Math.sin(c.yaw),fz=Math.cos(c.yaw);let hit=null;
+ for(const o of[-L*.7,0,L*.7]){const qx=CAR.x+Math.sin(CAR.yaw)*o,qz=CAR.z+Math.cos(CAR.yaw)*o;const dx=qx-c.x,dz=qz-c.z;const a=dx*fx+dz*fz,b=-dx*fz+dz*fx;const ha=c.L/2+.55,hb=c.W/2+.55;if(Math.abs(a)<ha&&Math.abs(b)<hb){const pa=ha-Math.abs(a),pb=hb-Math.abs(b);let nx,nz,pen;if(pa<pb){nx=fx*Math.sign(a);nz=fz*Math.sign(a);pen=pa}else{nx=-fz*Math.sign(b);nz=fx*Math.sign(b);pen=pb}CAR.x+=nx*pen;CAR.z+=nz*pen;hit={a:Math.max(-c.L/2,Math.min(c.L/2,a)),b:Math.max(-c.W/2,Math.min(c.W/2,b)),nx,nz}}}
+ if(!hit)return;const sp=Math.abs(CAR.spd);if(c.hitCd>0){c.hitCd-=dt;return}c.hitCd=.6;
+ if(sp>3){snd.crash(sp);shake=Math.min(.45,sp/32);trDent(c,hit,Math.min(1,sp/22));c.hold=3;if(!c.honk){c.honk=1;setTimeout(()=>trHorn(c),500)}}
+ CAR.spd*=-.25}
+// вмятина: сдвинуть вершины кузова рядом с точкой удара (немного)
+function trDent(c,h,k){if(c.dent>4)return;c.dent++;const inv=new T.Matrix4();c.g.updateMatrixWorld(true);
+ // точка удара в мире
+ const fx=Math.sin(c.yaw),fz=Math.cos(c.yaw);const wx=c.x+fx*h.a-fz*h.b,wz=c.z+fz*h.a+fx*h.b;
+ c.g.traverse(o=>{if(!o.isMesh||/^w[0-3]$/.test(o.parent&&o.parent.name||'')||/^w[0-3]$/.test(o.name))return;if(!o.userData.own){o.geometry=o.geometry.clone();o.userData.own=1}
+  o.updateMatrixWorld(true);inv.copy(o.matrixWorld).invert();const pl=new T.Vector3(wx,.65,wz).applyMatrix4(inv);const nd=new T.Vector3(-h.nx,0,-h.nz).transformDirection(inv);
+  const pa=o.geometry.attributes.position,R=.8,amt=.09*k;for(let i=0;i<pa.count;i++){const dx=pa.getX(i)-pl.x,dy=(pa.getY(i)-pl.y)*.7,dz=pa.getZ(i)-pl.z;const d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d<R){const f=(1-d/R);const m=amt*f*f;pa.setXYZ(i,pa.getX(i)+nd.x*m,pa.getY(i)-m*.25,pa.getZ(i)+nd.z*m)}}pa.needsUpdate=true;o.geometry.computeVertexNormals()})}
+// круги столкновений для людей
+function trCirc(){cpInit();const out=[];if(!TRON)return out;for(const c of trAll()){if(!c.act)continue;const L=c.L/2-1.05;const n=c.bus?4:2;for(let q=0;q<=n;q++){const o=-L+2*L*q/n;out.push([c.x+Math.sin(c.yaw)*o,c.z+Math.cos(c.yaw)*o])}}return out}
+
+function lampGlow(){if(typeof LAMPS==='undefined'||!LAMPS.length)return;const im=new T.InstancedMesh(new T.BoxGeometry(.42,.05,.42),LAMPH,LAMPS.length*2);const o=new T.Object3D();let n=0;const cy=Math.cos(.88),sy=Math.sin(.88);
+ for(const [x,z] of LAMPS)for(const [hx,hz] of [[-1.15,.95],[1.15,-.95]]){o.position.set(x+hx*cy+hz*sy,.2+5.0,z-hx*sy+hz*cy);o.rotation.set(0,.88,0);o.updateMatrix();im.setMatrixAt(n++,o.matrix)}
+ im.frustumCulled=false;CITY.add(im)}
+
+// колёса: все части одного колеса -> одна сетка с цветами вершин (меньше вызовов отрисовки)
+function trAvgCol(m){const c=new T.Color(m.color?m.color.getHex():0xffffff);const im=m.map&&m.map.image;if(im&&im.width){try{const cv=document.createElement('canvas');cv.width=cv.height=8;const x=cv.getContext('2d');x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;c.multiply(new T.Color(r/n/255,g/n/255,b/n/255))}catch(e){}}return c}
+var TRWMAT;function trWheelMerge(sc){if(!TRWMAT)TRWMAT=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.25});
+ const ws=[];sc.traverse(o=>{if(/^w[0-3]$/.test(o.name))ws.push(o)});
+ for(const w of ws){const ms=[];w.updateMatrixWorld(true);const inv=new T.Matrix4().copy(w.matrixWorld).invert();w.traverse(o=>{if(o.isMesh)ms.push(o)});if(ms.length<2)continue;
+  const P=[],Nn=[],C=[],I=[];for(const m of ms){const g=m.geometry;const M=new T.Matrix4().multiplyMatrices(inv,m.matrixWorld);const nm=new T.Matrix3().getNormalMatrix(M);const col=trAvgCol(m.material);const pa=g.attributes.position,na=g.attributes.normal;const b=P.length/3;const v=new T.Vector3();
+   for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(M);P.push(v.x,v.y,v.z);if(na){v.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();Nn.push(v.x,v.y,v.z)}else Nn.push(0,1,0);C.push(col.r,col.g,col.b)}
+   if(g.index){const ix=g.index.array;for(let i=0;i<ix.length;i++)I.push(ix[i]+b)}else for(let i=0;i<pa.count;i++)I.push(i+b);if(m.parent)m.parent.remove(m)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(Nn,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);const mm=new T.Mesh(g,TRWMAT);w.add(mm)}}
+// ================= КАЛЬЯННАЯ =================
+function kalIn(x,z){return !!KAL&&CUR.home&&x>KAL.x0&&x<KAL.x1&&z>KAL.z0&&z<KAL.z1}
+function buildKal(cx,cz){const x0=cx-9,x1=cx+9,z0=cz-9.5,z1=cz+3.5,H=3.6,F=.2;
+ const wm=new T.MeshLambertMaterial({color:0x3a2747,emissive:0x140a1c}),fm=new T.MeshLambertMaterial({color:0x2a1d16,emissive:0x0c0704}),dk=new T.MeshLambertMaterial({color:0x1a1420});
+ const wall=(a,b,c,d,h,m)=>box(b-a,h||H,d-c,m||wm,(a+b)/2,F,(c+d)/2,true);
+ // пол, стены (дверь спереди по центру), окна
+ box(x1-x0,.02,z1-z0,fm,cx,F,(z0+z1)/2,false);
+ wall(x0,x1,z1-.15,z1+.15);wall(x0-.15,x0+.15,z0,z1);wall(x1-.15,x1+.15,z0,z1);
+ wall(x0,cx-4.6,z0-.15,z0+.15);wall(cx+4.6,x1,z0-.15,z0+.15);wall(cx-4.6,cx-1.4,z0-.15,z0+.15,.9);wall(cx+1.4,cx+4.6,z0-.15,z0+.15,.9);
+ box(9.2,.8,.3,wm,cx,F+2.8,z0,false);
+ for(const s of[-1,1]){const g=new T.Mesh(new T.PlaneGeometry(3.2,1.9),MAT.glass);g.position.set(cx+s*3,F+1.85,z0-.16);g.rotation.y=Math.PI;ADD(g);const g2=g.clone();g2.position.z=z0+.16;g2.rotation.y=0;ADD(g2)}
+ BOXES.push({x0:cx-4.6,x1:cx-1.4,z0:z0-.15,z1:z0+.15,h:H});BOXES.push({x0:cx+1.4,x1:cx+4.6,z0:z0-.15,z1:z0+.15,h:H});
+ // крыша и потолок
+ {const r=new T.Mesh(new T.BoxGeometry(x1-x0+.6,.3,z1-z0+.6),new T.MeshLambertMaterial({color:0x221a28}));r.position.set(cx,F+H+.15,(z0+z1)/2);r.userData.noSh=1;ADD(r);
+  const ce=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0),dk);ce.rotation.x=Math.PI/2;ce.position.set(cx,F+H-.02,(z0+z1)/2);ce.userData.noSh=1;ADD(ce)}
+ // неоновые полосы по периметру и вывеска
+ {const nm=new T.MeshBasicMaterial({color:0xff2fd0}),cm=new T.MeshBasicMaterial({color:0x2fe0ff});
+  for(const [w,d,x,z,m] of [[x1-x0-.4,.05,cx,z1-.2,nm],[.05,z1-z0-.4,x0+.2,(z0+z1)/2,cm],[.05,z1-z0-.4,x1-.2,(z0+z1)/2,cm]]){const q=new T.Mesh(new T.BoxGeometry(w,.05,d),m);q.position.set(x,F+H-.12,z);q.userData.noSh=1;ADD(q)}
+  const sg=new T.Mesh(new T.PlaneGeometry(5.2,1.1),new T.MeshBasicMaterial({map:pySign('КАЛЬЯННАЯ','#ff3fd8')}));sg.rotation.y=Math.PI;sg.position.set(cx,F+3.3,z0-.18);ADD(sg);
+  const sg2=new T.Mesh(new T.PlaneGeometry(3.6,.8),new T.MeshBasicMaterial({map:pySign('LOUNGE','#3fe6ff')}));sg2.position.set(cx,F+2.6,z1-.18);sg2.rotation.y=Math.PI;ADD(sg2)}
+ // стойка у входа справа
+ box(3,1.05,.7,dk,cx+6.6,F,z0+2.6,true);box(3.1,.05,.8,new T.MeshLambertMaterial({color:0x6b4a2e}),cx+6.6,F+1.05,z0+2.6,false);
+ // кабинки: стол между двух диванов (модели), кальян у торца стола
+ const seats=[],hooks=[],booths=[];
+ const bz=z1-1.25;
+ for(const bx of [cx-5.6,cx,cx+5.6]){
+  cpAttach('table',CITY,bx,F,bz,0,1);BOXES.push({x0:bx-.61,x1:bx+.61,z0:bz-1.03,z1:bz+1.03,h:.95});
+  for(const sd of[-1,1]){const sx=bx+sd*1.19;cpAttach('sofa',CITY,sx,F,bz,sd<0?0:Math.PI,1);BOXES.push({x0:sx-.48,x1:sx+.48,z0:bz-1.03,z1:bz+1.03,h:.6});
+   for(const dz of[-.5,.5])seats.push({x:bx+sd*1.06,z:bz+dz,yaw:sd<0?Math.PI/2:-Math.PI/2,top:F+.58,zone:'kal',kal:1,booth:booths.length,sx:bx+sd*.75,sz:bz-1.75})}
+  const hx=bx,hz=bz-1.4;cpAttach('hookah',CITY,hx,F,hz,0,1);BOXES.push({x0:hx-.2,x1:hx+.2,z0:hz-.2,z1:hz+.2,h:.9});hooks.push({x:hx,y:F+.95,z:hz});booths.push({x:bx,z:bz})}
+ // мягкий уголок у окна слева
+ cpAttach('sofa',CITY,cx-7.8,F,z0+3.2,0,1);BOXES.push({x0:cx-8.28,x1:cx-7.32,z0:z0+2.17,z1:z0+4.23,h:.6});
+ box(.8,.45,1.4,new T.MeshLambertMaterial({color:0x6b4a2e}),cx-6.6,F,z0+3.2,true);
+ return{x0,x1,z0,z1,H,cx,cz,door:{x:cx,z:z0-1.2},seats,hooks,booths,puffT:0,talk:null,healT:0,healed:0,smT:0}}
+var KAL_BAG=[],KAL_DLG=[
+ [['B','Вот это табак, брат. Чё за вкус?'],['B2','Двойное яблоко, классика'],['P','Классика никогда не подводит']],
+ [['B','Помнишь, как мы на пятаке первый раз кальян забили?'],['P','Ага, угли ещё на газу грели'],['B2','И чуть хату не спалили']],
+ [['B2','Кальянщик тут нормальный, уважаю'],['B','Он с Востока, сразу видно мастера']],
+ [['P','Короче, пацаны, план на завтра какой?'],['B','Сначала выспаться'],['B2','Потом пожрать'],['P','Понятно, план железный']],
+ [['B','Слышь, а Алмаз байке кальян курит?'],['B2','Он только железо курит'],['P','Хах, жёстко']],
+ [['B2','Музыку бы погромче'],['B','Не, так норм, разговаривать можно']],
+ [['B','Я тут с одной познакомился...'],['B2','Опять?'],['P','Рассказывай давай']],
+ [['P','Угли поменять бы'],['B','Щас позову'],['B2','Пусть ещё чаю принесут']],
+ [['B','Вот бы так каждый вечер'],['P','Работать тоже надо, братан'],['B2','Сначала отдыхать, потом работать']],
+ [['B2','Кто дым колечками пускать умеет?'],['B','Смотри, учись'],['P','Квадратное какое-то колечко']],
+ [['B','Говорят, на Западе самая чёткая кальянная'],['P','Потому что наша'],['B2','Наш район — наши правила']],
+ [['P','Пацаны, вы лучшие, отвечаю'],['B','Э, ты чё, растрогался?'],['B2','Это табак крепкий']],
+ [['B','Чё, на машине потом покатаемся?'],['P','Только аккуратно, светофоры теперь стоят'],['B2','Ага, город стал как настоящий']],
+ [['B2','Тут диваны мягче, чем у меня дома кровать'],['B','Так оставайся тут жить'],['P','Счёт сам оплатишь']],
+ [['B','Сколько уже вместе тусим?'],['P','С детства, считай'],['B2','И ещё столько же будем']],
+ [['P','Кто последний пришёл — тот платит'],['B','Это нечестно'],['B2','Это закон района']],
+ [['B2','Мятный бы сейчас'],['B','Мятный на потом, сначала этот докурим']],
+ [['B','Слышали, автобус теперь по району ходит?'],['B2','Ага, видел на остановке'],['P','Малых теперь до школы возить']],
+ [['G','Тут так красиво, неон этот'],['B','Ну а то, для своих делали']],
+ [['G','Дайте попробовать, только немножко'],['P','Чуть-чуть, не кашляй только']],
+ [['B','Зал, кальянная, пятак — вот это жизнь'],['B2','И мечеть в пятницу'],['P','Всё по порядку, братва']],
+ [['B2','Расслабон, пацаны'],['B','Здоровье прям восстанавливается'],['P','Лучше любой больницы']]];
+function kalDlg(){if(!KAL_BAG.length){KAL_BAG=KAL_DLG.map((_,i)=>i);for(let i=KAL_BAG.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[KAL_BAG[i],KAL_BAG[j]]=[KAL_BAG[j],KAL_BAG[i]]}}
+ const hasG=ents.some(o=>o.seat&&o.seat.kal&&o.ai==='girlf');for(let t=0;t<KAL_BAG.length;t++){const d=KAL_DLG[KAL_BAG[t]];if(d.some(l=>l[0]==='G')&&!hasG)continue;KAL_BAG.splice(t,1);return d}return null}
+function kalSeated(){return ents.filter(o=>o.seat&&o.seat.kal)}
+function kalSit(){if(!KAL)return;const near=KAL.booths.map((b,i)=>({i,d:Math.hypot(b.x-P.p.x,b.z-P.p.z)})).sort((a,b)=>a.d-b.d);
+ const ok=o=>!o.ko&&!o.car&&!o.needH&&!o.seat&&o.p.distanceTo(P.p)<40;const bs=ents.filter(o=>o.ai==='bud'&&ok(o)),gs=ents.filter(o=>o.ai==='girlf'&&ok(o));
+ const L=[P,bs[0],bs[1],gs[0],bs[2],gs[1],...bs.slice(3),...gs.slice(2)].filter(Boolean);
+ const take=(e,s)=>{e.seat=s;e.p.set(s.x,pySeatY(e,s),s.z);e.yaw=s.yaw;e.sitB=1;e.mv=0;e.vy=0;e.kb&&e.kb.set(0,0,0)};
+ // своя кабинка, если мест не хватает — соседняя
+ const free=[];for(const n of near)for(const s of KAL.seats)if(s.booth===n.i&&!ents.some(o=>o.seat===s))free.push(s);
+ L.forEach((o,k)=>{if(free[k])take(o,free[k])});
+ KAL.talk={t:2.2,q:[]};KAL.need=0;camYaw=P.yaw+.6;camPitch=.32;snd.ui&&snd.ui();
+ toast(isKid()?'Сидим, общаемся. Двинь джойстик — встанешь':'Жми «Затянуться». Двинь джойстик — встанешь')}
+function kalPuff(){if(!KAL||!P.seat||KAL.puffT>0)return;KAL.puffT=2.4;snd.gurgle&&snd.gurgle();const h=kalHook(P);if(h)smoke(h.x,h.y-.3,h.z,3,0,0,false);
+ setTimeout(()=>{if(!P.seat||!P.seat.kal)return;const f=fwd(P.yaw);smoke(P.p.x+f.x*.25,P.p.y+P.m.legL+P.m.torL+.25,P.p.z+f.z*.25,9,f.x,f.z,true)},1100)}
+function kalHook(e){return KAL&&e.seat&&e.seat.kal?KAL.hooks[e.seat.booth]:null}
+function kalSeatCtx(){if(isKid())return{t:'Встать',f:pyStand};return{t:KAL.puffT>0?'Кайфуем…':'Затянуться',f:kalPuff}}
+function kalCtx(){if(!KAL||!CUR.home||!P||P.ko||P.car||P.seat||duel||CS)return null;if(!kalIn(P.p.x,P.p.z))return null;
+ if(ents.some(o=>o.ai==='enemy'&&!o.ko&&o.p.distanceTo(P.p)<25))return null;
+ if(!KAL.booths.some(b=>Math.hypot(b.x-P.p.x,b.z-P.p.z)<4.2))return null;return{t:'Сесть с пацанами',f:kalSit}}
+function kalTick(dt){if(!KAL||!CUR.home||!P)return;KAL.puffT=Math.max(0,KAL.puffT-dt);
+ // если игрок встал (джойстиком/ударом) — встают все из кальянной
+ if(!P.seat||!P.seat.kal){if(kalSeated().length)kalSeated().forEach(o=>{if(o!==P){const s=o.seat;o.seat=null;o.sitB=0;o.p.set(s.sx,.2,s.sz);o.vy=0}});KAL.talk=null;return}
+ if(P.seat.kal&&!pyIn(P.p.x,P.p.z)&&!PY){const m=Math.hypot(J.x+(kb.r-kb.l),J.y+(kb.d-kb.u));if(m>.45||P.hurt>0||P.ko){pyStand();return}}
+ const sat=kalSeated();
+ // здоровье всем, кто сидит
+ let full=true;for(const o of sat){if(o!==P&&o.ai!=='bud'&&o.ai!=='girlf')continue;if(o.hp<o.max){o.hp=Math.min(o.max,o.hp+o.max*dt*.09);full=false}}
+ KAL.healT-=dt;if(KAL.healT<=0){KAL.healT=.5;hud(1)}if(!full)KAL.need=1;else if(KAL.need){KAL.need=0;hud(1);toast('Отдохнули — здоровье у всех полное')}
+ // дым от кальянов
+ KAL.smT-=dt;if(KAL.smT<=0){KAL.smT=1.4;const used=new Set(sat.map(o=>o.seat.booth));for(const b of used){const h=KAL.hooks[b];smoke(h.x,h.y,h.z,1,0,0,false)}
+  if(!isKid()&&Math.random()<.35){const b=pick(sat.filter(o=>o!==P));if(b){const f=fwd(b.yaw);smoke(b.p.x+f.x*.25,b.p.y+b.m.legL+b.m.torL+.25,b.p.z+f.z*.25,6,f.x,f.z,true)}}}
+ // разговоры: каждый раз другие
+ const T0=KAL.talk;if(!T0||CS)return;if(ents.some(o=>o.sayT>0&&o.seat&&o.seat.kal))return;T0.t-=dt;if(T0.t>0)return;
+ const bs=sat.filter(o=>o.ai==='bud'),gs=sat.filter(o=>o.ai==='girlf');if(!bs.length&&!gs.length)return;
+ if(!T0.q.length){const d=kalDlg();if(!d){T0.t=8;return}const B=bs[Math.floor(Math.random()*bs.length)]||gs[0],B2=bs.filter(o=>o!==B)[0]||gs.find(o=>o!==B)||P;T0.q=d.map(([w,t])=>[w==='P'?P:w==='B'?B:w==='B2'?B2:(gs[0]||B),t]);}
+ const [who,txt]=T0.q.shift();if(who&&ents.includes(who))say(who,txt,Math.max(2.2,txt.length*.075));T0.t=T0.q.length?.35:7+Math.random()*5}
 
 function buildShops(cx,cz){slab(cx,cz);const dark=M(0x2b2b31),fz=cz-BL/2+9;
  box(14,5.5,11,dark,cx-9,0,fz+5.5,true);const s1=new T.Mesh(new T.PlaneGeometry(10,1.8),new T.MeshBasicMaterial({map:bizSign('ОРУЖЕЙКА','#7a1010')}));s1.position.set(cx-9,4.4,fz-.02);s1.rotation.y=Math.PI;ADD(s1);
@@ -3226,10 +3498,9 @@ const KQ_END=[['malek','Вставай давай, стример'],['amir','О�
  ['me','Чини, сука, телик, а то смесителем отъебашу'],['amir','Рыся, вали, ёпта, чушпан прыщавый'],['r','Вы ещё пожалеете! Я всем покажу ваше истинное лицо!']];
 let KQ=null,KQIN=1;const pyQuiet=()=>!!(P&&PY&&CUR&&CUR.home&&pyIn(P.p.x,P.p.z));
 function kqKeep(o){if(!ents.includes(o))return;const ok=pyIn(o.p.x,o.p.z)&&!blocked(o.p.x,o.p.z,.45)&&o.p.x>PY.cx-9&&o.p.x<PY.cx+PY_E-.5&&o.p.z>PY.cz-6&&o.p.z<PY.cz+6;if(ok){o.okP=o.okP||new T.Vector3();o.okP.copy(o.p)}else if(o.okP){o.p.x=o.okP.x;o.p.z=o.okP.z;if(o.kb)o.kb.set(0,0,0)}else{const [x,z]=stFree(PY.hook.x+2,PY.hook.z-1.5,0,2.5);o.p.x=x;o.p.z=z}}
-function sofaBreak(on){const g=PY&&PY.sofaL;if(!g)return;const [base,ct,bk]=g.children;
- if(on){base.rotation.z=.12;base.position.y=.27;ct.rotation.z=-.17;ct.position.y=.42;bk.rotation.x=-.28;bk.position.y=.66}
- else{base.rotation.z=0;base.position.y=.36;ct.rotation.z=0;ct.position.y=.58;bk.rotation.x=0;bk.position.y=.75}
- g.traverse(o=>{o.updateMatrix();o.updateMatrixWorld(true)})}
+function sofaBreak(on){const g=PY&&PY.sofaL;if(!g)return;g.userData.brk=on?1:0;sofaBrkApply(g)}
+// сломанный диван: секции проседают к середине
+function sofaBrkApply(g){const on=g.userData.brk;for(const c of g.children){const sd=c.userData.side;if(!sd)continue;c.rotation.z=on?-sd*.13:0;c.position.y=on?-.1:0}g.traverse(o=>{o.updateMatrix();o.updateMatrixWorld(true)})}
 function kqTrash(){const cx=PY.hook.x,cz=PY.hook.z,cols=[0xd62828,0xf4d35e,0x2a9d8f,0xffffff,0xe76f51,0x3a86ff],G=new T.Group();
  for(let i=0;i<16;i++){const big=i%3===0;const b=new T.Mesh(big?new T.BoxGeometry(.28,.04,.2):new T.CylinderGeometry(.04,.04,.18,6),M(pick(cols)));
   const a=Math.random()*Math.PI*2,r=.6+Math.random()*2.4;b.position.set(cx+Math.sin(a)*r,big?.24:.26,cz+Math.cos(a)*r);if(!big){b.rotation.z=Math.PI/2;b.rotation.y=Math.random()*3}else b.rotation.y=Math.random()*3;G.add(b)}
@@ -3361,50 +3632,77 @@ const G_ANS=['Я ещё разогреваюсь','Щас этот вес теб
 const G_SELF=['Ещё два!','Последний!','Ааа, жжёт!','Нормально идёт'];
 let ALM=null,almT=6,almQ=[];
 const GYM_NAME={bench:'жим лёжа',squat:'присед',lat:'тяга сверху',press:'жим ногами',curl:'бицепс',bag:'груша',pull:'турник',run:'дорожка',bike:'велик'};
-function buildGym(cx,cz){const GST=[{k:'bench',x:-6,z:5.15,y:Math.PI},{k:'squat',x:-1.5,z:7.4,y:0},{k:'lat',x:3.5,z:7.0,y:0},{k:'press',x:6.8,z:6.7,y:0}, {k:'curl',x:7.7,z:2.2,y:Math.PI/2},{k:'curl',x:7.7,z:4.8,y:Math.PI/2},{k:'bag',x:5,z:.7,y:0},{k:'pull',x:-8.6,z:-1.5,y:0}, {k:'run',x:4.4,z:-3.2,y:0},{k:'run',x:6.4,z:-3.2,y:0},{k:'bike',x:8.6,z:-3.2,y:0}];const X=v=>cx+v,Z=v=>cz+v,H=3.8,wc=M(0x6b7078),fl=M(0x2b2b2e),dk=MAT.dark,met=M(0x9aa0a8),red=M(0x8c1c1c),blk=M(0x18191c),pad=M(0x7a1a1a);
+function buildGym(cx,cz){const X=v=>cx+v,Z=v=>cz+v,H=3.8,wc=M(0x6b7078),fl=M(0x2b2b2e),dk=MAT.dark,met=M(0x9aa0a8),red=M(0x8c1c1c),blk=M(0x18191c),pad=M(0x7a1a1a);
+ const PI=Math.PI;
+ // станции: k — тип позы, m — модель тренажёра (lx — где таз человека в координатах модели, fx: +1 смотрит вдоль +x модели, -1 вдоль -x)
+ const GST=[
+  {k:'bench',x:-11,z:9.6,y:PI,m:'g_flat',lx:.52,fx:1,bar:'big'},{k:'bench',x:-7.5,z:9.6,y:PI,m:'g_flat',lx:.52,fx:1,bar:'big'},
+  {k:'squat',x:-3.6,z:11.3,y:0,bar:'big'},
+  {k:'lat',x:.4,z:11.1,y:0,m:'g_lat',lx:.44,fx:-1,bar:'lat'},{k:'lat',x:3.2,z:11.1,y:0,m:'g_lat',lx:.44,fx:-1,bar:'lat'},
+  {k:'press',x:6.8,z:11.0,y:0,m:'g_legpress',lx:.46,fx:-1},{k:'press',x:10.3,z:11.0,y:0,m:'g_legpress',lx:.46,fx:-1},
+  {k:'curl',x:11.9,z:5.0,y:PI/2},{k:'curl',x:11.9,z:7.4,y:PI/2},
+  {k:'bag',x:7.6,z:1.0,y:0},{k:'bag',x:10.6,z:1.0,y:0,dummy:1},
+  {k:'pull',x:-12.3,z:1.2,y:-PI/2,m:'g_tower',lx:.046,fx:1,sc:1.15},{k:'pull',x:-12.3,z:4.4,y:-PI/2,m:'g_tower',lx:.046,fx:1,sc:1.15},
+  {k:'run',x:4.6,z:-4.4,y:PI,m:'g_tread',lx:.25,fx:-1},{k:'run',x:6.8,z:-4.4,y:PI,m:'g_tread',lx:.25,fx:-1},{k:'run',x:9.0,z:-4.4,y:PI,m:'g_tread',lx:.25,fx:-1},
+  {k:'bike',x:11.8,z:-5.3,y:0}];
  const wall=(x0,x1,z0,z1)=>box(x1-x0,H,z1-z0,wc,X((x0+x1)/2),.2,Z((z0+z1)/2),true);
  const cy=(r,h,mat,x,y,z,rx,rz)=>{const c=new T.Mesh(new T.CylinderGeometry(r,r,h,8),mat);c.position.set(X(x),y,Z(z));if(rx)c.rotation.x=rx;if(rz)c.rotation.z=rz;ADD(c);return c};
  const bx=(w,h,d,mat,x,y,z,rx)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),mat);b.position.set(X(x),y,Z(z));if(rx)b.rotation.x=rx;ADD(b);return b};
- const liveBar=(len,plate)=>{const g=new T.Group();const b=new T.Mesh(new T.CylinderGeometry(.025,.025,len,6),met);b.rotation.z=Math.PI/2;g.add(b);if(plate)for(const s of[-1,1]){const p=new T.Mesh(new T.CylinderGeometry(plate,plate,.07,12),dk);p.rotation.z=Math.PI/2;p.position.x=s*(len/2-.18);g.add(p)}g.traverse(o=>o.userData.live=1);ADD(g);return g};
- box(19.7,.02,13.7,fl,X(0),.2,Z(2),false);
- wall(-10,10,8.85,9.15);wall(-10.15,-9.85,-5,9);wall(9.85,10.15,-5,9);wall(-10,-1.6,-5.15,-4.85);wall(1.6,10,-5.15,-4.85);
- box(3.2,1,.3,wc,X(0),2.8+.2,Z(-5),false);
- {const r=new T.Mesh(new T.BoxGeometry(20.6,.3,14.6),M(0x2f3035));r.position.set(X(0),H+.35,Z(2));r.userData.noSh=1;ADD(r);const ce=new T.Mesh(new T.PlaneGeometry(19.7,13.7),M(0xe8e6e0));ce.rotation.x=Math.PI/2;ce.position.set(X(0),H+.18,Z(2));ce.userData.noSh=1;ADD(ce)}
- const mir=new T.Mesh(new T.BoxGeometry(14,1.8,.04),new T.MeshPhongMaterial({color:0xb8c8d8,shininess:90}));mir.position.set(X(-1),1.1+.9,Z(8.8));ADD(mir);
- const mat=new T.Mesh(new T.PlaneGeometry(6,4),M(0x1d2a3a));mat.rotation.x=-Math.PI/2;mat.position.set(X(-6),.23,Z(5.5));ADD(mat);
- // жим лёжа
- box(.5,.45,1.6,dk,X(-6),.2,Z(5.3),true);
- for(const s of[-1,1])cy(.05,1.3,met,-6+s*.6,.85,6.1);
- for(const s of[-1,1])bx(.1,.04,.12,met,-6+s*.6,1.32,6.0);
- // присед — стойка
- for(const [x,z] of [[-2.3,6.7],[-.7,6.7],[-2.3,8.1],[-.7,8.1]])bx(.12,2.4,.12,dk,x,1.4,z);
- BOXES.push({x0:X(-2.4),x1:X(-.6),z0:Z(7.95),z1:Z(8.2),h:2.6});
- for(const s of[-1,1])bx(.1,.04,.14,met,-1.5+s*.8,1.55,6.8);
- // гантели
- box(.8,.7,6,dk,X(8.8),.2,Z(3.5),true);
- for(let k=0;k<7;k++){const d=cy(.09,.42,k%2?met:dk,8.8,.98,.9+k*.85,0,Math.PI/2)}
+ // модель: поворот, при котором ось +x модели смотрит в направлении (ux,uz)
+ const rotU=(ux,uz)=>Math.atan2(-uz,ux);
+ const putM=(k,x,z,th,sc,col)=>{cpAttach(k,CITY,X(x),.2,Z(z),th,sc||1);if(col){const [w,d]=col;BOXES.push({x0:X(x)-w/2,x1:X(x)+w/2,z0:Z(z)-d/2,z1:Z(z)+d/2,h:col[2]||1.2})}};
+ // штанга-модель (центр грифа в начале координат)
+ const bigBar=()=>{const g=new T.Group();g.userData.live=1;ADD(g);cpAttach('g_bar',g,0,-1.39,-.07,0,1,o=>o.traverse(q=>q.userData.live=1));return g};
+ const latBar=()=>{const g=new T.Group();const b=new T.Mesh(new T.CylinderGeometry(.022,.022,1.1,6),met);b.rotation.z=PI/2;g.add(b);for(const s of[-1,1]){const h=new T.Mesh(new T.CylinderGeometry(.03,.03,.16,6),blk);h.rotation.z=PI/2;h.position.x=s*.47;g.add(h)}g.traverse(o=>o.userData.live=1);ADD(g);return g};
+ // пол, стены, потолок (зал вдвое больше)
+ box(27.7,.02,19.7,fl,X(0),.2,Z(3),false);
+ wall(-14,14,12.85,13.15);wall(-14.15,-13.85,-7,13);wall(13.85,14.15,-7,13);wall(-14,-1.6,-7.15,-6.85);wall(1.6,14,-7.15,-6.85);
+ box(3.2,1,.3,wc,X(0),2.8+.2,Z(-7),false);
+ {const r=new T.Mesh(new T.BoxGeometry(28.6,.3,20.6),M(0x2f3035));r.position.set(X(0),H+.35,Z(3));r.userData.noSh=1;ADD(r);const ce=new T.Mesh(new T.PlaneGeometry(27.7,19.7),M(0xe8e6e0));ce.rotation.x=PI/2;ce.position.set(X(0),H+.18,Z(3));ce.userData.noSh=1;ADD(ce)}
+ // лампы на потолке
+ {const lm=new T.MeshBasicMaterial({color:0xfff6e0});for(const lx of[-9,-3,3,9])for(const lz of[-2,4,10]){const q=new T.Mesh(new T.PlaneGeometry(2.2,.35),lm);q.rotation.x=PI/2;q.position.set(X(lx),H+.16,Z(lz));q.userData.noSh=1;ADD(q)}}
+ const mir=new T.Mesh(new T.BoxGeometry(.04,1.8,10),new T.MeshPhongMaterial({color:0xb8c8d8,shininess:90}));mir.position.set(X(-13.8),1.1+.9,Z(-1.5));ADD(mir);
+ const mir2=new T.Mesh(new T.BoxGeometry(.04,1.8,8),new T.MeshPhongMaterial({color:0xb8c8d8,shininess:90}));mir2.position.set(X(13.8),1.1+.9,Z(-2.5));ADD(mir2);
+ for(const [mx,mz,mw,md] of [[-9.3,9.4,7,3.4],[-2,2.6,8,5.4],[9,1.2,6,2.6]]){const mt=new T.Mesh(new T.PlaneGeometry(mw,md),M(0x1d2a3a));mt.rotation.x=-PI/2;mt.position.set(X(mx),.23,Z(mz));ADD(mt)}
+ // станции-тренажёры (модели)
+ const st=GST.map(s=>{const o={k:s.k,x:X(s.x),z:Z(s.z),y:s.y,who:null};const f=[Math.sin(s.y),Math.cos(s.y)];
+  if(s.m){const u=s.fx>0?f:[-f[0],-f[1]];const th=rotU(u[0],u[1]);const sc=s.sc||1;const ox=s.x-u[0]*s.lx*sc,oz=s.z-u[1]*s.lx*sc;cpAttach(s.m,CITY,X(ox),.2,Z(oz),th,sc);o.mx=ox;o.mz=oz;o.th=th}
+  if(s.dummy)o.dum=1;
+  if(s.bar==='big'){o.bar=bigBar()}else if(s.bar==='lat'){o.bar=latBar()}
+  // где штанга лежит, пока никто не качается
+  if(s.k==='bench'){o.rest=[X(s.x-f[0]*.92),.2+.86,Z(s.z-f[1]*.92)]}
+  else if(s.k==='squat'){o.rest=[X(s.x),1.62,Z(s.z-.62)]}
+  else if(s.k==='lat'){o.rest=[X(s.x+f[0]*.07),.2+1.72,Z(s.z+f[1]*.07)]}
+  if(o.bar){o.bar.position.set(...o.rest);o.bar.rotation.set(0,s.y,0)}
+  return o});
+ // присед — стойка (своя)
+ {const sx=-3.6,sz=11.3;for(const [x,z] of [[sx-.8,sz-.7],[sx+.8,sz-.7],[sx-.8,sz+.7],[sx+.8,sz+.7]])bx(.12,2.4,.12,dk,x,1.4,z);
+  for(const s of[-1,1]){bx(.1,.04,.14,met,sx+s*.8,1.55,sz-.6);bx(.12,.12,1.5,dk,sx+s*.8,2.55,sz)}
+  BOXES.push({x0:X(sx-.9),x1:X(sx+.9),z0:Z(sz+.55),z1:Z(sz+.8),h:2.6})}
+ // гантельный ряд для бицепса
+ putM('g_dbstand',13.15,6.2,0,1,[.8,1.6,1.3]);
  // груша
- {cy(.015,1.2,met,5,H-.4,1.5);cy(.3,1.2,red,5,H-1.6,1.5);BOXES.push({x0:X(4.7),x1:X(5.3),z0:Z(1.2),z1:Z(1.8),h:H})}
- // турник
- for(const s of[-1,1])cy(.05,2.6,met,-8.6+s*.75,1.5,-1.5);cy(.025,1.6,met,-8.6,2.65,-1.5,0,Math.PI/2);
- // тяга сверху
- bx(.45,.08,.45,pad,3.5,.68,7.0);cy(.04,.5,met,3.5,.42,7.0);bx(.4,.12,.25,pad,3.5,.95,6.7);
- bx(.12,2.7,.12,blk,3.5,1.55,7.75);bx(.12,.12,.9,blk,3.5,2.85,7.35);bx(.3,1.1,.18,met,3.5,.85,7.85);
- // жим ногами
- bx(.55,.1,.6,pad,6.8,.62,6.55);bx(.55,.6,.1,pad,6.8,.92,6.2,-.5);bx(.7,.08,1.8,blk,6.8,.45,7.3,-.35);bx(.7,.55,.06,met,6.8,1.0,8.05,-.35);
- for(const s of[-1,1])cy(.03,.9,met,6.8+s*.3,.55,7.6,1.2);
- BOXES.push({x0:X(6.4),x1:X(7.2),z0:Z(7.6),z1:Z(8.4),h:1.6});
- // беговые дорожки и велик
- for(const x of[4.4,6.4]){bx(.8,.12,1.8,blk,x,.28,-3.1);bx(.62,.01,1.6,M(0x0c0c0e),x,.345,-3.1);for(const s of[-1,1])cy(.03,1.1,met,x+s*.35,.85,-2.3);bx(.8,.3,.12,dk,x,1.45,-2.25,-.4)}
- bx(.12,.08,1.1,blk,8.6,.25,-3.2);cy(.04,.75,met,8.6,.58,-3.45);bx(.22,.07,.3,pad,8.6,.98,-3.45);cy(.04,.9,met,8.6,.7,-2.75,.35);bx(.5,.05,.05,met,8.6,1.12,-2.6);cy(.2,.06,dk,8.6,.5,-2.95,0,Math.PI/2);
- const sg=new T.Mesh(new T.PlaneGeometry(4.6,1.1),new T.MeshBasicMaterial({map:pySign('ALMAZ GYM','#ffcc00')}));sg.rotation.y=Math.PI;sg.position.set(X(0),3.55,Z(-5.2));ADD(sg);
- const sg2=new T.Mesh(new T.PlaneGeometry(5,1.2),new T.MeshBasicMaterial({map:pySign('ALMAZ GYM','#ffcc00')}));sg2.rotation.y=Math.PI;sg2.position.set(X(-1),3.5,Z(8.62));ADD(sg2);
- const bars={bench:liveBar(2.2,.26),squat:liveBar(2.4,.3),lat:liveBar(1.2,0)};
- const rest={bench:[X(-6),1.38,Z(6.0)],squat:[X(-1.5),1.6,Z(6.8)],lat:[X(3.5),1.95,Z(7.2)]};
- for(const k in bars)bars[k].position.set(...rest[k]);
- const db=[0,1].map(()=>{const g=new T.Group();const h=new T.Mesh(new T.CylinderGeometry(.02,.02,.3,6),met);h.rotation.x=Math.PI/2;g.add(h);for(const s of[-1,1]){const p=new T.Mesh(new T.CylinderGeometry(.065,.065,.07,10),dk);p.rotation.x=Math.PI/2;p.position.z=s*.12;g.add(p)}return g});
- const st=GST.map(s=>({k:s.k,x:X(s.x),z:Z(s.z),y:s.y,who:null}));
- return{cx:X(0),cz:Z(2),x0:X(-10),x1:X(10),z0:Z(-5),z1:Z(9),H,F:.2,bench:{x:X(-6),z:Z(4.3)},alm:{x:X(-3),z:Z(3)},door:{x:X(0),z:Z(-6.5)},on:0,cd:0,st,bars,rest,db,crew:[],banT:6,t:0}}
+ {cy(.015,1.2,met,7.6,H-.4,1.8);cy(.3,1.2,red,7.6,H-1.6,1.8);BOXES.push({x0:X(7.3),x1:X(7.9),z0:Z(1.5),z1:Z(2.1),h:H})}
+ // манекен для ударов
+ const dum=new T.Group();dum.position.set(X(10.6),.2,Z(1.88));dum.userData.live=1;ADD(dum);cpAttach('g_dummy',CITY,X(10.6),.2,Z(1.88),PI,1);
+ const dumT=new T.Group();dumT.position.y=.84;dumT.userData.live=1;dum.add(dumT);cpAttach('g_dummyT',dumT,0,-.84,0,PI,1,o=>o.traverse(q=>q.userData.live=1));
+ BOXES.push({x0:X(10.3),x1:X(10.9),z0:Z(1.58),z1:Z(2.18),h:1.9});
+ // велотренажёр (свой)
+ {const bxx=11.8,bz=-5.3;bx(.12,.08,1.1,blk,bxx,.25,bz);cy(.04,.75,met,bxx,.58,bz-.25);bx(.22,.07,.3,pad,bxx,.98,bz-.25);cy(.04,.9,met,bxx,.7,bz+.45,.35);bx(.5,.05,.05,met,bxx,1.12,bz+.6);cy(.2,.06,dk,bxx,.5,bz+.25,0,PI/2)}
+ // остальные тренажёры (для вида, с коллизией)
+ putM('g_incline',-11,5.6,0,1,[1.5,1.9,1.3]);putM('g_decline',-7.3,5.6,0,1,[1.8,1.9,1.3]);
+ putM('g_fly',-12.9,-1.6,PI,1,[1.2,1.3,2]);putM('g_shoulder',-12.6,-4.6,PI,1,[1.5,1.5,1.6]);
+ putM('g_dip',-6,-5.9,PI/2,1,[1.0,.9,1.8]);putM('g_arc',-3.6,-5.9,PI/2,1,[.6,1.2,.9]);
+ putM('g_rack',13.2,9.6,0,1,[.85,1.45,1.4]);putM('g_fly',13.1,-1.4,0,1,[1.2,1.3,2]);
+ cpAttach('g_bbfloor',CITY,X(-5.6),.2,Z(7.4),0,1);BOXES.push({x0:X(-6.7),x1:X(-4.5),z0:Z(7.15),z1:Z(7.65),h:.5});
+ cpAttach('g_bbfloor',CITY,X(.2),.2,Z(7.6),0,1);BOXES.push({x0:X(-.9),x1:X(1.3),z0:Z(7.35),z1:Z(7.85),h:.5});
+ const sg=new T.Mesh(new T.PlaneGeometry(4.6,1.1),new T.MeshBasicMaterial({map:pySign('ALMAZ GYM','#ffcc00')}));sg.rotation.y=PI;sg.position.set(X(0),3.55,Z(-7.2));ADD(sg);
+ const sg2=new T.Mesh(new T.PlaneGeometry(5,1.2),new T.MeshBasicMaterial({map:pySign('ALMAZ GYM','#ffcc00')}));sg2.rotation.y=PI;sg2.position.set(X(0),3.2,Z(12.82));ADD(sg2);
+ const db=[0,1].map(()=>{const g=new T.Group();const h=new T.Mesh(new T.CylinderGeometry(.02,.02,.3,6),met);h.rotation.x=PI/2;g.add(h);for(const s of[-1,1]){const p=new T.Mesh(new T.CylinderGeometry(.065,.065,.07,10),dk);p.rotation.x=PI/2;p.position.z=s*.12;g.add(p)}return g});
+ return{cx:X(0),cz:Z(3),x0:X(-14),x1:X(14),z0:Z(-7),z1:Z(13),H,F:.2,bench:{x:X(-9),z:Z(4)},alm:{x:X(0),z:Z(2.6)},door:{x:X(0),z:Z(-8.5)},on:0,cd:0,st,db,dum:dumT,crew:[],banT:6,t:0}}
+// манекен качается от ударов
+function gymDummy(dt){const d=GYM.dum;if(!d)return;const q=GYM.st.find(o=>o.dum),e=q&&q.who;let h=0;if(e&&e.gx&&e.gx.k==='bag'&&e.gx.on&&GYM.on){const p=(e.gx.t*2.6)%2;h=Math.sin(Math.min(1,(p%1)*2.2)*Math.PI)}
+ const w=GYM.dw||(GYM.dw={a:0,v:0});const tg=h*.11;w.v+=((tg-w.a)*60-w.v*7)*dt;w.a+=w.v*dt;if(Math.abs(w.a)<1e-4&&Math.abs(w.v)<1e-4)w.a=w.v=0;d.rotation.x=w.a}
 function gymIn(x,z){return !!GYM&&x>GYM.x0&&x<GYM.x1&&z>GYM.z0&&z<GYM.z1}
 function almSay(t){if(!ALM)return;say(ALM,t,Math.max(3,t.length*.075))}
 function gymTalkBusy(){return (ALM&&ALM.sayT>0)||almQ.length>0}
@@ -3415,7 +3713,7 @@ function gymStart(){if(!GYM||GYM.on)return;GYM.on=1;GYM.t=0;GYM.banT=5;
 function gymPick(e){const g=e.gs;if(g.st)g.st.who=null;const fr=GYM.st.filter(s=>!s.who&&s!==g.last);const s=fr.length?pick(fr):null;g.st=s;g.last=s;g.ph='walk';g.t=0;g.sets=0;if(s)s.who=e;e.gx=null;e.gw=0}
 function gymEnd(){if(!GYM||!GYM.on)return;GYM.on=0;const long=GYM.t>20;
  GYM.crew.forEach(e=>{gymDrop(e);if(e.gs&&e.gs.st)e.gs.st.who=null;e.gs=null;e.gx=null;e.gw=0;e.sitB=0;e.crouch=0;e.vy=0});GYM.crew=[];
- for(const k in GYM.bars){GYM.bars[k].position.set(...GYM.rest[k]);GYM.bars[k].rotation.set(0,0,0)}
+ for(const q of GYM.st)if(q.bar){q.bar.position.set(...q.rest);q.bar.rotation.set(0,q.y,0)}
  if(long){P.hp=P.max;if(GYM.cd<=0){gain(15);GYM.cd=45;save()}hud(1);toast('Покачались у Алмаза байке — здоровье полное')}}
 function gymDrop(e){if(e.gdb){e.gdb.forEach(d=>{if(d.parent)d.parent.remove(d)});e.gdb=null}}
 function stP(e,s){return s.k==='bench'?[s.x+Math.sin(s.y)*e.m.hipY,s.z+Math.cos(s.y)*e.m.hipY]:[s.x,s.z]}
@@ -3435,9 +3733,9 @@ function gymPose(e,t,o){const x=e.gx,m=e.m,on=x.on?1:0,T0=x.t,r=on?(1-Math.cos(T
  const sit=(sy)=>{o.th=[-1.5,-1.5];o.kn=[1.45,1.45];o.by=sy+.07-m.hipY-Y};
  switch(x.k){
   case 'squat':{const q=r*.95;o.sx=.32*q;o.th=[-1.25*q,-1.25*q];o.kn=[1.75*q,1.75*q];o.by=-.3*m.H*q;o.ua=[-2.3,-2.3];o.fa=[-1.9,-1.9];o.uz=[-.55,.55];break}
-  case 'bench':{o.lie=1;o.ly=.75-Y;o.th=[-.25,-.25];o.kn=[1.5,1.5];o.ua=[lerp(-.85,-1.55,r),lerp(-.85,-1.55,r)];o.fa=[lerp(-1.55,-.08,r),lerp(-1.55,-.08,r)];o.uz=[-.3,.3];o.sx=0;o.by=0;if(!on){o.ua=[-1.55,-1.55];o.fa=[-.08,-.08]}break}
-  case 'lat':{sit(.72);o.sx=-.12;o.ua=[lerp(-2.95,-1.9,r),lerp(-2.95,-1.9,r)];o.fa=[lerp(-.1,-1.6,r),lerp(-.1,-1.6,r)];o.uz=[-.4,.4];if(!on){o.ua=[-.3,-.3];o.fa=[-.9,-.9];o.uz=[-.1,.1]}break}
-  case 'press':{const q=on?r:0;o.sx=-.55;o.th=[lerp(-1.95,-1.45,q),lerp(-1.95,-1.45,q)];o.kn=[lerp(1.9,.35,q),lerp(1.9,.35,q)];o.by=.67+.07-m.hipY-Y;o.ua=[.25,.25];o.fa=[-.35,-.35];o.uz=[-.15,.15];break}
+  case 'bench':{o.lie=1;o.ly=.83-Y;o.th=[-.25,-.25];o.kn=[1.5,1.5];o.ua=[lerp(-.85,-1.55,r),lerp(-.85,-1.55,r)];o.fa=[lerp(-1.55,-.08,r),lerp(-1.55,-.08,r)];o.uz=[-.3,.3];o.sx=0;o.by=0;if(!on){o.ua=[-1.55,-1.55];o.fa=[-.08,-.08]}break}
+  case 'lat':{sit(.86);o.sx=-.12;o.ua=[lerp(-2.95,-1.9,r),lerp(-2.95,-1.9,r)];o.fa=[lerp(-.1,-1.6,r),lerp(-.1,-1.6,r)];o.uz=[-.4,.4];if(!on){o.ua=[-.3,-.3];o.fa=[-.9,-.9];o.uz=[-.1,.1]}break}
+  case 'press':{const q=on?r:0;o.sx=-.62;o.th=[lerp(-1.95,-1.45,q),lerp(-1.95,-1.45,q)];o.kn=[lerp(1.9,.35,q),lerp(1.9,.35,q)];o.by=.5+.07-m.hipY-Y;o.ua=[.25,.25];o.fa=[-.35,-.35];o.uz=[-.15,.15];break}
   case 'curl':{const a=on?(1-Math.cos(T0*Math.PI*2/1.8))/2:0,b=on?(1-Math.cos(T0*Math.PI*2/1.8+Math.PI))/2:0;o.ua=[.05,.05];o.uz=[-.12,.12];o.fa=[-.15-1.95*a,-.15-1.95*b];o.th=[0,0];o.kn=[.05,.05];o.sx=.02;o.by=0;break}
   case 'bag':{const p=(T0*2.6)%2,k=p<1?0:1,h=on?Math.sin(Math.min(1,(p%1)*2.2)*Math.PI):0;o.ua=[-.75,-.55];o.fa=[-1.95,-1.8];o.uz=[.25,-.25];o.th=[-.15,.1];o.kn=[.25,.2];o.sx=.08;o.by=-.03;if(h>0){o.ua[k]=lerp(o.ua[k],-1.55,h);o.fa[k]=lerp(o.fa[k],-.1,h);o.uz[k]=k?-.05:.05;o.sx+=.06*h}break}
   case 'pull':{const q=on?r:0;o.hang=1;o.ua=[lerp(-2.95,-2.2,q),lerp(-2.95,-2.2,q)];o.fa=[lerp(-.08,-1.9,q),lerp(-.08,-1.9,q)];o.uz=[-.35,.35];o.th=[-.15,-.15];o.kn=[.7,.7];o.sx=0;o.by=0;if(!on){o.hang=0;o.ua=[-.1,-.1];o.fa=[-.4,-.4];o.uz=[-.1,.1];o.th=[0,0];o.kn=[.05,.05]}break}
@@ -3448,8 +3746,9 @@ const _gv=new T.Vector3(),_gv2=new T.Vector3();
 function gymFix(e){const x=e.gx,m=e.m;if(!x||!GYM)return;const k=x.k;if(k!=='bench'&&k!=='squat'&&k!=='lat'&&!(k==='pull'&&x.on))return;
  m.root.updateMatrixWorld(true);const hy=-m.faL-.05;m.arms[0].el.localToWorld(_gv.set(0,hy,0));m.arms[1].el.localToWorld(_gv2.set(0,hy,0));
  if(k==='pull'){const by=2.65-.03-(_gv.y+_gv2.y)/2;m.bod.position.y+=by;return}
- const b=GYM.bars[k];b.position.set((_gv.x+_gv2.x)/2,(_gv.y+_gv2.y)/2,(_gv.z+_gv2.z)/2);b.rotation.set(0,e.yaw,0)}
+ const b=e.gs&&e.gs.st&&e.gs.st.bar;if(!b)return;b.position.set((_gv.x+_gv2.x)/2,(_gv.y+_gv2.y)/2,(_gv.z+_gv2.z)/2);b.rotation.set(0,e.yaw,0)}
 function gymTick(dt){if(!GYM||!CUR.home||!P)return;
+ gymDummy(dt);
  const d=Math.hypot(P.p.x-GYM.cx,P.p.z-GYM.cz);
  if(ALM&&!ents.includes(ALM))ALM=null;
  if(!ALM&&d<70){ALM=ent(ALMAZ_C,'vip',GYM.alm.x,GYM.alm.z,false);ALM.yaw=Math.PI;ALM.almaz=1;ents.push(ALM)}
