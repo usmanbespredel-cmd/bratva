@@ -185,7 +185,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 101</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 102</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -2166,7 +2166,7 @@ function placeCam(dt){
  if(!P){camera.position.set(0,60,120);camera.lookAt(0,0,0);return}
  // вид от первого лица (кнопка 📷): пешком, сидя, посадка/высадка из машины; в катсценах и прицеле — обычная камера
  {const cin=P.car&&(P.car.ph==='in'||P.car.ph==='close');const fpw=!!(FPV&&!CS&&!SNP&&!P.ko&&mode==='walk'&&!cin);
-  if(fpw!==!!FPW){FPW=fpw?1:0;if(fpw){if(!FPA)FOV0=camera.fov;FPWP=P;FPHY=P.car?P.yaw:camYaw+Math.PI;FPWC=null;FPWS2=null}else{if(!cin){camera.fov=FOV0;camera.near=.25;camera.updateProjectionMatrix();fpGlassIn(0)}else FPGL=0;if(FPWP&&FPWP.m.head)FPWP.m.head.visible=true;FPWP=null;FPSN=1}}
+  if(fpw!==!!FPW){FPW=fpw?1:0;if(fpw){if(!FPA)FOV0=camera.fov;FPWP=P;FPHY=P.car?P.yaw:camYaw+Math.PI;FPWC=null;FPWS2=null}else{if(!cin){camera.fov=FOV0;camera.near=.25;camera.updateProjectionMatrix();fpGlassIn(0)}else FPGL=0;if(FPWP&&FPWP.m.head)FPWP.m.head.visible=true;fpBody(null,false);if(!FPV&&!CS&&!cin)camPitch=.16;FPWP=null;FPSN=1}}
  }
  fpTick();
  {if(FPW){if(FPWP!==P){if(FPWP&&FPWP.m.head)FPWP.m.head.visible=true;FPWP=P}if(P.m.head)P.m.head.visible=false;
@@ -2175,8 +2175,8 @@ function placeCam(dt){
    if(inPh){const c=P.car,ph=c.ph;// посадка/высадка: плавно от глаз стоя к глазам в салоне, смотрим вперёд по машине
     if(ph==='enter'){const u=Math.min(1,c.t/.8);kk=u*u*(3-2*u)}else if(ph==='xopen')kk=1;else if(ph==='exit'){const u=Math.min(1,c.t/.75);kk=1-u*u*(3-2*u)}
     const ty=ph==='go'?P.yaw:CAR.yaw;let da=ty-FPHY;da=Math.atan2(Math.sin(da),Math.cos(da));FPHY+=da*Math.min(1,dt*(ph==='go'?7:5));FPWC=1;
-    fpGlassIn(ph!=='go'&&ph!=='xclose')}
-   else{if(FPWC){FPWC=null;camYaw=FPHY+Math.PI;camPitch=.3}fpGlassIn(0)}
+    fpGlassIn(ph!=='go'&&ph!=='xclose');fpBody(P,ph!=='go'&&ph!=='xclose')}
+   else{if(FPWC){FPWC=null;camYaw=FPHY+Math.PI;camPitch=.3}fpGlassIn(0);fpBody(null,false)}
    if(!inPh&&P.seat){if(FPWS2!==P.seat){FPWS2=P.seat;camYaw=P.yaw+Math.PI;camPitch=.3}}else if(!inPh){FPWS2=null;P.yaw=camYaw+Math.PI}
    const vy=inPh?FPHY:(P.seat?camYaw+Math.PI:P.yaw),fy=Math.sin(vy),fz=Math.cos(vy);
    if(inPh){const eh=P.m.legL+P.m.torL+(P.m.ped?.42:.62)*(P.c.h||1),gb=groundAt({p:_fpv2.set(P.p.x,Math.max(P.p.y,FPGB),P.p.z),car:null});FPGB+=(gb-FPGB)*Math.min(1,dt*6);const sp=_fpv1.set(P.p.x+Math.sin(P.yaw)*.12,FPGB+eh,P.p.z+Math.cos(P.yaw)*.12);if(kk>0){fpEyeW(_fpv2);sp.lerp(_fpv2,kk)}cpos.copy(sp)}
@@ -3202,7 +3202,7 @@ function fpStd(){const r=typeof curRide==='function'?curRide():'bmw';const m=MOD
 function fpTick(){const inCar=!!(P&&P.car&&(P.car.ph==='in'||P.car.ph==='close'));const SM=fpStd();const want=!!(FPV&&inCar&&!CS&&!SNP&&(SM||(FPI&&curRide()==='bmw')));
  if(FPV&&inCar&&!FPI)fpLoad();if(!FPI&&!FPL&&MODELS.bmw){const nw=performance.now();if(!FPPT)FPPT=nw+300;else if(nw>FPPT)fpLoad()}{const bw=MODELS.bmw;const host=bw&&bw.wrap.parent;if(FPI&&host&&FPI.parent!==host)host.add(FPI)}
  if(want&&!FPA){FPA=SM?2:1;if(SM){FPSM=SM;SM.glass.forEach(o=>o.material=SM.tintFP)}else{FPI.visible=true;fpGlass(1)}FPS.fov=camera.fov;FPS.near=camera.near;camera.near=.05;camera.fov=68;camera.updateProjectionMatrix();FPS.cy=camYaw;FPS.cp=camPitch;FPS.yo=0;FPS.po=0;FPS.idle=9}
- else if(!want&&FPA){const wasS=FPA===2;FPA=0;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in')o.m.root.visible=false});if(FPI)FPI.visible=false;if(wasS){if(FPSM){FPSM.glass.forEach(o=>o.material=FPSM.tint);if(FPSM.steerN)FPSM.steerN.quaternion.copy(FPSM.steerN.userData.q0)}FPSM=null}else fpGlass(0);camera.fov=FPS.fov;camera.near=FPS.near;camera.updateProjectionMatrix();if(P)P.m.root.visible=!(P.car&&P.car.ph==='in');camYaw=CAR.yaw+Math.PI;FPSN=1}
+ else if(!want&&FPA){const wasS=FPA===2;FPA=0;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in')o.m.root.visible=false});if(FPI)FPI.visible=false;if(wasS){if(FPSM){FPSM.glass.forEach(o=>o.material=FPSM.tint);if(FPSM.steerN)FPSM.steerN.quaternion.copy(FPSM.steerN.userData.q0)}FPSM=null}else fpGlass(0);camera.fov=FPS.fov;camera.near=FPS.near;camera.updateProjectionMatrix();if(P)P.m.root.visible=!(P.car&&P.car.ph==='in');camYaw=CAR.yaw+Math.PI;if(!FPV)camPitch=.16;FPSN=1}
  if(!FPA)CAR.occ.forEach(o=>{if(o&&o.car&&o.car.ph==='in'&&o.m.root.visible)o.m.root.visible=false});
  if(FPA===2){P.m.root.visible=false;const fy=(rideCfg().fy||0);CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in'&&!o.ko){o.m.root.visible=true;o.m.root.position.y+=fy}});const v=Math.abs(CAR.spd);const rp=fpRpm(v);const S2=FPSM;if(S2&&S2.gauge){const G=S2.gauge,nw=performance.now();if(nw-G.t>66){G.t=nw;gaugeDraw(G,rp,v*3.6,v<.4?0:FPR.g+1)}}if(S2&&S2.steerN&&S2.steerAx)S2.steerN.quaternion.copy(S2.steerN.userData.q0).premultiply(new T.Quaternion().setFromAxisAngle(S2.steerAx,-CAR.st*2.6))}
   else if(FPA){P.m.root.visible=false;CAR.occ.forEach(o=>{if(o&&o!==P&&o.car&&o.car.ph==='in'&&!o.ko){o.m.root.visible=true;o.m.root.position.y+=.12}});const u=FPI.userData,mx=40,v=Math.abs(CAR.spd);
@@ -3213,7 +3213,9 @@ function fpTick(){const inCar=!!(P&&P.car&&(P.car.ph==='in'||P.car.ph==='close')
 function fpSeatEye(E){let [ex,ey,ez]=E;const si=P&&P.car?P.car.seat|0:0;if(si&&SEATS[si]&&SEATS[0]){const k=rideCfg().scl||[1,1,1],s0x=SEATS[0].x/k[0],s0z=SEATS[0].z/k[2],sx=SEATS[si].x/k[0],sz=SEATS[si].z/k[2],ox=ex-s0x;ex=sx+(Math.sign(sx)===Math.sign(s0x)?ox:-ox);ez=ez+(sz-s0z)}return[ex,ey,ez]}
 function fpEyeW(v){const M=MODELS[curRide()],std=!!(M&&M.std);const [ex,ey,ez]=fpSeatEye(std?(rideCfg().eye||FP_EYE):FP_EYE);const RF=std?M.wrap:(FPI||CAR.body);RF.updateWorldMatrix(true,false);return RF.localToWorld(v.set(ex,ey,ez))}
 // стёкла: изнутри прозрачные, снаружи тонировка
-var FPGL=0;function fpGlassIn(on){on=on?1:0;if(FPGL===on)return;FPGL=on;const M=MODELS[curRide()];if(M&&M.std){if(M.glass)M.glass.forEach(o=>o.material=on?M.tintFP:M.tint)}else try{fpGlass(on)}catch(e){}}
+var FPGL=0;function fpGlassIn(on){on=on?1:0;if(FPGL===on)return;FPGL=on;const M=MODELS[curRide()];if(M&&M.std){if(M.glass)M.glass.forEach(o=>o.material=on?M.tintFP:M.tint)}else{try{fpGlass(on)}catch(e){}if(FPI&&!FPA)FPI.visible=!!on}}
+// своё тело не рисуем, пока камера у самой головы (посадка/высадка) — чтобы не видеть шею
+var FPBH=null;function fpBody(e,hide){if(FPBH&&(FPBH!==e||!hide)){FPBH.m.root.traverse(o=>{if(o.isMesh&&o.layers.mask===8)o.layers.set(0)});FPBH=null}if(hide&&e&&FPBH!==e){e.m.root.traverse(o=>{if(o.isMesh&&o.layers.mask===1)o.layers.set(3)});FPBH=e}}
 var FPR={r:1000,t:0,g:0,h:0},FP_E=[0,9,17,25,33,41.5];
 function fpRpm(v){const now=performance.now(),dt=Math.min(.1,FPR.t?(now-FPR.t)/1000:.016);FPR.t=now;const E=FP_E,acc=(K.gas>0||kb.u>0)&&!K.brk&&!kb.d;let T,g=FPR.g;
  if(v<.4){g=0;T=1000}else{
