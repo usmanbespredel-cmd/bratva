@@ -185,7 +185,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 97</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 98</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -402,7 +402,7 @@ let mode='title',paused=1;
 if(!window.THREE){$('#err').style.display='block'}
 const T=window.THREE;
 // учёт загрузки моделей и текстур: «Играть» станет доступна, когда всё загрузится
-const AV={"bmw-a.glb":"10437b21","bmw-b.glb":"b5fe6a0f","car-g63.glb":"41763757","car-lexus.glb":"889cc1b4","car-priora.glb":"e7d2d495","e34-int.glb":"2000bb5c","face-almaz.png":"c6a09e9e","face-amir.png":"7200602a","face-azir.png":"f654c75b","face-decl.png":"4c7918f9","face-ebalay.png":"349d7fa5","face-ivan.png":"a8e1069f","face-kolya.png":"d6c1632a","face-kylych.png":"fa9bb765","face-malek.png":"e92ed53f","face-motiv.png":"ead64ec9","face-rysya.png":"2e73b565","face-usman.png":"a72e17d9","face-utka.png":"59eabe92","face-zoloto.png":"b1d332a2","girl-a.glb":"b24f90be","girl-b.glb":"e437f740","p-g-arc.glb":"0c74feb2","p-g-bar.glb":"64e246b1","p-g-bbfloor.glb":"ff190dac","p-g-dbstand.glb":"1946a589","p-g-decline.glb":"a14d7a96","p-g-dip.glb":"ff669f3c","p-g-dummy.glb":"a120ea36","p-g-dummyt.glb":"ecfff177","p-g-flat.glb":"3af824dc","p-g-fly.glb":"7ec82eda","p-g-incline.glb":"cf4950ca","p-g-lat.glb":"ec5c31f8","p-g-legpress.glb":"e754ab2a","p-g-rack.glb":"d905019c","p-g-shoulder.glb":"a69485a1","p-g-tower.glb":"7750b994","p-g-tread.glb":"7d122474","p-gas.glb":"150b4809","p-hookah.glb":"042cad36","p-sofa.glb":"cd16b1ca","p-table.glb":"94d9f7b7","p-tlight.glb":"aa8dbadf","radio-1.m4a":"c7a1df60","radio-2.m4a":"6ca8d335","radio-3.m4a":"e50928ef","radio-4.m4a":"9a53ad33","t-jazz.glb":"e1796b1f","t-kia-lo.glb":"ea202d72","t-kia.glb":"133a3c49","t-prius.glb":"8c9ae25a","t-sonata-lo.glb":"ccfff0fe","t-sonata.glb":"3313548a","t-taxi.glb":"860393fb"};window.AV_MOD=u=>{const f=u.split('/').pop();return AV[f]?u+(u.includes('?')?'&':'?')+'h='+AV[f]:u};T.DefaultLoadingManager.setURLModifier(window.AV_MOD);
+const AV={"bmw-a.glb":"10437b21","bmw-b.glb":"b5fe6a0f","car-g63.glb":"5404cfef","car-lexus.glb":"889cc1b4","car-priora.glb":"e7d2d495","e34-int.glb":"2000bb5c","face-almaz.png":"c6a09e9e","face-amir.png":"7200602a","face-azir.png":"f654c75b","face-decl.png":"4c7918f9","face-ebalay.png":"349d7fa5","face-ivan.png":"a8e1069f","face-kolya.png":"d6c1632a","face-kylych.png":"fa9bb765","face-malek.png":"e92ed53f","face-motiv.png":"ead64ec9","face-rysya.png":"2e73b565","face-usman.png":"a72e17d9","face-utka.png":"59eabe92","face-zoloto.png":"b1d332a2","girl-a.glb":"b24f90be","girl-b.glb":"e437f740","p-g-arc.glb":"0c74feb2","p-g-bar.glb":"64e246b1","p-g-bbfloor.glb":"ff190dac","p-g-dbstand.glb":"1946a589","p-g-decline.glb":"a14d7a96","p-g-dip.glb":"ff669f3c","p-g-dummy.glb":"a120ea36","p-g-dummyt.glb":"ecfff177","p-g-flat.glb":"3af824dc","p-g-fly.glb":"7ec82eda","p-g-incline.glb":"cf4950ca","p-g-lat.glb":"ec5c31f8","p-g-legpress.glb":"e754ab2a","p-g-rack.glb":"d905019c","p-g-shoulder.glb":"a69485a1","p-g-tower.glb":"7750b994","p-g-tread.glb":"7d122474","p-gas.glb":"150b4809","p-hookah.glb":"042cad36","p-sofa.glb":"cd16b1ca","p-table.glb":"94d9f7b7","p-tlight.glb":"aa8dbadf","radio-1.m4a":"c7a1df60","radio-2.m4a":"6ca8d335","radio-3.m4a":"e50928ef","radio-4.m4a":"9a53ad33","t-jazz.glb":"e1796b1f","t-kia-lo.glb":"ea202d72","t-kia.glb":"133a3c49","t-prius.glb":"8c9ae25a","t-sonata-lo.glb":"ccfff0fe","t-sonata.glb":"3313548a","t-taxi.glb":"860393fb"};window.AV_MOD=u=>{const f=u.split('/').pop();return AV[f]?u+(u.includes('?')?'&':'?')+'h='+AV[f]:u};T.DefaultLoadingManager.setURLModifier(window.AV_MOD);
 const LDS={l:0,t:0,last:0};{const LM=T.DefaultLoadingManager,op=LM.onProgress,os=LM.onStart;LM.onStart=(u,l,t)=>{LDS.l=l;LDS.t=t;LDS.last=performance.now();os&&os(u,l,t)};LM.onProgress=(u,l,t)=>{LDS.l=l;LDS.t=t;LDS.last=performance.now();op&&op(u,l,t)}}
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
@@ -785,7 +785,7 @@ function buildNexia(){
 const MODELS={};let PROP=null;
 const RIDES={
  nexia:{n:'Машина',v:'машину',files:[],len:4.6,merge:1,mark:/^redglass$/,markFront:false,hl:1,rim:{src:/^(material|black)$/,anc:/^TireProcedural$/},doors:{f:[-.22,.76],r:[-.9,-.22],y:[.3,1.36],x:.5}},
- g63:{n:'Гелик',v:'Гелик',files:['car-g63.glb'],std:1,scl:[1.08,1.08,1.08],rim:0x2c2c2e,gauge:{c:[.24,1.454,.71],n:[0,.28,-.96],w:.755,h:.13,cw:1024,ch:176,st:'amgw'},snd:{g:1.9,f:1.05,lp:1.6,t1:'sawtooth',t2:'square',pop:1},eye:[.45,1.72,-.1],sy:.88,fy:0,dx:1.38,seats:[[.45,.12],[-.45,.12],[.45,-.9],[-.45,-.9],[-.05,-.9],[.05,-.9]]},
+ g63:{n:'Гелик',v:'Гелик',files:['car-g63.glb'],std:1,scl:[1.08,1.08,1.08],paint:{c:0x020203,m:.5,r:.12,e:.85},mats:{HLGLASS:{c:0xffffff,m:0,r:.02,e:1.5,op:.1}},rim:0x2c2c2e,gauge:{c:[.24,1.454,.71],n:[0,.28,-.96],w:.755,h:.13,cw:1024,ch:176,st:'amgw'},snd:{g:1.9,f:1.05,lp:1.6,t1:'sawtooth',t2:'square',pop:1},eye:[.45,1.72,-.1],sy:.88,fy:0,dx:1.38,seats:[[.45,.12],[-.45,.12],[.45,-.9],[-.45,-.9],[-.05,-.9],[.05,-.9]]},
  lexus:{n:'Лексус',v:'Лексус',files:['car-lexus.glb'],std:1,glow:.42,scl:[1.188,1,1],paint:{c:0x0f1114,m:.6,r:.15,e:1.3},
   // материалы: снаружи хром/диски/оптика, салон — кремовая кожа, тёмный орех, чёрный верх торпедо
   mats:{Chrome:{c:0xdfe3e8,m:1,r:.1,e:1.5},Chrorm_L2:{c:0xa9adb3,m:1,r:.22,e:1.2},Mirrors:{c:0xe8ecf0,m:1,r:.02,e:1.6},Light_Met:{c:0xd5d9de,m:1,r:.06,e:1.5},metal:{c:0xb0b4ba,m:1,r:.2,e:1.2},
@@ -1623,17 +1623,17 @@ function pyDoors(X,Z,E){const D=[];const mk=(hx,hz,ry0,sg,w,cx,cz)=>{const g=new
  const fz=Z(-6.5);mk(X(-4.2),fz,0,-1,1.2,X(-3),fz);mk(X(-1.8),fz,Math.PI,1,1.2,X(-3),fz);
  const ix=X(4.5);mk(ix,Z(2.4),-Math.PI/2,1,1,ix,Z(3.4));mk(ix,Z(4.4),Math.PI/2,-1,1,ix,Z(3.4));return D}
 function pyGate(x0,x1,gz){const W=x1-x0,cv=document.createElement('canvas');cv.width=64;cv.height=64;const c=cv.getContext('2d');const gr=c.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#a9aeb5');gr.addColorStop(.45,'#d3d7dc');gr.addColorStop(.8,'#8d9298');gr.addColorStop(1,'#5f6369');c.fillStyle=gr;c.fillRect(0,0,64,64);
- const tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;const m=new T.Mesh(new T.BoxGeometry(W,1,.06),new T.MeshPhongMaterial({map:tx,shininess:50,specular:0x666666}));m.position.set((x0+x1)/2,.2,gz);m.userData.live=1;ADD(m);
- const bar=new T.Mesh(new T.BoxGeometry(W,.08,.1),new T.MeshPhongMaterial({color:0x3a3d42,shininess:60}));bar.userData.live=1;ADD(bar);const G={m,bar,tx,x0,x1,gz,o:0,st:0,H:2.7};pyGateSet(G);return G}
-function pyGateSet(G){const h=Math.max(.02,(1-G.o)*G.H),b=.2+G.o*G.H;G.m.scale.y=h;G.m.position.y=b+h/2;G.tx.repeat.set(1,h/.18);G.bar.position.set(G.m.position.x,b+.04,G.gz);G.m.visible=G.o<.995}
+ const tx=new T.CanvasTexture(cv);tx.wrapS=tx.wrapT=T.RepeatWrapping;const m=new T.Mesh(new T.BoxGeometry(W-.06,1,.06),new T.MeshPhongMaterial({map:tx,shininess:50,specular:0x666666}));m.position.set((x0+x1)/2,.2,gz);m.userData.live=1;ADD(m);
+ const bar=new T.Mesh(new T.BoxGeometry(W-.06,.08,.1),new T.MeshPhongMaterial({color:0x3a3d42,shininess:60}));bar.userData.live=1;ADD(bar);const G={m,bar,tx,x0,x1,gz,o:0,st:0,H:2.7};pyGateSet(G);return G}
+function pyGateSet(G){const h=Math.max(.02,(1-G.o)*G.H),b=.2+G.o*G.H;G.m.scale.y=h;G.m.position.y=b+h/2;G.tx.repeat.set(1,h/.18);G.bar.position.set(G.m.position.x,b+.04,G.gz);G.m.visible=G.o<.97;G.bar.visible=G.o<.97}
 const CARH={};function carH(id){if(CARH[id])return CARH[id];let h=1.5;try{const M0=MODELS[id];if(M0){const b=new T.Box3().setFromObject(M0.wrap);if(isFinite(b.max.y))h=Math.min(2.3,Math.max(1.2,b.max.y-b.min.y))}}catch(e){}return CARH[id]=h}
 function pyDoorTick(dt){if(!PY||!PY.dr)return;
  for(const d of PY.dr){let near=false;for(const e of ents){if(e.car||!e.m.root.visible)continue;if(Math.abs(e.p.x-d.cx)<2.3&&Math.abs(e.p.z-d.cz)<2.3){near=true;break}}const t=near?1:0;const pv=d.o;d.o+=Math.sign(t-d.o)*Math.min(Math.abs(t-d.o),dt*2.6);if(d.o!==pv){const k=d.o*d.o*(3-2*d.o);d.g.rotation.y=d.ry0+d.sg*k*1.45;if(pv>.08&&d.o<=.001)try{snd.doorClose()}catch(e){}}}
  const G=PY.gate;if(!G)return;const cx=(G.x0+G.x1)/2,inX=x=>x>G.x0-.6&&x<G.x1+.6;
  // кто хочет проехать/пройти
  let want=false;const inCar=P&&P.car&&P.car.ph==='in';
- if(inCar){const d=Math.hypot(CAR.x-cx,CAR.z-G.gz);if(d<9+Math.abs(CAR.spd)*1.4)want=true}
- for(const e of ents){if(e.car||!e.m.root.visible)continue;if((e===P||e.ai==='bud'||e.ai==='girlf')&&Math.abs(e.p.x-cx)<G.x1-cx+1.5&&Math.abs(e.p.z-G.gz)<4){want=true;break}}
+ if(inCar){const d=Math.hypot(CAR.x-cx,CAR.z-G.gz);if(d<(G.o>.05?14:9)+Math.abs(CAR.spd)*1.4||pyZone(CAR.x,CAR.z)==='g')want=true}
+ for(const e of ents){if(e.car||!e.m.root.visible)continue;if(e===P||e.ai==='bud'||e.ai==='girlf'){const z=pyZone(e.p.x,e.p.z),dg=Math.hypot(Math.max(0,Math.abs(e.p.x-cx)-(G.x1-cx)),e.p.z-G.gz);if(z==='g'||dg<(G.o>.05?(e===P?12:5):(e===P?7:3.5))){want=true;break}}}
  // что стоит в проёме — ворота на это опускаются и застревают
  let obs=0;if(CUR_RIDE&&CAR.g.visible&&inX(CAR.x)&&Math.abs(CAR.z-G.gz)<2.7)obs=Math.max(obs,carH(CUR_RIDE));
  for(const id of RIDE_IDS){const P0=PROPS[id];if(P0&&P0.g.visible&&id!==CUR_RIDE){const q=P0.g.position;if(inX(q.x)&&Math.abs(q.z-G.gz)<2.7)obs=Math.max(obs,carH(id))}}
@@ -1644,6 +1644,12 @@ function pyDoorTick(dt){if(!PY||!PY.dr)return;
  if(G.o!==pv)pyGateSet(G)}
 function pyPoster(){const p=PY.poster;if(p.done)return;p.done=1;const ids=[['amir',-1.2,.32,.62],['decl',-.4,.32,.62],['usman',.4,.32,.62],['malek',1.2,.32,.62],['utka',-.4,-.42,.46],['kolya',.4,-.42,.46]];
  for(const [id,ox,oy,h] of ids){const m=new T.Mesh(new T.PlaneGeometry(h*.78,h),new T.MeshBasicMaterial({map:faceTex(id),transparent:true}));m.rotation.y=Math.PI;m.position.set(p.x-ox,2.2+oy,p.z-.01);ADD(m)}}
+// пятак/гараж/улица: братва ходит через двери и ворота, а не упирается в стену
+function pyZone(x,z){if(!PY)return 'o';if(z<=PY.cz-6.5||z>=PY.cz+6.5||x<=PY.cx-9.5||x>=PY.cx+PY_E)return 'o';return x<PY.cx+4.5?'p':'g'}
+function pyRoute(x,z,tx,tz){const a=pyZone(x,z),b=pyZone(tx,tz);if(a===b)return[tx,tz];const cx=PY.cx,cz=PY.cz,G=PY.gate,gx=G?(G.x0+G.x1)/2:cx+7,gz=G?G.gz:cz-6.5;
+ const PT={p:{g:[cx+3.7,cz+3.4],o:[cx-3,cz-5.6]},g:{p:[cx+5.3,cz+3.4],o:[gx,gz+1.3]},o:{p:[cx-3,cz-7.6],g:[gx,gz-1.6]}};
+ let A=a,B=b;if(a==='p'&&b==='g'||a==='g'&&b==='p'){}else if(a==='o'||b==='o'){}
+ const near=PT[A][B],far=PT[B][A];return Math.hypot(x-near[0],z-near[1])>1?near:far}
 function pyIn(x,z){return PY&&x>PY.cx-9.5&&x<PY.cx+PY_E&&z>PY.cz-6.5&&z<PY.cz+6.5}
 const HOOK_L=['Кто забивал? Ахуенно','Дым пошёл, красота','Угли поменяй, братан','Ещё по одной забьём?','Вот это кайф, пацаны','Передай трубку','Чё за табак? Мятный?','Чилим, братва'];
 const TV_L=['Давай, в челюсть!','Щас нокаут будет','Джеб, джеб, бей!','Вот это двоечка!','Судья, стоп!','Он поплыл, всё']
@@ -2008,7 +2014,7 @@ function update(dt){
    if(fw){const dx=e.p.x-fw.p.x,dz=e.p.z-fw.p.z,dd=Math.hypot(dx,dz)||.01;if(dd<3.4){moveTo(e,fw.p.x+dx/dd*4.2,fw.p.z+dz/dd*4.2,e.c.spd*.9,dt)}else{e.mv=0;turn(e,Math.atan2(-dx,-dz),dt)}}
    else if(tg){if(!gunTick(e,tg,dt))fightMove(e,tg,dt,5)}
    else if(duel){e.mv=0;const f=duel.f;turn(e,Math.atan2(f.p.x-e.p.x,f.p.z-e.p.z),dt)}
-   else if(d>(e.fol?.9:3)){e.fol=1;moveTo(e,tx,tz,e.c.spd*(d>8?1.3:d>3?.95:.7),dt)}else{e.fol=0;e.mv=0;const dp=Math.hypot(P.p.x-e.p.x,P.p.z-e.p.z);if(dp>1.5)turn(e,Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z),dt*.4)}
+   else if(d>(e.fol?.9:3)||(PY&&pyZone(e.p.x,e.p.z)!==pyZone(tx,tz))){e.fol=1;const [rx,rz]=pyRoute(e.p.x,e.p.z,tx,tz);moveTo(e,rx,rz,e.c.spd*(d>8?1.3:d>3?.95:.7),dt)}else{e.fol=0;e.mv=0;const dp=Math.hypot(P.p.x-e.p.x,P.p.z-e.p.z);if(dp>1.5)turn(e,Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z),dt*.4)}
    if(P.vy>6&&e.ground&&Math.random()<.02){e.vy=7.5*e.c.jmp;e.ground=0}
   }else if(e.ai==='duel'){
    if(!duel.end&&!P.ko){const dx=P.p.x-e.p.x,dz=P.p.z-e.p.z,d=Math.hypot(dx,dz);turn(e,Math.atan2(dx,dz),dt);
@@ -3801,6 +3807,7 @@ function stFree(cx,cz,r0,r1){for(let k=0;k<30;k++){const a=Math.random()*Math.PI
 // Рыся после Фучика
 function rysyaScene(){if(!P||isKid()||RS||mode!=='walk')return;const [x,z]=stFree(P.p.x,P.p.z,12,16);const e=ent(RYSYA(),'vip',x,z,false);e.yaw=Math.atan2(P.p.x-x,P.p.z-z);ents.push(e);RS={e,ph:'come',t:0}}
 function rsTick(dt){const e=RS.e;if(!ents.includes(e)){RS=null;return}if(P.ko&&RS.ph!=='go'){rmEnt(e);RS=null;return}
+ if(RS.ph==='come'&&(P.car||pyZone(P.p.x,P.p.z)!=='o')){rmEnt(e);RS=null;RSW=0;return}
  if(RS.ph==='come'){const d=moveTo(e,P.p.x,P.p.z,3.2,dt);RS.t+=dt;if(d<2.8||RS.t>14){e.mv=0;RS.ph='talk';RS.t=0;e.yaw=Math.atan2(P.p.x-e.p.x,P.p.z-e.p.z);
   const goOff=()=>{if(!RS||RS.e!==e)return;RS.ph='go';RS.t=0;e.ai='walkoff';const a=Math.atan2(e.p.x-P.p.x,e.p.z-P.p.z);RS.lx=e.p.x+Math.sin(a)*40;RS.lz=e.p.z+Math.cos(a)*40;ST().rysya=1;S.rysyaP=0;save()};
   if(cutscene({title:'Рыся',setup:c=>{c.o.ctr={x:(e.p.x+P.p.x)/2,z:(e.p.z+P.p.z)/2}},lines:csMap([[e,'Салам, пацаны! Видел, как вы Фучику отжали'],[e,'Возьмите меня к себе. Я тоже могу'],['amir','Ты? Тебя ж ветром сдувает, Рыся'],['decl','Иди отсюда, шпала'],['me','Не. Нам такие, как ты, не нужны'],[e,'Ну смотрите… Ещё пожалеете']]),done:goOff}))RS.ph='cs'}return}
@@ -3920,10 +3927,10 @@ function storyTick(dt){if(isKid()||!P)return;
  if(RS)rsTick(dt);if(RV)rvTick(dt);if(KQ&&!P.ko)kqTick(dt);if(NQ&&!P.ko&&NQ.ph!=='fight')nqTick(dt);
  stT-=dt;if(stT>0)return;stT=.25;const st=ST();
  if(S.rysyaP&&!RS&&(st.night||st.final||st.rysya||!(S.cap&&S.cap.fuchika)||(S.replay&&S.replay.m!=='war_fuchika'))){S.rysyaP=0;save()}
- if(S.rysyaP&&!RS&&!NQ&&!RV&&!P.ko&&!P.car&&!rescue&&!duel&&mode==='walk'&&!ents.some(o=>o.ai==='enemy'&&!o.ko)){RSW+=.25;if(RSW>=4){RSW=0;rysyaScene()}}else RSW=0;
+ if(S.rysyaP&&!RS&&!NQ&&!RV&&!P.ko&&!P.car&&!rescue&&!duel&&mode==='walk'&&!CS&&pyZone(P.p.x,P.p.z)==='o'&&!(PY&&Math.hypot(P.p.x-PY.cx,P.p.z-PY.cz)<22)&&!ents.some(o=>o.ai==='enemy'&&!o.ko)){RSW+=.25;if(RSW>=4){RSW=0;rysyaScene()}}else RSW=0;
  let mk=null;
  if(CUR.home&&!st.final&&capN()>=4&&PY){
-  if(!st.night){if(!NQ){mk=[PY.door.x,PY.door.z,4.6];if(!S.rysyaP&&!P.car&&!P.ko&&mode==='walk'&&!party&&!RACE&&!WANT&&!rescue&&pyIn(P.p.x,P.p.z)&&!ents.some(o=>o.ai==='enemy'&&!o.ko))startNight()}}
+  if(!st.night){if(!NQ){mk=[PY.door.x,PY.door.z,4.6];if(!S.rysyaP&&!RS&&!CS&&!P.car&&!P.ko&&mode==='walk'&&!party&&!RACE&&!WANT&&!rescue&&pyIn(P.p.x,P.p.z)&&!ents.some(o=>o.ai==='enemy'&&!o.ko))startNight()}}
   else if(!st.rev&&!RV&&(!NQ||NQ.told)){const n=st.rsN|0;if(n<2){const s=(n===0?CHAI&&CHAI.door:NURG&&NURG.door)||RSP[n];mk=[s.x,s.z];const px=P.car?CAR.x:P.p.x,pz=P.car?CAR.z:P.p.z;if(Math.hypot(px-s.x,pz-s.z)<7){st.rsN=n+1;save();if(n===0){sayB(0,'Тут его нет. Дальше ищем',2.6);toast('Рыси тут нет')}else{sayB(0,'И тут нет, сука…',2.4);setTimeout(()=>{sms('utka','Рыся в FANAT KG сидит, в пабг рубится!');questUp()},1800)}questUp()}}else mk=[CLUB.x,CLUB.z]}}
  if(!mk&&CUR.home&&!st.final&&st.party&&capN()===0&&!st.almaz&&PY){if(!st.almazP){mk=[PY.door.x,PY.door.z,4.6];if(!CS&&!P.car&&!P.ko&&mode==='walk'&&pyIn(P.p.x,P.p.z)&&!ents.some(o=>o.ai==='enemy'&&!o.ko))almazTalk()}else if(GYM){mk=[GYM.door.x,GYM.door.z,5];if(ALM&&!CS&&!P.car&&!P.ko&&gymIn(P.p.x,P.p.z))almazMission()}}
  if(!mk&&st.final&&C2MK)mk=C2MK;
