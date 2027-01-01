@@ -22,9 +22,16 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 h1,h2{font-family:"Russo One",Rubik,sans-serif;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #picks .pk:disabled{opacity:.45}
+#intro{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .7s}
+#intro.out{opacity:0;pointer-events:none}
+#introv{width:100%;height:100%;object-fit:contain;background:#000}
+@media (orientation:landscape){#introv{object-fit:cover}}
+#introTap{position:absolute;left:0;right:0;bottom:12%;text-align:center;color:#cfd8e6;font:600 20px "Russo One",system-ui,sans-serif;letter-spacing:.06em;opacity:.9;animation:itp 1.6s ease-in-out infinite}
+@keyframes itp{50%{opacity:.35}}
 </style>
 </head>
 <body>
+<div id="intro"><video id="introv" playsinline webkit-playsinline preload="auto"></video><div id="introTap">Загрузка…</div></div>
 <style>
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #ui{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -185,7 +192,7 @@ h2{font-size:24px;margin:22px 0 10px;color:var(--paper)}
  </div>
  <div id="tpick" hidden>
  <div id="cont"></div>
- <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 102</p>
+ <h2 id="whoh">Кто ты?</h2><p class="note" style="position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 10px);margin:0;opacity:.6">версия 103</p>
  <div class="picks" id="picks"></div>
  <button class="big ghost" id="backb" style="max-width:460px;margin:14px auto 0">Назад</button>
  </div>
@@ -402,7 +409,17 @@ let mode='title',paused=1;
 if(!window.THREE){$('#err').style.display='block'}
 const T=window.THREE;
 // учёт загрузки моделей и текстур: «Играть» станет доступна, когда всё загрузится
-const AV={"bmw-a.glb":"10437b21","bmw-b.glb":"b5fe6a0f","car-g63.glb":"742ff500","car-lexus.glb":"889cc1b4","car-priora.glb":"e7d2d495","e34-int.glb":"2000bb5c","face-almaz.png":"c6a09e9e","face-amir.png":"7200602a","face-azir.png":"f654c75b","face-decl.png":"4c7918f9","face-ebalay.png":"349d7fa5","face-ivan.png":"a8e1069f","face-kolya.png":"d6c1632a","face-kylych.png":"fa9bb765","face-malek.png":"e92ed53f","face-motiv.png":"ead64ec9","face-rysya.png":"2e73b565","face-usman.png":"a72e17d9","face-utka.png":"59eabe92","face-zoloto.png":"b1d332a2","girl-a.glb":"b24f90be","girl-b.glb":"e437f740","p-g-arc.glb":"0c74feb2","p-g-bar.glb":"64e246b1","p-g-bbfloor.glb":"ff190dac","p-g-dbstand.glb":"1946a589","p-g-decline.glb":"a14d7a96","p-g-dip.glb":"ff669f3c","p-g-dummy.glb":"a120ea36","p-g-dummyt.glb":"ecfff177","p-g-flat.glb":"3af824dc","p-g-fly.glb":"7ec82eda","p-g-incline.glb":"cf4950ca","p-g-lat.glb":"ec5c31f8","p-g-legpress.glb":"e754ab2a","p-g-rack.glb":"d905019c","p-g-shoulder.glb":"a69485a1","p-g-tower.glb":"7750b994","p-g-tread.glb":"7d122474","p-gas.glb":"150b4809","p-hookah.glb":"042cad36","p-sofa.glb":"cd16b1ca","p-table.glb":"94d9f7b7","p-tlight.glb":"aa8dbadf","radio-1.m4a":"c7a1df60","radio-2.m4a":"6ca8d335","radio-3.m4a":"e50928ef","radio-4.m4a":"9a53ad33","t-jazz.glb":"e1796b1f","t-kia-lo.glb":"ea202d72","t-kia.glb":"133a3c49","t-prius.glb":"8c9ae25a","t-sonata-lo.glb":"ccfff0fe","t-sonata.glb":"3313548a","t-taxi.glb":"860393fb"};window.AV_MOD=u=>{const f=u.split('/').pop();return AV[f]?u+(u.includes('?')?'&':'?')+'h='+AV[f]:u};T.DefaultLoadingManager.setURLModifier(window.AV_MOD);
+const AV={"bmw-a.glb":"10437b21","bmw-b.glb":"b5fe6a0f","car-g63.glb":"742ff500","car-lexus.glb":"889cc1b4","car-priora.glb":"e7d2d495","e34-int.glb":"2000bb5c","face-almaz.png":"c6a09e9e","face-amir.png":"7200602a","face-azir.png":"f654c75b","face-decl.png":"4c7918f9","face-ebalay.png":"349d7fa5","face-ivan.png":"a8e1069f","face-kolya.png":"d6c1632a","face-kylych.png":"fa9bb765","face-malek.png":"e92ed53f","face-motiv.png":"ead64ec9","face-rysya.png":"2e73b565","face-usman.png":"a72e17d9","face-utka.png":"59eabe92","face-zoloto.png":"b1d332a2","girl-a.glb":"b24f90be","girl-b.glb":"e437f740","intro.mp4":"d0e9e127","p-g-arc.glb":"0c74feb2","p-g-bar.glb":"64e246b1","p-g-bbfloor.glb":"ff190dac","p-g-dbstand.glb":"1946a589","p-g-decline.glb":"a14d7a96","p-g-dip.glb":"ff669f3c","p-g-dummy.glb":"a120ea36","p-g-dummyt.glb":"ecfff177","p-g-flat.glb":"3af824dc","p-g-fly.glb":"7ec82eda","p-g-incline.glb":"cf4950ca","p-g-lat.glb":"ec5c31f8","p-g-legpress.glb":"e754ab2a","p-g-rack.glb":"d905019c","p-g-shoulder.glb":"a69485a1","p-g-tower.glb":"7750b994","p-g-tread.glb":"7d122474","p-gas.glb":"150b4809","p-hookah.glb":"042cad36","p-sofa.glb":"cd16b1ca","p-table.glb":"94d9f7b7","p-tlight.glb":"aa8dbadf","radio-1.m4a":"c7a1df60","radio-2.m4a":"6ca8d335","radio-3.m4a":"e50928ef","radio-4.m4a":"9a53ad33","t-jazz.glb":"e1796b1f","t-kia-lo.glb":"ea202d72","t-kia.glb":"133a3c49","t-prius.glb":"8c9ae25a","t-sonata-lo.glb":"ccfff0fe","t-sonata.glb":"3313548a","t-taxi.glb":"860393fb"};window.AV_MOD=u=>{const f=u.split('/').pop();return AV[f]?u+(u.includes('?')?'&':'?')+'h='+AV[f]:u};T.DefaultLoadingManager.setURLModifier(window.AV_MOD);
+// ---- интро: видео целиком в памяти (blob), без пропуска; загрузка игры идёт параллельно
+window.INTRO_ON=1;(function(){const box=document.getElementById('intro'),v=document.getElementById('introv'),tp=document.getElementById('introTap');let st=0,ready=0;
+ const done=()=>{if(st===3)return;st=3;window.INTRO_ON=0;box.classList.add('out');setTimeout(()=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}box.remove()},800)};
+ const arm=()=>{if(ready)return;ready=1;tp.textContent='Коснись экрана'};
+ fetch(window.AV_MOD('intro.mp4')).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{v.src=URL.createObjectURL(b);v.addEventListener('canplaythrough',arm,{once:true});v.load();setTimeout(arm,4000)}).catch(done);
+ v.onerror=done;v.onended=done;
+ const go=e=>{if(st!==0||!ready)return;if(e&&e.cancelable)e.preventDefault();st=1;tp.style.display='none';const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.muted=true;v.play().catch(done)});setTimeout(()=>{if(st===1&&v.currentTime===0)done()},4000)};
+ box.addEventListener('touchend',go);box.addEventListener('click',go);
+ let lt=-1,lw=0;setInterval(()=>{if(st!==1)return;const now=performance.now();if(v.currentTime!==lt){lt=v.currentTime;lw=now}else if(now-lw>3500)done()},500);
+ if(navigator.webdriver&&!/intro=1/.test(location.search))done()})();
 const LDS={l:0,t:0,last:0};{const LM=T.DefaultLoadingManager,op=LM.onProgress,os=LM.onStart;LM.onStart=(u,l,t)=>{LDS.l=l;LDS.t=t;LDS.last=performance.now();os&&os(u,l,t)};LM.onProgress=(u,l,t)=>{LDS.l=l;LDS.t=t;LDS.last=performance.now();op&&op(u,l,t)}}
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
@@ -2211,7 +2228,7 @@ let last=performance.now(),tt0=0;
 function loop(now){
  if(FPS30&&now-last<FPSMIN){requestAnimationFrame(loop);return}
  if((paused||mode==='club'||mode==='jail')&&mode!=='title'&&now-last<120){requestAnimationFrame(loop);return}
- if(PHOTO){last=now;requestAnimationFrame(loop);return}
+ if(PHOTO||window.INTRO_ON){last=now;requestAnimationFrame(loop);return}
  const dt=Math.min(.05,(now-last)/1000);last=now;tt0+=dt;fpsAcc++;
  try{update(dt*TS)}catch(err){c2Err(err)}for(const k in E)E[k]=0;
  if(mode==='title'){camera.position.set(Math.sin(tt0*.08)*90,45,Math.cos(tt0*.08)*90);camera.lookAt(0,4,0)}
